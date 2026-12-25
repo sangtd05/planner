@@ -1,0 +1,2156 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: planner\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/components/calendar/EventDialog.vue:19
+msgid "(untitled)"
+msgstr "(sin título)"
+
+#: src/components/calendar/EventDialog.vue:21
+msgid "Edit event"
+msgstr "Editar evento"
+
+#: src/components/calendar/EventDialog.vue:22 src/views/Calendar.vue:23
+msgid "New event"
+msgstr "Nuevo evento"
+
+#: src/components/calendar/EventDialog.vue:28 src/views/Contacts.vue:106
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/components/calendar/EventDialog.vue:38
+#: src/components/ImportDialog.vue:52 src/components/tasks/TaskDialog.vue:70
+#: src/components/tools/BackupCard.vue:182
+#: src/components/tools/CalendarToolsCard.vue:10
+#: src/components/tools/DuplicateEventsCard.vue:21
+#: src/composables/useImport.ts:180 src/composables/useTasksView.ts:206
+#: src/index.ts:188 src/views/Calendar.vue:6 src/views/Settings.vue:121
+msgid "Calendar"
+msgstr "Calendario"
+
+#: src/components/calendar/EventDialog.vue:49
+#: src/components/tasks/TaskDialog.vue:34
+msgid "Title"
+msgstr "Título"
+
+#: src/components/calendar/EventDialog.vue:60
+#: src/components/calendar/StackPopover.vue:49
+#: src/composables/eventTooltip.ts:110
+msgid "All day"
+msgstr "Todo el día"
+
+#: src/components/calendar/EventDialog.vue:65
+msgid "Start"
+msgstr "Inicio"
+
+#: src/components/calendar/EventDialog.vue:84
+msgid "End"
+msgstr "Fin"
+
+#: src/components/calendar/EventDialog.vue:103
+msgid "End must be after start"
+msgstr "El fin debe ser posterior al inicio"
+
+#: src/components/calendar/EventDialog.vue:109
+msgid "Repeat"
+msgstr "Repetir"
+
+#: src/components/calendar/EventDialog.vue:111
+msgid "No repeat"
+msgstr "Sin repetición"
+
+#: src/components/calendar/EventDialog.vue:112
+msgid "Daily"
+msgstr "Diario"
+
+#: src/components/calendar/EventDialog.vue:113
+msgid "Weekly"
+msgstr "Semanal"
+
+#: src/components/calendar/EventDialog.vue:114
+msgid "Monthly"
+msgstr "Mensual"
+
+#: src/components/calendar/EventDialog.vue:115
+msgid "Yearly"
+msgstr "Anual"
+
+#: src/components/calendar/EventDialog.vue:120
+#: src/components/settings/GeneralSettings.vue:278
+msgid "Reminders"
+msgstr "Recordatorios"
+
+#: src/components/calendar/EventDialog.vue:126
+msgid "Reminder"
+msgstr "Recordatorio"
+
+#: src/components/calendar/EventDialog.vue:128
+msgid "At time of event"
+msgstr "Al momento del evento"
+
+#: src/components/calendar/EventDialog.vue:129
+msgid "5 minutes before"
+msgstr "5 minutos antes"
+
+#: src/components/calendar/EventDialog.vue:130
+#: src/components/settings/TasksSettings.vue:96
+msgid "15 minutes before"
+msgstr "15 minutos antes"
+
+#: src/components/calendar/EventDialog.vue:131
+msgid "30 minutes before"
+msgstr "30 minutos antes"
+
+#: src/components/calendar/EventDialog.vue:132
+#: src/components/settings/BirthdaysSettings.vue:143
+#: src/components/settings/CalendarSettings.vue:231
+#: src/components/settings/TasksSettings.vue:97
+msgid "1 hour before"
+msgstr "1 hora antes"
+
+#: src/components/calendar/EventDialog.vue:133
+#: src/components/settings/BirthdaysSettings.vue:144
+#: src/components/settings/CalendarSettings.vue:234
+#: src/components/settings/TasksSettings.vue:98
+msgid "1 day before"
+msgstr "1 día antes"
+
+#: src/components/calendar/EventDialog.vue:139
+msgid "Remove reminder"
+msgstr "Eliminar recordatorio"
+
+#: src/components/calendar/EventDialog.vue:146
+#: src/components/settings/BirthdaysSettings.vue:141
+#: src/components/settings/TasksSettings.vue:94
+msgid "No reminder"
+msgstr "Sin recordatorio"
+
+#: src/components/calendar/EventDialog.vue:150
+msgid "Add reminder"
+msgstr "Añadir recordatorio"
+
+#: src/components/calendar/EventDialog.vue:155
+#: src/components/calendar/EventDialog.vue:158
+#: src/components/tasks/TaskDialog.vue:35
+msgid "Description"
+msgstr "Descripción"
+
+#: src/components/calendar/EventDialog.vue:162
+msgid "Location"
+msgstr "Ubicación"
+
+#: src/components/calendar/EventDialog.vue:170
+msgid "Organizer"
+msgstr "Organizador"
+
+#: src/components/calendar/EventDialog.vue:183
+msgid "Participants"
+msgstr "Participantes"
+
+#: src/components/calendar/EventDialog.vue:205
+msgid "Participants are managed in the inviting calendar client."
+msgstr ""
+"Los participantes se gestionan en el cliente de calendario que envió la "
+"invitación."
+
+#: src/components/calendar/EventDialog.vue:212
+#: src/components/calendar/EventDialog.vue:226
+#: src/components/CollectionsCard.vue:44 src/components/CollectionsCard.vue:47
+#: src/components/CollectionsCard.vue:92 src/components/CollectionsCard.vue:99
+#: src/components/CollectionsCard.vue:348 src/components/ContactDetail.vue:33
+#: src/components/tasks/TaskDialog.vue:87
+#: src/composables/useContactsView.ts:273
+#: src/composables/useEventActions.ts:336 src/composables/useTasksView.ts:378
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/components/calendar/EventDialog.vue:216
+#: src/components/ContactDetail.vue:29
+msgid "Edit"
+msgstr "Editar"
+
+#: src/components/calendar/EventDialog.vue:230
+#: src/components/calendar/MoveConfirmDialog.vue:31
+#: src/components/calendar/RecurrenceScopeDialog.vue:35
+#: src/components/CollectionsCard.vue:152
+#: src/components/contacts/ContactDialog.vue:216
+#: src/components/ImportDialog.vue:81 src/components/tasks/TaskDialog.vue:91
+#: src/components/tools/BackupCard.vue:110
+#: src/components/tools/ContactsToolsCard.vue:133
+#: src/components/tools/CsvDialog.vue:115
+#: src/components/tools/CsvDialog.vue:147
+#: src/components/tools/DuplicateEventsDialog.vue:65
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/components/calendar/EventDialog.vue:237
+#: src/components/CollectionsCard.vue:159
+#: src/components/contacts/ContactDialog.vue:218
+#: src/components/tasks/TaskDialog.vue:94
+msgid "Save"
+msgstr "Guardar"
+
+#: src/components/calendar/EventSearch.vue:7
+#: src/components/calendar/EventSearch.vue:8
+#: src/components/calendar/EventSearch.vue:29
+#: src/components/calendar/EventSearch.vue:30
+msgid "Search events"
+msgstr "Buscar eventos"
+
+#: src/components/calendar/EventSearch.vue:42
+#: src/components/calendar/EventSearch.vue:43 src/views/Contacts.vue:28
+msgid "Clear search"
+msgstr "Limpiar búsqueda"
+
+#: src/components/calendar/EventSearch.vue:55
+msgid "Search results"
+msgstr "Resultados de búsqueda"
+
+#: src/components/calendar/EventSearch.vue:81
+msgid "No matching events in the loaded period."
+msgstr "No hay eventos coincidentes en el periodo cargado."
+
+#: src/components/calendar/EventSearch.vue:84
+msgid "Search covers the loaded period (view ±6 months)."
+msgstr "La búsqueda cubre el periodo cargado (vista ±6 meses)."
+
+#: src/components/calendar/MoveConfirmDialog.vue:11
+msgid "Move event"
+msgstr "Mover evento"
+
+#: src/components/calendar/MoveConfirmDialog.vue:15
+msgid "From"
+msgstr "De"
+
+#: src/components/calendar/MoveConfirmDialog.vue:23
+msgid "To"
+msgstr "A"
+
+#: src/components/calendar/MoveConfirmDialog.vue:34
+msgid "Move"
+msgstr "Mover"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:14
+msgid "Delete recurring event"
+msgstr "Eliminar evento recurrente"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:16
+msgid "Move recurring event"
+msgstr "Mover el evento recurrente"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:17
+msgid "Update recurring event"
+msgstr "Actualizar evento recurrente"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:23
+msgid "Do you want to delete only this event or the entire series?"
+msgstr "¿Desea eliminar solo este evento o toda la serie?"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:25
+msgid "Do you want to move only this event or the entire series?"
+msgstr "¿Quiere mover solo este evento o toda la serie?"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:26
+msgid "Do you want to update only this event or the entire series?"
+msgstr "¿Desea actualizar solo este evento o toda la serie?"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:31
+msgid "Only this event"
+msgstr "Solo este evento"
+
+#: src/components/calendar/RecurrenceScopeDialog.vue:38
+msgid "Entire series"
+msgstr "Toda la serie"
+
+#: src/components/CollectionsCard.vue:6
+#: src/components/settings/AboutStatus.vue:22
+msgid "Calendars"
+msgstr "Calendarios"
+
+#: src/components/CollectionsCard.vue:9 src/components/CollectionsCard.vue:216
+msgid "New calendar"
+msgstr "Nuevo calendario"
+
+#: src/components/CollectionsCard.vue:13
+msgid "No calendars found."
+msgstr "No se encontraron calendarios."
+
+#: src/components/CollectionsCard.vue:20
+#: src/components/settings/BirthdaysSettings.vue:22
+msgid "Birthday calendar"
+msgstr "Calendario de cumpleaños"
+
+#: src/components/CollectionsCard.vue:27 src/components/CollectionsCard.vue:28
+#: src/components/CollectionsCard.vue:138
+#: src/components/CollectionsCard.vue:143
+msgid "Color"
+msgstr "Color"
+
+#: src/components/CollectionsCard.vue:34 src/components/CollectionsCard.vue:35
+#: src/components/CollectionsCard.vue:82 src/components/CollectionsCard.vue:83
+msgid "Rename"
+msgstr "Renombrar"
+
+#: src/components/CollectionsCard.vue:45 src/components/CollectionsCard.vue:47
+#: src/components/CollectionsCard.vue:58
+msgid "At least one calendar must remain."
+msgstr "Debe quedar al menos un calendario."
+
+#: src/components/CollectionsCard.vue:65
+#: src/components/settings/AboutStatus.vue:27
+msgid "Address books"
+msgstr "Libretas de direcciones"
+
+#: src/components/CollectionsCard.vue:68 src/components/CollectionsCard.vue:218
+msgid "New address book"
+msgstr "Nueva libreta de direcciones"
+
+#: src/components/CollectionsCard.vue:72
+msgid "No address books found."
+msgstr "No se encontraron libretas de direcciones."
+
+#: src/components/CollectionsCard.vue:94 src/components/CollectionsCard.vue:98
+#: src/components/CollectionsCard.vue:110
+msgid "At least one address book must remain."
+msgstr "Debe quedar al menos una libreta de direcciones."
+
+#: src/components/CollectionsCard.vue:127
+#: src/components/CollectionsCard.vue:132 src/components/ImportDialog.vue:72
+#: src/components/ImportDialog.vue:73 src/components/tools/BackupCard.vue:98
+#: src/components/tools/CsvDialog.vue:107
+msgid "Name"
+msgstr "Nombre"
+
+#: src/components/CollectionsCard.vue:147
+msgid "Saving…"
+msgstr "Guardando…"
+
+#: src/components/CollectionsCard.vue:159
+#: src/components/contacts/ContactDialog.vue:98
+#: src/components/contacts/ContactDialog.vue:136
+#: src/components/contacts/ContactDialog.vue:185
+msgid "Add"
+msgstr "Añadir"
+
+#: src/components/CollectionsCard.vue:221
+msgid "Rename address book"
+msgstr "Renombrar libreta de direcciones"
+
+#: src/components/CollectionsCard.vue:222
+msgid "Rename calendar"
+msgstr "Renombrar calendario"
+
+#: src/components/CollectionsCard.vue:286
+msgid "Calendar renamed"
+msgstr "Calendario renombrado"
+
+#: src/components/CollectionsCard.vue:286
+msgid "Address book renamed"
+msgstr "Libreta de direcciones renombrada"
+
+#: src/components/CollectionsCard.vue:290
+msgid "Calendar created"
+msgstr "Calendario creado"
+
+#: src/components/CollectionsCard.vue:293
+msgid "Address book created"
+msgstr "Libreta de direcciones creada"
+
+#: src/components/CollectionsCard.vue:304
+msgid "Could not rename address book"
+msgstr "No se pudo renombrar la libreta de direcciones"
+
+#: src/components/CollectionsCard.vue:305
+msgid "Could not rename calendar"
+msgstr "No se pudo renombrar el calendario"
+
+#: src/components/CollectionsCard.vue:308 src/composables/useImport.ts:243
+msgid "Could not create address book"
+msgstr "No se pudo crear la libreta de direcciones"
+
+#: src/components/CollectionsCard.vue:310 src/composables/useImport.ts:242
+msgid "Could not create calendar"
+msgstr "No se pudo crear el calendario"
+
+#: src/components/CollectionsCard.vue:323
+msgid "Calendar color updated"
+msgstr "Color del calendario actualizado"
+
+#: src/components/CollectionsCard.vue:329
+msgid "Could not change calendar color"
+msgstr "No se pudo cambiar el color del calendario"
+
+#: src/components/CollectionsCard.vue:337
+msgid "Delete calendar"
+msgstr "Eliminar calendario"
+
+#: src/components/CollectionsCard.vue:337
+msgid "Delete address book"
+msgstr "Eliminar libreta de direcciones"
+
+#: src/components/CollectionsCard.vue:340
+msgid ""
+"Do you want to delete the calendar \"%{name}\"? All events in it will be "
+"deleted permanently."
+msgstr ""
+"¿Desea eliminar el calendario «%{name}»? Todos sus eventos se eliminarán de "
+"forma permanente."
+
+#: src/components/CollectionsCard.vue:344
+msgid ""
+"Do you want to delete the address book \"%{name}\"? All contacts in it will "
+"be deleted permanently."
+msgstr ""
+"¿Desea eliminar la libreta de direcciones «%{name}»? Todos sus contactos se "
+"eliminarán de forma permanente."
+
+#: src/components/CollectionsCard.vue:357
+msgid "Could not delete calendar"
+msgstr "No se pudo eliminar el calendario"
+
+#: src/components/CollectionsCard.vue:358
+msgid "Could not delete address book"
+msgstr "No se pudo eliminar la libreta de direcciones"
+
+#: src/components/CollectionsCard.vue:368
+msgid "Birthday sync turned off"
+msgstr "Sincronización de cumpleaños desactivada"
+
+#: src/components/CollectionsCard.vue:372
+msgid "Calendar deleted"
+msgstr "Calendario eliminado"
+
+#: src/components/CollectionsCard.vue:372
+msgid "Address book deleted"
+msgstr "Libreta de direcciones eliminada"
+
+#: src/components/ConnectDevices.vue:11 src/components/ConnectDevices.vue:15
+#: src/components/SetupState.vue:34
+msgid "Copy"
+msgstr "Copiar"
+
+#: src/components/ConnectDevices.vue:23
+msgid ""
+"Native apps must sign in with an app token, never with your OpenCloud "
+"password."
+msgstr ""
+"Las aplicaciones nativas inician sesión con un token de aplicación, nunca "
+"con su contraseña de OpenCloud."
+
+#: src/components/ConnectDevices.vue:28
+msgid "Create an app token"
+msgstr "Crear un token de aplicación"
+
+#: src/components/ConnectDevices.vue:30
+msgid "You find it in your account settings under App Tokens."
+msgstr "Lo encontrará en los ajustes de la cuenta, en App Tokens."
+
+#: src/components/ConnectDevices.vue:36
+msgid "Android (DAVx5)"
+msgstr "Android (DAVx5)"
+
+#: src/components/ConnectDevices.vue:39
+msgid ""
+"Add an account with \"Login with URL and user name\", use the CalDAV URL "
+"above as the base URL, and your app token as the password."
+msgstr ""
+"Añada una cuenta con «Iniciar sesión con URL y nombre de usuario», use la "
+"dirección CalDAV anterior como URL base y su token de aplicación como "
+"contraseña."
+
+#: src/components/ConnectDevices.vue:47
+msgid "Thunderbird"
+msgstr "Thunderbird"
+
+#: src/components/ConnectDevices.vue:50
+msgid ""
+"Create a new CalDAV calendar or CardDAV address book and use %{origin} as "
+"the location."
+msgstr ""
+"Cree un nuevo calendario CalDAV o libreta CardDAV y use %{origin} como "
+"dirección."
+
+#: src/components/ConnectDevices.vue:59
+msgid "iOS and macOS"
+msgstr "iOS y macOS"
+
+#: src/components/ConnectDevices.vue:62
+msgid ""
+"Settings → Calendar → Accounts → Other → Add CalDAV Account: server %{host}, "
+"your username and app token. Add the CardDAV account the same way under "
+"Contacts."
+msgstr ""
+"Ajustes → Calendario → Cuentas → Otro → Añadir cuenta CalDAV: servidor "
+"%{host}, su nombre de usuario y su token de aplicación. Añada la cuenta "
+"CardDAV de la misma forma en Contactos."
+
+#: src/components/ConnectDevices.vue:129
+msgid "Server"
+msgstr "Servidor"
+
+#: src/components/ConnectDevices.vue:130
+msgid "CalDAV URL"
+msgstr "Dirección CalDAV"
+
+#: src/components/ConnectDevices.vue:131
+msgid "CardDAV URL"
+msgstr "Dirección CardDAV"
+
+#: src/components/ConnectDevices.vue:134
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#: src/components/ConnectDevices.vue:165
+msgid "Copied to clipboard"
+msgstr "Copiado al portapapeles"
+
+#: src/components/ConnectDevices.vue:173 src/components/ConnectDevices.vue:174
+#: src/components/settings/AboutStatus.vue:315
+#: src/components/SetupState.vue:178
+msgid "Press Ctrl+C to copy the selected text."
+msgstr "Pulse Ctrl+C para copiar el texto seleccionado."
+
+#: src/components/ConnectionGate.vue:4
+msgid "Checking the calendar server…"
+msgstr "Comprobando el servidor de calendario…"
+
+#: src/components/ContactDetail.vue:40
+#: src/components/contacts/ContactDialog.vue:67
+#: src/components/contacts/ContactDialog.vue:82
+#: src/components/tools/CsvDialog.vue:272
+#: src/components/tools/CsvDialog.vue:278
+#: src/components/tools/useContactsTools.ts:223
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: src/components/ContactDetail.vue:49
+#: src/components/contacts/ContactDialog.vue:103
+#: src/components/contacts/ContactDialog.vue:120
+#: src/components/tools/CsvDialog.vue:274
+#: src/components/tools/CsvDialog.vue:279
+#: src/components/tools/useContactsTools.ts:229
+msgid "Phone"
+msgstr "Teléfono"
+
+#: src/components/ContactDetail.vue:58
+#: src/components/contacts/ContactDialog.vue:146
+#: src/components/tools/useContactsTools.ts:235
+msgid "Address"
+msgstr "Dirección"
+
+#: src/components/ContactDetail.vue:74
+#: src/components/contacts/ContactDialog.vue:196
+#: src/components/tools/CsvDialog.vue:268
+#: src/components/tools/useContactsTools.ts:249
+msgid "Birthday"
+msgstr "Cumpleaños"
+
+#: src/components/ContactDetail.vue:82
+#: src/components/contacts/ContactDialog.vue:211
+#: src/components/tools/CsvDialog.vue:270
+#: src/components/tools/useContactsTools.ts:257
+msgid "Notes"
+msgstr "Notas"
+
+#: src/components/contacts/ContactDialog.vue:27
+msgid "Edit contact"
+msgstr "Editar contacto"
+
+#: src/components/contacts/ContactDialog.vue:27 src/views/Contacts.vue:35
+msgid "New contact"
+msgstr "Nuevo contacto"
+
+#: src/components/contacts/ContactDialog.vue:33
+#: src/components/settings/ContactsSettings.vue:42
+#: src/components/tools/CsvDialog.vue:260
+msgid "First name"
+msgstr "Nombre"
+
+#: src/components/contacts/ContactDialog.vue:34
+#: src/components/settings/ContactsSettings.vue:41
+#: src/components/tools/CsvDialog.vue:262
+msgid "Last name"
+msgstr "Apellido"
+
+#: src/components/contacts/ContactDialog.vue:51
+msgid "Upload photo"
+msgstr "Subir foto"
+
+#: src/components/contacts/ContactDialog.vue:61
+#: src/components/contacts/ContactDialog.vue:163
+msgid "Remove"
+msgstr "Eliminar"
+
+#: src/components/contacts/ContactDialog.vue:74
+#: src/components/contacts/ContactDialog.vue:112
+#: src/components/contacts/ContactDialog.vue:156
+msgid "Work"
+msgstr "Trabajo"
+
+#: src/components/contacts/ContactDialog.vue:75
+#: src/components/contacts/ContactDialog.vue:111
+#: src/components/contacts/ContactDialog.vue:155
+msgid "Home"
+msgstr "Casa"
+
+#: src/components/contacts/ContactDialog.vue:76
+#: src/components/contacts/ContactDialog.vue:114
+#: src/components/contacts/ContactDialog.vue:157
+msgid "Other"
+msgstr "Otro"
+
+#: src/components/contacts/ContactDialog.vue:110
+msgid "Mobile"
+msgstr "Móvil"
+
+#: src/components/contacts/ContactDialog.vue:113
+msgid "Fax"
+msgstr "Fax"
+
+#: src/components/contacts/ContactDialog.vue:141
+#: src/components/tools/CsvDialog.vue:264
+#: src/components/tools/useContactsTools.ts:241
+msgid "Organization"
+msgstr "Organización"
+
+#: src/components/contacts/ContactDialog.vue:142
+#: src/components/tools/CsvDialog.vue:266
+#: src/components/tools/useContactsTools.ts:245
+msgid "Job title"
+msgstr "Cargo"
+
+#: src/components/contacts/ContactDialog.vue:169
+msgid "Street"
+msgstr "Calle"
+
+#: src/components/contacts/ContactDialog.vue:171
+msgid "Postal code"
+msgstr "Código postal"
+
+#: src/components/contacts/ContactDialog.vue:172
+msgid "City"
+msgstr "Ciudad"
+
+#: src/components/contacts/ContactDialog.vue:175
+msgid "Region"
+msgstr "Región"
+
+#: src/components/contacts/ContactDialog.vue:176
+msgid "Country"
+msgstr "País"
+
+#: src/components/contacts/ContactDialog.vue:192
+#: src/components/tools/useContactsTools.ts:263
+msgid "Categories"
+msgstr "Categorías"
+
+#: src/components/contacts/ContactDialog.vue:193
+msgid "e.g. Family, Work"
+msgstr "ej. Familia, Trabajo"
+
+#: src/components/contacts/ContactDialog.vue:203
+msgid "Birthday without year (%{date}) is kept. Pick a date to add a year."
+msgstr ""
+"Se conserva el cumpleaños sin año (%{date}). Elija una fecha para añadir el "
+"año."
+
+#: src/components/contacts/ContactDialog.vue:393
+msgid "Photo must be JPEG, PNG, GIF, or WebP and under 1 MB"
+msgstr "La foto debe ser JPEG, PNG, GIF o WebP y pesar menos de 1 MB."
+
+#: src/components/ImportDialog.vue:19
+msgid "%{count} event in this file"
+msgid_plural "%{count} events in this file"
+msgstr[0] "%{count} evento en este archivo"
+msgstr[1] "%{count} eventos en este archivo"
+
+#: src/components/ImportDialog.vue:25 src/components/tools/CsvDialog.vue:45
+msgid "%{count} contact in this file"
+msgid_plural "%{count} contacts in this file"
+msgstr[0] "%{count} contacto en este archivo"
+msgstr[1] "%{count} contactos en este archivo"
+
+#: src/components/ImportDialog.vue:34 src/components/tools/CsvDialog.vue:85
+msgid "Import target"
+msgstr "Destino de la importación"
+
+#: src/components/ImportDialog.vue:45
+msgid "Into an existing calendar"
+msgstr "En un calendario existente"
+
+#: src/components/ImportDialog.vue:46 src/components/tools/CsvDialog.vue:88
+msgid "Into an existing address book"
+msgstr "En una libreta de direcciones existente"
+
+#: src/components/ImportDialog.vue:52 src/components/tools/BackupCard.vue:182
+#: src/components/tools/ContactsCsvCard.vue:22
+#: src/components/tools/ContactsToolsCard.vue:11
+#: src/components/tools/ContactsToolsCard.vue:60
+#: src/components/tools/CsvDialog.vue:96 src/views/Contacts.vue:13
+msgid "Address book"
+msgstr "Libreta de direcciones"
+
+#: src/components/ImportDialog.vue:64
+msgid "Into a new calendar"
+msgstr "En un calendario nuevo"
+
+#: src/components/ImportDialog.vue:65 src/components/tools/CsvDialog.vue:90
+msgid "Into a new address book"
+msgstr "En una libreta de direcciones nueva"
+
+#: src/components/ImportDialog.vue:84 src/components/tools/CsvDialog.vue:118
+msgid "Importing…"
+msgstr "Importando…"
+
+#: src/components/ImportDialog.vue:84 src/components/tools/CsvDialog.vue:118
+msgid "Import"
+msgstr "Importar"
+
+#: src/components/ImportDialog.vue:163
+#: src/composables/useFileImportActions.ts:159
+msgid "Import events"
+msgstr "Importar eventos"
+
+#: src/components/ImportDialog.vue:163
+#: src/composables/useFileImportActions.ts:159
+msgid "Import contacts"
+msgstr "Importar contactos"
+
+#: src/components/ImportDialog.vue:215
+msgid "Open Calendar to see the imported events."
+msgstr "Abra el calendario para ver los eventos importados."
+
+#: src/components/ImportDialog.vue:216
+msgid "Open Contacts to see the imported contacts."
+msgstr "Abra los contactos para ver los contactos importados."
+
+#: src/components/PageHeaderActions.vue:5
+#: src/components/PageHeaderActions.vue:6 src/index.ts:220
+#: src/views/Settings.vue:4
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/components/ScrollTime.vue:9
+msgid "Hours"
+msgstr "Horas"
+
+#: src/components/ScrollTime.vue:27
+msgid "Minutes"
+msgstr "Minutos"
+
+#: src/components/settings/AboutStatus.vue:5
+msgid "Connection"
+msgstr "Conexión"
+
+#: src/components/settings/AboutStatus.vue:15
+msgid "Account URL"
+msgstr "Dirección de la cuenta"
+
+#: src/components/settings/AboutStatus.vue:17
+#: src/components/settings/AboutStatus.vue:61
+#: src/components/settings/AboutStatus.vue:166
+#: src/components/settings/AboutStatus.vue:196
+#: src/components/tools/CsvDialog.vue:226
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: src/components/settings/AboutStatus.vue:32
+msgid "Events (last and next 6 months)"
+msgstr "Eventos (últimos y próximos 6 meses)"
+
+#: src/components/settings/AboutStatus.vue:37
+#: src/components/settings/ContactsSettings.vue:2
+#: src/components/tools/CsvDialog.vue:316 src/composables/useImport.ts:189
+#: src/index.ts:198 src/views/Contacts.vue:6 src/views/Contacts.vue:53
+#: src/views/Settings.vue:123
+msgid "Contacts"
+msgstr "Contactos"
+
+#: src/components/settings/AboutStatus.vue:42
+#: src/components/settings/TasksSettings.vue:2 src/index.ts:208
+#: src/views/Settings.vue:125 src/views/Tasks.vue:6
+msgid "Tasks"
+msgstr "Tareas"
+
+#: src/components/settings/AboutStatus.vue:47
+msgid "Sync status"
+msgstr "Estado de la sincronización"
+
+#: src/components/settings/AboutStatus.vue:52
+msgid "App version"
+msgstr "Versión de la aplicación"
+
+#: src/components/settings/AboutStatus.vue:59
+msgid "OpenCloud version"
+msgstr "Versión de OpenCloud"
+
+#: src/components/settings/AboutStatus.vue:66
+msgid "Last check"
+msgstr "Última comprobación"
+
+#: src/components/settings/AboutStatus.vue:72
+msgid "Some values could not be loaded."
+msgstr "Algunos valores no se pudieron cargar."
+
+#: src/components/settings/AboutStatus.vue:79 src/setup/connection.ts:90
+msgid "Checking…"
+msgstr "Comprobando…"
+
+#: src/components/settings/AboutStatus.vue:79
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: src/components/settings/AboutStatus.vue:84
+msgid "Copy diagnostics"
+msgstr "Copiar diagnóstico"
+
+#: src/components/settings/AboutStatus.vue:91
+msgid "Show diagnostics"
+msgstr "Mostrar diagnóstico"
+
+#: src/components/settings/AboutStatus.vue:167
+msgid "%{answered} of %{total} calendars and address books answered"
+msgstr ""
+"%{answered} de %{total} calendarios y libretas de direcciones han respondido"
+
+#: src/components/settings/AboutStatus.vue:175
+msgid "Not checked yet"
+msgstr "Aún no comprobado"
+
+#: src/components/settings/AboutStatus.vue:311
+msgid "Diagnostics copied"
+msgstr "Diagnóstico copiado"
+
+#: src/components/settings/BirthdaysSettings.vue:2
+#: src/components/settings/BirthdaysSettings.vue:127 src/views/Calendar.vue:169
+msgid "Birthdays"
+msgstr "Cumpleaños"
+
+#: src/components/settings/BirthdaysSettings.vue:4
+msgid "Create birthday events from contacts"
+msgstr "Crear eventos de cumpleaños a partir de los contactos"
+
+#: src/components/settings/BirthdaysSettings.vue:23
+msgid "Where the generated birthday events are stored."
+msgstr "Dónde se guardan los eventos de cumpleaños generados."
+
+#: src/components/settings/BirthdaysSettings.vue:35
+msgid "Own “Birthdays” calendar"
+msgstr "Calendario «Cumpleaños» propio"
+
+#: src/components/settings/BirthdaysSettings.vue:43
+msgid "Birthday reminder"
+msgstr "Recordatorio de cumpleaños"
+
+#: src/components/settings/BirthdaysSettings.vue:45
+msgid ""
+"Birthday events are all-day events, so reminders fire in the morning (09:00)."
+msgstr ""
+"Los cumpleaños son eventos de día completo, así que los recordatorios llegan "
+"por la mañana (09:00)."
+
+#: src/components/settings/BirthdaysSettings.vue:67
+msgid "Birthdays in the calendar"
+msgstr "Cumpleaños en el calendario"
+
+#: src/components/settings/BirthdaysSettings.vue:69
+msgid ""
+"Writes the birthday events of your contacts into the calendar right away."
+msgstr "Escriba ahora mismo los cumpleaños de sus contactos en el calendario."
+
+#: src/components/settings/BirthdaysSettings.vue:79
+msgid "Sync now"
+msgstr "Sincronizar ahora"
+
+#: src/components/settings/BirthdaysSettings.vue:130
+#: src/components/tools/CalendarToolsCard.vue:122
+msgid "Calendar service not available"
+msgstr "Servicio de calendario no disponible"
+
+#: src/components/settings/BirthdaysSettings.vue:134
+msgid "Birthdays synced"
+msgstr "Cumpleaños sincronizados"
+
+#: src/components/settings/BirthdaysSettings.vue:136
+msgid "All birthdays already synced"
+msgstr "Todos los cumpleaños ya están sincronizados"
+
+#: src/components/settings/BirthdaysSettings.vue:142
+msgid "At 09:00 on the birthday"
+msgstr "A las 09:00 el día del cumpleaños"
+
+#: src/components/settings/CalendarSettings.vue:2
+msgid "View"
+msgstr "Vista"
+
+#: src/components/settings/CalendarSettings.vue:4
+msgid "Default view"
+msgstr "Vista por defecto"
+
+#: src/components/settings/CalendarSettings.vue:23
+msgid "Week starts on"
+msgstr "La semana empieza el"
+
+#: src/components/settings/CalendarSettings.vue:42
+msgid "Show weekends"
+msgstr "Mostrar fines de semana"
+
+#: src/components/settings/CalendarSettings.vue:58
+msgid "Show week numbers"
+msgstr "Mostrar números de semana"
+
+#: src/components/settings/CalendarSettings.vue:75
+msgid "Day starts at"
+msgstr "El día empieza a las"
+
+#: src/components/settings/CalendarSettings.vue:76
+msgid "The day and week views scroll to this time when they open."
+msgstr "Las vistas de día y semana se desplazan a esta hora al abrirse."
+
+#: src/components/settings/CalendarSettings.vue:93
+msgid "New events"
+msgstr "Eventos nuevos"
+
+#: src/components/settings/CalendarSettings.vue:95
+#: src/components/settings/TasksSettings.vue:4
+msgid "Default calendar"
+msgstr "Calendario por defecto"
+
+#: src/components/settings/CalendarSettings.vue:97
+msgid ""
+"Used for new events. A calendar that no longer exists falls back to the "
+"first one."
+msgstr ""
+"Se usa para eventos nuevos. Un calendario que ya no existe se sustituye por "
+"el primero."
+
+#: src/components/settings/CalendarSettings.vue:112
+#: src/components/settings/TasksSettings.vue:21
+msgid "First calendar"
+msgstr "Primer calendario"
+
+#: src/components/settings/CalendarSettings.vue:120
+msgid "Default event duration"
+msgstr "Duración por defecto de los eventos"
+
+#: src/components/settings/CalendarSettings.vue:140
+msgid "Default reminders"
+msgstr "Recordatorios por defecto"
+
+#: src/components/settings/CalendarSettings.vue:159
+msgid "New events start with these reminders. Each event can change them."
+msgstr ""
+"Los eventos nuevos empiezan con estos recordatorios. Cada evento puede "
+"cambiarlos."
+
+#: src/components/settings/CalendarSettings.vue:197 src/views/Calendar.vue:204
+msgid "Month"
+msgstr "Mes"
+
+#: src/components/settings/CalendarSettings.vue:198 src/views/Calendar.vue:205
+msgid "Week"
+msgstr "Semana"
+
+#: src/components/settings/CalendarSettings.vue:199 src/views/Calendar.vue:206
+msgid "Day"
+msgstr "Día"
+
+#: src/components/settings/CalendarSettings.vue:200 src/views/Calendar.vue:207
+msgid "Agenda"
+msgstr "Agenda"
+
+#: src/components/settings/CalendarSettings.vue:204
+msgid "According to the region"
+msgstr "Según la región"
+
+#: src/components/settings/CalendarSettings.vue:205
+msgid "Monday"
+msgstr "Lunes"
+
+#: src/components/settings/CalendarSettings.vue:206
+msgid "Sunday"
+msgstr "Domingo"
+
+#: src/components/settings/CalendarSettings.vue:207
+msgid "Saturday"
+msgstr "Sábado"
+
+#: src/components/settings/CalendarSettings.vue:219
+msgid "1 hour"
+msgstr "1 hora"
+
+#: src/components/settings/CalendarSettings.vue:220
+msgid "%{hours} hours"
+msgstr "%{hours} horas"
+
+#: src/components/settings/CalendarSettings.vue:221
+#: src/components/settings/CalendarSettings.vue:222
+msgid "%{minutes} minutes"
+msgstr "%{minutes} minutos"
+
+#: src/components/settings/CalendarSettings.vue:229
+msgid "At the start"
+msgstr "Al inicio"
+
+#: src/components/settings/CalendarSettings.vue:230
+msgid "%{minutes} minutes before"
+msgstr "%{minutes} minutos antes"
+
+#: src/components/settings/CalendarSettings.vue:234
+msgid "%{days} days before"
+msgstr "%{days} días antes"
+
+#: src/components/settings/CalendarSettings.vue:236
+msgid "%{hours} hours before"
+msgstr "%{hours} horas antes"
+
+#: src/components/settings/ContactsSettings.vue:4
+msgid "Default address book"
+msgstr "Libreta de direcciones por defecto"
+
+#: src/components/settings/ContactsSettings.vue:6
+msgid ""
+"Opened first in Contacts. An address book that no longer exists falls back "
+"to the first one."
+msgstr ""
+"Se abre primero en Contactos. Una libreta de direcciones que ya no existe se "
+"sustituye por la primera."
+
+#: src/components/settings/ContactsSettings.vue:21
+msgid "First address book"
+msgstr "Primera libreta de direcciones"
+
+#: src/components/settings/ContactsSettings.vue:29
+msgid "Sort contacts by"
+msgstr "Ordenar contactos por"
+
+#: src/components/settings/ContactsSettings.vue:47
+msgid "Show names as"
+msgstr "Mostrar nombres como"
+
+#: src/components/settings/ContactsSettings.vue:49
+msgid ""
+"Only the list is formatted — the stored name of a contact is never changed."
+msgstr ""
+"Solo se formatea la lista — el nombre guardado de un contacto nunca cambia."
+
+#: src/components/settings/ContactsSettings.vue:62
+msgid "First name Last name"
+msgstr "Nombre Apellido"
+
+#: src/components/settings/ContactsSettings.vue:63
+msgid "Last name, First name"
+msgstr "Apellido, Nombre"
+
+#: src/components/settings/DataSettings.vue:4
+msgid "Calendars & address books"
+msgstr "Calendarios y libretas de direcciones"
+
+#: src/components/settings/DataSettings.vue:6
+msgid ""
+"Create, rename, color and delete your calendars and address books. Changes "
+"apply immediately on the server."
+msgstr ""
+"Cree, renombre y elimine sus calendarios y libretas de direcciones y "
+"asígneles color. Los cambios se aplican de inmediato en el servidor."
+
+#: src/components/settings/DataSettings.vue:15
+msgid "Import & export"
+msgstr "Importar y exportar"
+
+#: src/components/settings/DataSettings.vue:23
+msgid "Backup & restore"
+msgstr "Copia de seguridad y restauración"
+
+#: src/components/settings/DataSettings.vue:29
+msgid "Clean up"
+msgstr "Limpieza"
+
+#: src/components/settings/DataSettings.vue:30
+msgid "Find duplicate events and merge duplicate contacts."
+msgstr "Buscar eventos duplicados y combinar contactos duplicados."
+
+#: src/components/settings/FormatSettings.vue:3
+msgid "Date and time format"
+msgstr "Formato de fecha y hora"
+
+#: src/components/settings/FormatSettings.vue:4
+msgid "Example: %{sample}"
+msgstr "Ejemplo: %{sample}"
+
+#: src/components/settings/FormatSettings.vue:23
+msgid "Clock"
+msgstr "Reloj"
+
+#: src/components/settings/FormatSettings.vue:78
+msgid "Automatic (browser: %{region})"
+msgstr "Automático (navegador: %{region})"
+
+#: src/components/settings/FormatSettings.vue:79
+msgid "Automatic (browser)"
+msgstr "Automático (navegador)"
+
+#: src/components/settings/FormatSettings.vue:96
+msgid "As in the region"
+msgstr "Como en la región"
+
+#: src/components/settings/FormatSettings.vue:97
+msgid "24-hour (14:05)"
+msgstr "24 horas (14:05)"
+
+#: src/components/settings/FormatSettings.vue:98
+msgid "12-hour (2:05 PM)"
+msgstr "12 horas (2:05 PM)"
+
+#: src/components/settings/GeneralSettings.vue:2
+msgid "Apps"
+msgstr "Aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:23
+msgid "Default app"
+msgstr "Aplicación predeterminada"
+
+#: src/components/settings/GeneralSettings.vue:24
+msgid "Opened from the app menu and after starting the app."
+msgstr "Se abre desde el menú de aplicaciones y al iniciar la aplicación."
+
+#: src/components/settings/GeneralSettings.vue:43
+msgid "Navigation"
+msgstr "Navegación"
+
+#: src/components/settings/GeneralSettings.vue:62
+msgid "Files sidebar"
+msgstr "Barra lateral de Archivos"
+
+#: src/components/settings/GeneralSettings.vue:63
+msgid "App menu only"
+msgstr "Solo menú de aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:72
+#: src/components/settings/GeneralSettings.vue:73
+msgid "Arrange apps in the Files sidebar"
+msgstr "Organizar las aplicaciones en la barra lateral de Archivos"
+
+#: src/components/settings/GeneralSettings.vue:99
+#: src/components/settings/GeneralSettings.vue:100
+#: src/components/settings/GeneralSettings.vue:226
+#: src/components/settings/GeneralSettings.vue:227
+msgid "Move %{app} up"
+msgstr "Mover %{app} hacia arriba"
+
+#: src/components/settings/GeneralSettings.vue:111
+#: src/components/settings/GeneralSettings.vue:112
+#: src/components/settings/GeneralSettings.vue:238
+#: src/components/settings/GeneralSettings.vue:239
+msgid "Move %{app} down"
+msgstr "Mover %{app} hacia abajo"
+
+#: src/components/settings/GeneralSettings.vue:126
+msgid "Position of %{app} in the Files sidebar"
+msgstr "Posición de %{app} en la barra lateral de Archivos"
+
+#: src/components/settings/GeneralSettings.vue:141
+msgid "Show %{app} in the Files sidebar"
+msgstr "Mostrar %{app} en la barra lateral de Archivos"
+
+#: src/components/settings/GeneralSettings.vue:150
+msgid "App menu"
+msgstr "Menú de aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:164
+msgid "One entry"
+msgstr "Una entrada"
+
+#: src/components/settings/GeneralSettings.vue:165
+msgid "One entry per app"
+msgstr "Una entrada por aplicación"
+
+#: src/components/settings/GeneralSettings.vue:172
+#: src/components/settings/GeneralSettings.vue:173
+msgid "Arrange apps in the app menu"
+msgstr "Organizar las aplicaciones en el menú de aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:197
+#: src/components/settings/GeneralSettings.vue:252
+msgid "Position of %{app} in the app menu"
+msgstr "Posición de %{app} en el menú de aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:266
+msgid "Show %{app} in the app menu"
+msgstr "Mostrar %{app} en el menú de aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:286
+msgid "Format"
+msgstr "Formato"
+
+#: src/components/settings/GeneralSettings.vue:386
+msgid "Disabled by your administrator."
+msgstr "Desactivado por su administrador."
+
+#: src/components/settings/GeneralSettings.vue:387
+#: src/components/settings/SettingsLock.vue:5
+#: src/components/settings/SettingsLock.vue:6
+msgid "Set by your administrator."
+msgstr "Definido por su administrador."
+
+#: src/components/settings/GeneralSettings.vue:388
+msgid "At least one app must remain enabled."
+msgstr "Al menos una aplicación debe permanecer activada."
+
+#: src/components/settings/GeneralSettings.vue:410
+msgid "Calendar, Contacts and Tasks appear in the Files sidebar."
+msgstr ""
+"Calendario, Contactos y Tareas aparecen en la barra lateral de Archivos."
+
+#: src/components/settings/GeneralSettings.vue:411
+msgid "Nothing in the Files sidebar; open the apps from the app menu."
+msgstr ""
+"Nada en la barra lateral de Archivos; abre las aplicaciones desde el menú de "
+"aplicaciones."
+
+#: src/components/settings/GeneralSettings.vue:425
+msgid "One entry per app; pick the apps below."
+msgstr "Una entrada por aplicación; seleccione las aplicaciones abajo."
+
+#: src/components/settings/GeneralSettings.vue:426
+msgid "One %{app} entry in the app menu; switch apps in the sidebar."
+msgstr ""
+"Una entrada de %{app} en el menú de aplicaciones; cambie de aplicación en la "
+"barra lateral."
+
+#: src/components/settings/GeneralSettings.vue:482
+msgid "After Personal"
+msgstr "Después de «Personal»"
+
+#: src/components/settings/GeneralSettings.vue:483
+msgid "After Favorites"
+msgstr "Después de «Favoritos»"
+
+#: src/components/settings/GeneralSettings.vue:484
+msgid "After Shares"
+msgstr "Después de «Compartidos»"
+
+#: src/components/settings/GeneralSettings.vue:485
+msgid "After Spaces"
+msgstr "Después de «Espacios»"
+
+#: src/components/settings/GeneralSettings.vue:486
+msgid "After Deleted files"
+msgstr "Después de «Archivos eliminados»"
+
+#: src/components/settings/GeneralSettings.vue:499
+msgid "First"
+msgstr "Primero"
+
+#: src/components/settings/GeneralSettings.vue:500
+msgid "After Files"
+msgstr "Después de Archivos"
+
+#: src/components/settings/GeneralSettings.vue:501
+msgid "After the other apps"
+msgstr "Después de las otras aplicaciones"
+
+#: src/components/settings/GeneralSettings.vue:502
+msgid "After Admin Settings"
+msgstr "Después de Administración"
+
+#: src/components/settings/GeneralSettings.vue:503
+msgid "Last"
+msgstr "Último"
+
+#: src/components/settings/RemindersSettings.vue:3
+msgid "Show reminders"
+msgstr "Mostrar recordatorios"
+
+#: src/components/settings/RemindersSettings.vue:4
+msgid "Reminders are shown while OpenCloud is open in a browser tab."
+msgstr ""
+"Los recordatorios se muestran mientras OpenCloud esté abierto en una pestaña "
+"del navegador."
+
+#: src/components/settings/RemindersSettings.vue:20
+msgid "Desktop notifications: %{state}"
+msgstr "Notificaciones de escritorio: %{state}"
+
+#: src/components/settings/RemindersSettings.vue:31
+msgid "Allow desktop notifications"
+msgstr "Permitir notificaciones de escritorio"
+
+#: src/components/settings/RemindersSettings.vue:76
+msgid "Allowed"
+msgstr "Permitidas"
+
+#: src/components/settings/RemindersSettings.vue:78
+msgid "Blocked"
+msgstr "Bloqueadas"
+
+#: src/components/settings/RemindersSettings.vue:80
+msgid "Not requested yet"
+msgstr "Aún no solicitadas"
+
+#: src/components/settings/RemindersSettings.vue:82
+msgid "Not supported in this browser"
+msgstr "No disponible en este navegador"
+
+#: src/components/settings/SettingsMore.vue:7
+msgid "More options"
+msgstr "Más opciones"
+
+#: src/components/settings/SettingsTabs.vue:3
+msgid "Settings sections"
+msgstr "Secciones de ajustes"
+
+#: src/components/settings/TasksSettings.vue:6
+msgid ""
+"New tasks are created here. A calendar that no longer exists falls back to "
+"the first one."
+msgstr ""
+"Las tareas nuevas se crean aquí. Un calendario que ya no existe se sustituye "
+"por el primero."
+
+#: src/components/settings/TasksSettings.vue:29
+msgid "Reminder for new tasks"
+msgstr "Recordatorio para tareas nuevas"
+
+#: src/components/settings/TasksSettings.vue:31
+msgid ""
+"Tasks without their own reminder are announced this long before they are due."
+msgstr ""
+"Las tareas sin recordatorio propio se anuncian con esta antelación antes de "
+"su vencimiento."
+
+#: src/components/settings/TasksSettings.vue:51
+msgid "Show completed tasks"
+msgstr "Mostrar tareas completadas"
+
+#: src/components/settings/TasksSettings.vue:95
+msgid "At the due time"
+msgstr "A la hora de vencimiento"
+
+#: src/components/SetupState.vue:12
+msgid "Server response"
+msgstr "Respuesta del servidor"
+
+#: src/components/SetupState.vue:22
+msgid "Administrator setup"
+msgstr "Configuración del administrador"
+
+#: src/components/SetupState.vue:46
+msgid "Testing…"
+msgstr "Probando la conexión…"
+
+#: src/components/SetupState.vue:46
+msgid "Test connection"
+msgstr "Probar conexión"
+
+#: src/components/SetupState.vue:50
+msgid "Install guide"
+msgstr "Guía de instalación"
+
+#: src/components/SetupState.vue:106
+msgid "The calendar server is not reachable"
+msgstr "No se puede acceder al servidor de calendario"
+
+#: src/components/SetupState.vue:108
+msgid "Signing in to the calendar server failed"
+msgstr "Falló el inicio de sesión en el servidor de calendario"
+
+#: src/components/SetupState.vue:110
+msgid "%{app} cannot connect"
+msgstr "%{app} no puede conectarse"
+
+#: src/components/SetupState.vue:112
+msgid "%{app} is not set up yet"
+msgstr "%{app} aún no está configurado"
+
+#: src/components/SetupState.vue:119
+msgid "Your administrator still needs to finish the setup of %{app}."
+msgstr "Su administrador aún debe finalizar la configuración de %{app}."
+
+#: src/components/SetupState.vue:122
+msgid ""
+"Please try again later. If the problem persists, contact your administrator."
+msgstr ""
+"Inténtelo de nuevo más tarde. Si el problema persiste, contacte con su "
+"administrador."
+
+#: src/components/SetupState.vue:128
+msgid ""
+"The calendar server is not connected to this OpenCloud instance. The proxy "
+"does not route the DAV endpoints yet."
+msgstr ""
+"El servidor de calendario no está conectado a esta instancia de OpenCloud. "
+"El proxy aún no enruta los puntos de acceso DAV."
+
+#: src/components/SetupState.vue:132
+msgid ""
+"The calendar server cannot be reached right now. The service may be stopped "
+"or still starting."
+msgstr ""
+"El servidor de calendario no está disponible en este momento. El servicio "
+"puede estar detenido o aún iniciándose."
+
+#: src/components/SetupState.vue:136
+msgid ""
+"OpenCloud could not sign in to the calendar server. The user mapping of the "
+"DAV endpoints is not working."
+msgstr ""
+"OpenCloud no pudo iniciar sesión en el servidor de calendario. La asignación "
+"de usuarios de los puntos de acceso DAV no funciona."
+
+#: src/components/SetupState.vue:140
+msgid ""
+"The calendar server answered with an unexpected error. Check the server logs "
+"for details."
+msgstr ""
+"El servidor de calendario respondió con un error inesperado. Consulte los "
+"registros del servidor para más detalles."
+
+#: src/components/SetupState.vue:154
+msgid "Add radicale/radicale.yml to COMPOSE_FILE in your .env file:"
+msgstr "Añada radicale/radicale.yml a COMPOSE_FILE en su archivo .env:"
+
+#: src/components/SetupState.vue:156
+msgid ""
+"Check that config/opencloud/proxy.yaml (shipped upstream) contains these "
+"routes, which forward the DAV endpoints to Radicale with remote_user_header: "
+"X-Remote-User:"
+msgstr ""
+"Compruebe que config/opencloud/proxy.yaml (incluido en el upstream) contiene "
+"estas rutas, que reenvían los puntos de acceso DAV a Radicale con "
+"remote_user_header: X-Remote-User:"
+
+#: src/components/SetupState.vue:160
+msgid "Apply the changes:"
+msgstr "Aplique los cambios:"
+
+#: src/components/SetupState.vue:191
+msgid "Connection works — the app is ready."
+msgstr "La conexión funciona: la aplicación está lista."
+
+#: src/components/SetupState.vue:194
+msgid "The connection test still fails (%{outcome})."
+msgstr "La prueba de conexión sigue fallando (%{outcome})."
+
+#: src/components/tasks/TaskDialog.vue:30
+msgid "Edit task"
+msgstr "Editar tarea"
+
+#: src/components/tasks/TaskDialog.vue:30 src/views/Tasks.vue:17
+msgid "New task"
+msgstr "Nueva tarea"
+
+#: src/components/tasks/TaskDialog.vue:39
+msgid "Due date"
+msgstr "Fecha de vencimiento"
+
+#: src/components/tasks/TaskDialog.vue:49
+msgid "Due time"
+msgstr "Hora de vencimiento"
+
+#: src/components/tasks/TaskDialog.vue:62
+msgid "Priority"
+msgstr "Prioridad"
+
+#: src/components/tasks/TaskDialog.vue:158
+msgid "None"
+msgstr "Ninguna"
+
+#: src/components/tasks/TaskDialog.vue:159 src/composables/useTasksView.ts:175
+msgid "Low"
+msgstr "Baja"
+
+#: src/components/tasks/TaskDialog.vue:160 src/composables/useTasksView.ts:173
+msgid "Medium"
+msgstr "Media"
+
+#: src/components/tasks/TaskDialog.vue:161 src/composables/useTasksView.ts:171
+msgid "High"
+msgstr "Alta"
+
+#: src/components/tools/BackupCard.vue:22
+msgid "Create backup (.zip)"
+msgstr "Crear copia de seguridad (.zip)"
+
+#: src/components/tools/BackupCard.vue:27
+#: src/components/tools/BackupCard.vue:52
+msgid "Restore from backup"
+msgstr "Restaurar desde copia de seguridad"
+
+#: src/components/tools/BackupCard.vue:35
+msgid "Backup file"
+msgstr "Archivo de copia de seguridad"
+
+#: src/components/tools/BackupCard.vue:40
+msgid "Working…"
+msgstr "Procesando…"
+
+#: src/components/tools/BackupCard.vue:57
+msgid ""
+"Choose where each file of the backup should be imported. Existing calendars "
+"and address books are matched by name."
+msgstr ""
+"Elija dónde importar cada archivo de la copia de seguridad. Los calendarios "
+"y libretas de direcciones existentes se asignan por su nombre."
+
+#: src/components/tools/BackupCard.vue:74
+msgid "Restore target"
+msgstr "Destino de la restauración"
+
+#: src/components/tools/BackupCard.vue:77
+msgid "Existing"
+msgstr "Existente"
+
+#: src/components/tools/BackupCard.vue:79
+msgid "New"
+msgstr "Nuevo"
+
+#: src/components/tools/BackupCard.vue:86
+msgid "Target"
+msgstr "Destino"
+
+#: src/components/tools/BackupCard.vue:99
+msgid "Name of the new calendar or address book"
+msgstr "Nombre del nuevo calendario o libreta de direcciones"
+
+#: src/components/tools/BackupCard.vue:117
+msgid "Restoring…"
+msgstr "Restaurando…"
+
+#: src/components/tools/BackupCard.vue:117
+msgid "Restore"
+msgstr "Restaurar"
+
+#: src/components/tools/BackupCard.vue:177
+msgid "Not used from this backup: %{files}"
+msgstr "No se usa de esta copia: %{files}"
+
+#: src/components/tools/BackupCard.vue:200
+msgid "Incomplete backup"
+msgstr "Copia de seguridad incompleta"
+
+#: src/components/tools/BackupCard.vue:201
+msgid ""
+"These calendars and address books could not be read and are not in the "
+"backup: %{names}"
+msgstr ""
+"No se pudieron leer estos calendarios y libretas de direcciones y no están "
+"en la copia de seguridad: %{names}"
+
+#: src/components/tools/BackupCard.vue:209
+msgid "Backup created"
+msgstr "Copia de seguridad creada"
+
+#: src/components/tools/BackupCard.vue:213
+msgid "Could not create the backup"
+msgstr "No se pudo crear la copia de seguridad"
+
+#: src/components/tools/BackupCard.vue:244
+msgid "This backup contains no calendars or address books"
+msgstr "Esta copia no contiene calendarios ni libretas de direcciones"
+
+#: src/components/tools/BackupCard.vue:265
+msgid "This file is not a readable zip archive"
+msgstr "Este archivo no es un zip legible"
+
+#: src/components/tools/BackupCard.vue:310
+msgid "%{count} item restored"
+msgid_plural "%{count} items restored"
+msgstr[0] "%{count} elemento restaurado"
+msgstr[1] "%{count} elementos restaurados"
+
+#: src/components/tools/BackupCard.vue:314 src/composables/useImport.ts:111
+msgid "%{count} item skipped (already exists)"
+msgid_plural "%{count} items skipped (already exist)"
+msgstr[0] "%{count} elemento omitido (ya existe)"
+msgstr[1] "%{count} elementos omitidos (ya existen)"
+
+#: src/components/tools/BackupCard.vue:323 src/composables/useImport.ts:121
+msgid "%{count} item failed"
+msgid_plural "%{count} items failed"
+msgstr[0] "%{count} elemento fallido"
+msgstr[1] "%{count} elementos fallidos"
+
+#: src/components/tools/BackupCard.vue:327
+#: src/components/tools/BackupCard.vue:336
+msgid "Restore failed"
+msgstr "La restauración falló"
+
+#: src/components/tools/BackupCard.vue:329
+msgid "Nothing to restore"
+msgstr "Nada que restaurar"
+
+#: src/components/tools/CalendarToolsCard.vue:3
+msgid "Calendar (.ics)"
+msgstr "Calendario (.ics)"
+
+#: src/components/tools/CalendarToolsCard.vue:20
+msgid "Import .ics"
+msgstr "Importar .ics"
+
+#: src/components/tools/CalendarToolsCard.vue:33
+msgid "Export .ics"
+msgstr "Exportar .ics"
+
+#: src/components/tools/CalendarToolsCard.vue:128
+#: src/components/tools/useContactsTools.ts:140
+msgid "Nothing to export"
+msgstr "Nada que exportar"
+
+#: src/components/tools/ContactsCsvCard.vue:15
+msgid "Contacts CSV"
+msgstr "CSV de contactos"
+
+#: src/components/tools/ContactsCsvCard.vue:32
+msgid "Import CSV"
+msgstr "Importar CSV"
+
+#: src/components/tools/ContactsCsvCard.vue:40
+msgid "CSV file"
+msgstr "Archivo CSV"
+
+#: src/components/tools/ContactsCsvCard.vue:50
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+#: src/components/tools/ContactsCsvCard.vue:55
+msgid "No address book found."
+msgstr "No se encontró ninguna libreta de direcciones."
+
+#: src/components/tools/ContactsCsvCard.vue:58
+msgid "No contacts to export in this address book."
+msgstr "No hay contactos para exportar en esta libreta de direcciones."
+
+#: src/components/tools/ContactsToolsCard.vue:4
+msgid "Contacts (.vcf)"
+msgstr "Contactos (.vcf)"
+
+#: src/components/tools/ContactsToolsCard.vue:22
+msgid "Import .vcf"
+msgstr "Importar .vcf"
+
+#: src/components/tools/ContactsToolsCard.vue:35
+msgid "Export .vcf"
+msgstr "Exportar .vcf"
+
+#: src/components/tools/ContactsToolsCard.vue:54
+msgid "Duplicate contacts"
+msgstr "Contactos duplicados"
+
+#: src/components/tools/ContactsToolsCard.vue:70
+#: src/components/tools/ContactsToolsCard.vue:85
+msgid "Merge duplicates"
+msgstr "Combinar duplicados"
+
+#: src/components/tools/ContactsToolsCard.vue:88
+msgid "Select the contact to keep:"
+msgstr "Seleccione el contacto a conservar:"
+
+#: src/components/tools/ContactsToolsCard.vue:93
+msgid "Choose which contact to keep"
+msgstr "Elegir el contacto a conservar"
+
+#: src/components/tools/ContactsToolsCard.vue:116
+msgid "Add fields from duplicate:"
+msgstr "Agregar campos del duplicado:"
+
+#: src/components/tools/ContactsToolsCard.vue:130
+msgid "Skip"
+msgstr "Omitir"
+
+#: src/components/tools/ContactsToolsCard.vue:135
+msgid "Merge"
+msgstr "Combinar"
+
+#: src/components/tools/CsvDialog.vue:36
+msgid "Import contacts from CSV"
+msgstr "Importar contactos desde CSV"
+
+#: src/components/tools/CsvDialog.vue:37
+msgid "Export contacts as CSV"
+msgstr "Exportar contactos como CSV"
+
+#: src/components/tools/CsvDialog.vue:55
+msgid "Detected format"
+msgstr "Formato detectado"
+
+#: src/components/tools/CsvDialog.vue:64
+msgid "Column"
+msgstr "Columna"
+
+#: src/components/tools/CsvDialog.vue:108
+msgid "Name of the new address book"
+msgstr "Nombre de la nueva libreta de direcciones"
+
+#: src/components/tools/CsvDialog.vue:127
+msgid "%{count} contact will be exported"
+msgid_plural "%{count} contacts will be exported"
+msgstr[0] "%{count} contacto se exportará"
+msgstr[1] "%{count} contactos se exportarán"
+
+#: src/components/tools/CsvDialog.vue:137
+msgid ""
+"The CSV contains name, email addresses, phone numbers, birthday, "
+"organization and notes. Use the .vcf export for a complete copy."
+msgstr ""
+"El CSV contiene nombre, direcciones de correo, teléfonos, cumpleaños, "
+"organización y notas. Use la exportación .vcf para una copia completa."
+
+#: src/components/tools/CsvDialog.vue:149
+msgid "Export"
+msgstr "Exportar"
+
+#: src/components/tools/CsvDialog.vue:222
+msgid "Google Contacts"
+msgstr "Google Contacts"
+
+#: src/components/tools/CsvDialog.vue:224
+msgid "Outlook"
+msgstr "Outlook"
+
+#: src/components/tools/CsvDialog.vue:250
+msgid "Column %{index}"
+msgstr "Columna %{index}"
+
+#: src/components/tools/CsvDialog.vue:256
+msgid "Do not import"
+msgstr "No importar"
+
+#: src/components/tools/CsvDialog.vue:258
+msgid "Full name"
+msgstr "Nombre completo"
+
+#: src/components/tools/DuplicateEventsCard.vue:14
+msgid "Duplicate events"
+msgstr "Eventos duplicados"
+
+#: src/components/tools/DuplicateEventsCard.vue:30
+msgid "Find duplicates"
+msgstr "Buscar duplicados"
+
+#: src/components/tools/DuplicateEventsCard.vue:34
+msgid "Searching…"
+msgstr "Buscando…"
+
+#: src/components/tools/DuplicateEventsCard.vue:84
+#: src/components/tools/DuplicateEventsCard.vue:117
+msgid "No duplicate events found"
+msgstr "No se encontraron eventos duplicados"
+
+#: src/components/tools/DuplicateEventsCard.vue:90
+msgid "Could not search for duplicate events"
+msgstr "No se pudieron buscar eventos duplicados"
+
+#: src/components/tools/DuplicateEventsCard.vue:101
+msgid "%{count} event deleted"
+msgid_plural "%{count} events deleted"
+msgstr[0] "%{count} evento eliminado"
+msgstr[1] "%{count} eventos eliminados"
+
+#: src/components/tools/DuplicateEventsCard.vue:108
+msgid "%{count} event failed"
+msgid_plural "%{count} events failed"
+msgstr[0] "%{count} evento fallido"
+msgstr[1] "%{count} eventos fallidos"
+
+#: src/components/tools/DuplicateEventsCard.vue:115
+msgid "Could not delete the duplicates"
+msgstr "No se pudieron eliminar los duplicados"
+
+#: src/components/tools/DuplicateEventsDialog.vue:30
+msgid "Remove duplicate events"
+msgstr "Eliminar eventos duplicados"
+
+#: src/components/tools/DuplicateEventsDialog.vue:35
+msgid ""
+"%{count} duplicate group in \"%{calendar}\". The event with the most details "
+"is kept."
+msgid_plural ""
+"%{count} duplicate groups in \"%{calendar}\". The event with the most "
+"details is kept."
+msgstr[0] ""
+"%{count} grupo de duplicados en «%{calendar}». Se conserva el evento con más "
+"detalles."
+msgstr[1] ""
+"%{count} grupos de duplicados en «%{calendar}». Se conserva el evento con "
+"más detalles."
+
+#: src/components/tools/DuplicateEventsDialog.vue:48
+msgid "kept"
+msgstr "se conserva"
+
+#: src/components/tools/DuplicateEventsDialog.vue:53
+msgid "will be deleted"
+msgstr "se eliminará"
+
+#: src/components/tools/DuplicateEventsDialog.vue:60
+msgid "Deleting…"
+msgstr "Eliminando…"
+
+#: src/components/tools/DuplicateEventsDialog.vue:68
+msgid "Delete duplicates"
+msgstr "Eliminar duplicados"
+
+#: src/components/tools/useContactsTools.ts:253
+msgid "Photo"
+msgstr "Foto"
+
+#: src/components/tools/useContactsTools.ts:310
+msgid "No duplicates found"
+msgstr "No se encontraron duplicados"
+
+#: src/components/tools/useContactsTools.ts:360
+msgid "Duplicates merged"
+msgstr "Duplicados combinados"
+
+#: src/composables/davErrorMessages.ts:40
+#: src/composables/useContactsView.ts:243
+#: src/composables/useContactsView.ts:287 src/composables/useTasksView.ts:264
+#: src/composables/useTasksView.ts:349 src/composables/useTasksView.ts:393
+msgid "Item was modified elsewhere. Latest version loaded."
+msgstr "El elemento se modificó en otro lugar. Se cargó la última versión."
+
+#: src/composables/davErrorMessages.ts:43
+msgid "The calendar server is not reachable. Try again."
+msgstr "No se puede acceder al servidor de calendario. Inténtelo de nuevo."
+
+#: src/composables/davErrorMessages.ts:45
+msgid "The request to the calendar server failed. Please try again."
+msgstr "La solicitud al servidor de calendario ha fallado. Inténtelo de nuevo."
+
+#: src/composables/eventPeople.ts:58
+msgid "Accepted"
+msgstr "Aceptado"
+
+#: src/composables/eventPeople.ts:60
+msgid "Declined"
+msgstr "Rechazado"
+
+#: src/composables/eventPeople.ts:62
+msgid "Tentative"
+msgstr "Provisional"
+
+#: src/composables/eventPeople.ts:64
+msgid "Needs action"
+msgstr "Respuesta pendiente"
+
+#: src/composables/eventPeople.ts:66
+msgid "Delegated"
+msgstr "Delegado"
+
+#: src/composables/importFileLimits.ts:28
+msgid "This file is too large to import. The maximum size is %{megabytes} MB."
+msgstr ""
+"Este archivo es demasiado grande para importarlo. El tamaño máximo es de "
+"%{megabytes} MB."
+
+#: src/composables/useContactsView.ts:234
+msgid "Contact updated"
+msgstr "Contacto actualizado"
+
+#: src/composables/useContactsView.ts:247
+msgid "Failed to update contact"
+msgstr "No se pudo actualizar el contacto"
+
+#: src/composables/useContactsView.ts:258
+msgid "Contact created"
+msgstr "Contacto creado"
+
+#: src/composables/useContactsView.ts:263
+msgid "Failed to create contact"
+msgstr "No se pudo crear el contacto"
+
+#: src/composables/useContactsView.ts:271
+msgid "Delete contact"
+msgstr "Eliminar contacto"
+
+#: src/composables/useContactsView.ts:272
+msgid "Are you sure you want to delete this contact?"
+msgstr "¿Está seguro de que desea eliminar este contacto?"
+
+#: src/composables/useContactsView.ts:279
+msgid "Contact deleted"
+msgstr "Contacto eliminado"
+
+#: src/composables/useContactsView.ts:291
+msgid "Failed to delete contact"
+msgstr "No se pudo eliminar el contacto"
+
+#: src/composables/useEventActions.ts:103
+#: src/composables/useEventActions.ts:225
+#: src/composables/useEventActions.ts:293
+msgid "Failed to update event"
+msgstr "No se pudo actualizar el evento"
+
+#: src/composables/useEventActions.ts:219
+#: src/composables/useEventActions.ts:286
+msgid "Event updated"
+msgstr "Evento actualizado"
+
+#: src/composables/useEventActions.ts:311
+msgid "Event created"
+msgstr "Evento creado"
+
+#: src/composables/useEventActions.ts:315
+msgid "Failed to create event"
+msgstr "No se pudo crear el evento"
+
+#: src/composables/useEventActions.ts:334
+msgid "Delete event"
+msgstr "Eliminar evento"
+
+#: src/composables/useEventActions.ts:335
+msgid "Are you sure you want to delete this event?"
+msgstr "¿Está seguro de que desea eliminar este evento?"
+
+#: src/composables/useEventActions.ts:346
+msgid "Event deleted"
+msgstr "Evento eliminado"
+
+#: src/composables/useEventActions.ts:350
+msgid "Failed to delete event"
+msgstr "No se pudo eliminar el evento"
+
+#: src/composables/useFileImportActions.ts:141
+msgid "Could not read the selected file"
+msgstr "No se pudo leer el archivo seleccionado"
+
+#: src/composables/useFileImportActions.ts:177
+msgid "Import into calendar"
+msgstr "Importar al calendario"
+
+#: src/composables/useFileImportActions.ts:186
+msgid "Import into contacts"
+msgstr "Importar en los contactos"
+
+#: src/composables/useImport.ts:101
+msgid "%{count} event imported"
+msgid_plural "%{count} events imported"
+msgstr[0] "%{count} evento importado"
+msgstr[1] "%{count} eventos importados"
+
+#: src/composables/useImport.ts:104
+msgid "%{count} contact imported"
+msgid_plural "%{count} contacts imported"
+msgstr[0] "%{count} contacto importado"
+msgstr[1] "%{count} contactos importados"
+
+#: src/composables/useImport.ts:128
+msgid "Import failed"
+msgstr "Error en la importación"
+
+#: src/composables/useImport.ts:131
+msgid "Everything in this file already exists"
+msgstr "Todo el contenido de este archivo ya existe"
+
+#: src/composables/useImport.ts:133
+msgid "Nothing to import"
+msgstr "Nada que importar"
+
+#: src/composables/useImport.ts:174
+msgid "No events found in file"
+msgstr "No se encontraron eventos en el archivo"
+
+#: src/composables/useImport.ts:186
+msgid "No contacts found in file"
+msgstr "No se encontraron contactos en el archivo"
+
+#: src/composables/useTasksView.ts:138
+msgid "Open"
+msgstr "Abiertas"
+
+#: src/composables/useTasksView.ts:139
+msgid "Completed"
+msgstr "Completadas"
+
+#: src/composables/useTasksView.ts:140
+msgid "All"
+msgstr "Todas"
+
+#: src/composables/useTasksView.ts:254
+msgid "Task completed"
+msgstr "Tarea completada"
+
+#: src/composables/useTasksView.ts:254
+msgid "Task reopened"
+msgstr "Tarea reabierta"
+
+#: src/composables/useTasksView.ts:265 src/composables/useTasksView.ts:350
+msgid "Failed to update task"
+msgstr "No se pudo actualizar la tarea"
+
+#: src/composables/useTasksView.ts:339
+msgid "Task updated"
+msgstr "Tarea actualizada"
+
+#: src/composables/useTasksView.ts:364
+msgid "Task created"
+msgstr "Tarea creada"
+
+#: src/composables/useTasksView.ts:369
+msgid "Failed to create task"
+msgstr "No se pudo crear la tarea"
+
+#: src/composables/useTasksView.ts:376 src/views/Tasks.vue:123
+#: src/views/Tasks.vue:124
+msgid "Delete task"
+msgstr "Eliminar tarea"
+
+#: src/composables/useTasksView.ts:377
+msgid "Are you sure you want to delete this task?"
+msgstr "¿Está seguro de que desea eliminar esta tarea?"
+
+#: src/composables/useTasksView.ts:383
+msgid "Task deleted"
+msgstr "Tarea eliminada"
+
+#: src/composables/useTasksView.ts:394
+msgid "Failed to delete task"
+msgstr "No se pudo eliminar la tarea"
+
+#: src/navigation.ts:462
+msgid "Back to OpenCloud"
+msgstr "Volver a OpenCloud"
+
+#: src/setup/connection.ts:80
+msgid "OK"
+msgstr "Correcto"
+
+#: src/setup/connection.ts:82
+msgid "Not configured"
+msgstr "No configurado"
+
+#: src/setup/connection.ts:84
+msgid "Unavailable"
+msgstr "No disponible"
+
+#: src/setup/connection.ts:86
+msgid "Unauthorized"
+msgstr "No autorizado"
+
+#: src/setup/connection.ts:88
+msgid "Error"
+msgstr "Error"
+
+#: src/views/Calendar.vue:16
+msgid "Go to date"
+msgstr "Ir a la fecha"
+
+#: src/views/Calendar.vue:46
+msgid "Loading calendar..."
+msgstr "Cargando calendario…"
+
+#: src/views/Calendar.vue:54 src/views/Tasks.vue:48
+msgid "Check that the calendar server is running."
+msgstr "Compruebe que el servidor de calendario está en marcha."
+
+#: src/views/Calendar.vue:191 src/views/Calendar.vue:217
+#: src/views/Calendar.vue:294 src/views/Calendar.vue:326
+msgid ""
+"Birthdays are managed in the contact. Edit the birth date there and re-sync."
+msgstr ""
+"Los cumpleaños se gestionan en el contacto. Edite la fecha de nacimiento "
+"allí y vuelva a sincronizar."
+
+#: src/views/Calendar.vue:208
+msgid "Today"
+msgstr "Hoy"
+
+#: src/views/Contacts.vue:25 src/views/Contacts.vue:26
+msgid "Search contacts"
+msgstr "Buscar contactos"
+
+#: src/views/Contacts.vue:42
+msgid "Loading contacts..."
+msgstr "Cargando contactos…"
+
+#: src/views/Contacts.vue:55
+msgid "No contacts found."
+msgstr "No se encontraron contactos."
+
+#: src/views/Contacts.vue:119
+msgid "Select a contact to view details."
+msgstr "Seleccione un contacto para ver los detalles."
+
+#: src/views/Settings.vue:8 src/views/Settings.vue:179
+msgid "Your settings could not be saved."
+msgstr "No se pudieron guardar sus ajustes."
+
+#: src/views/Settings.vue:44
+msgid "Connect your devices"
+msgstr "Conecte sus dispositivos"
+
+#: src/views/Settings.vue:46
+msgid ""
+"Sync your calendars and contacts with native apps on your phone or desktop "
+"using these addresses."
+msgstr ""
+"Sincronice sus calendarios y contactos con aplicaciones nativas en su "
+"teléfono u ordenador usando estas direcciones."
+
+#: src/views/Settings.vue:55
+msgid "Status"
+msgstr "Estado"
+
+#: src/views/Settings.vue:119
+msgid "General"
+msgstr "General"
+
+#: src/views/Settings.vue:127
+msgid "Data"
+msgstr "Datos"
+
+#: src/views/Settings.vue:129
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: src/views/Settings.vue:131
+msgid "About"
+msgstr "Acerca de"
+
+#: src/views/Tasks.vue:22
+msgid "Filter"
+msgstr "Filtro"
+
+#: src/views/Tasks.vue:40
+msgid "Loading tasks..."
+msgstr "Cargando tareas…"
+
+#: src/views/Tasks.vue:61
+msgid "No calendar accepts tasks."
+msgstr "Ningún calendario acepta tareas."
+
+#: src/views/Tasks.vue:68
+msgid "No completed tasks."
+msgstr "No hay tareas completadas."
+
+#: src/views/Tasks.vue:68
+msgid "No open tasks."
+msgstr "No hay tareas abiertas."
+
+#: src/views/Tasks.vue:97
+msgid "Reopen task"
+msgstr "Reabrir tarea"
+
+#: src/views/Tasks.vue:97
+msgid "Complete task"
+msgstr "Completar tarea"
+
+#: src/views/Tasks.vue:113
+msgid "Overdue"
+msgstr "Vencida"
+
+#~ msgid "Add a task…"
+#~ msgstr "Añadir una tarea…"
+
+#~ msgid ""
+#~ "Clients that support auto-discovery only need %{origin} — it is served "
+#~ "via %{caldav} and %{carddav}."
+#~ msgstr ""
+#~ "Los clientes con detección automática solo necesitan %{origin} — se sirve "
+#~ "mediante %{caldav} y %{carddav}."

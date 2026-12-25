@@ -1,10 +1,10 @@
 # -*- mode: conf -*-
 # vim:ft=cfg
 
-# Config file for Radicale - A simple calendar server
+# Config file for Planner - A simple calendar server
 #
-# Place it into /etc/radicale/config (global)
-# or ~/.config/radicale/config (user)
+# Place it into /etc/planner/config (global)
+# or ~/.config/planner/config (user)
 #
 # The current values are the default ones
 
@@ -48,13 +48,13 @@
 #ssl = False
 
 # SSL certificate path
-#certificate = /etc/ssl/radicale.cert.pem
+#certificate = /etc/ssl/planner.cert.pem
 
 # SSL private key
-#key = /etc/ssl/radicale.key.pem
+#key = /etc/ssl/planner.key.pem
 
 # CA certificate for validating clients. This can be used to secure
-# TCP traffic between Radicale and a reverse proxy
+# TCP traffic between Planner and a reverse proxy
 #certificate_authority =
 
 # SSL protocol, secure configuration: ALL -SSLv3 -TLSv1 -TLSv1.1
@@ -175,7 +175,7 @@
 # Note: credentials are transmitted in cleartext
 #dovecot_connection_type = AF_UNIX
 
-# The path to the Dovecot client authentication socket (eg. /run/dovecot/auth-client on Fedora). Radicale must have read / write access to the socket.
+# The path to the Dovecot client authentication socket (eg. /run/dovecot/auth-client on Fedora). Planner must have read / write access to the socket.
 #dovecot_socket = /var/run/dovecot/auth-client
 
 # Host of via network exposed dovecot socket
@@ -204,19 +204,19 @@
 #oauth2_token_endpoint = <URL>
 
 # OAuth2 client id
-#oauth2_client_id = radicale
+#oauth2_client_id = planner
 
 # OAuth2 client secret (optional)
 #oauth2_client_secret =
 
 # PAM service
-#pam_service = radicale
+#pam_service = planner
 
 # PAM group user should be member of
 #pam_group_membership =
 
 # Htpasswd filename
-#htpasswd_filename = /etc/radicale/users
+#htpasswd_filename = /etc/planner/users
 
 # Htpasswd encryption method
 # Value: plain | bcrypt | md5 | sha256 | sha512 | argon2 | autodetect
@@ -243,7 +243,7 @@
 #failed_auth_delay_learn_from_outliers = true
 
 # Message displayed in the client when a password is needed
-#realm = Radicale - Password Required
+#realm = Planner - Password Required
 
 # Timeout for connecting to the ldap, imap or oauth2 server and for each wait for its answer (seconds, 0: no timeout)
 # A login that runs into it is answered as error of the backend (500), not as failed login
@@ -270,7 +270,7 @@
 type = none
 
 # Htgroup filename
-#htgroup_filename = /etc/radicale/groups
+#htgroup_filename = /etc/planner/groups
 
 # Enable caching of htgroup file based on size and mtime_ns
 #htgroup_cache = False
@@ -286,7 +286,7 @@ type = none
 #type = owner_only
 
 # File for rights management from_file
-#file = /etc/radicale/rights
+#file = /etc/planner/rights
 
 # Permit delete (and move) of a collection (global)
 #permit_delete_collection = True
@@ -302,7 +302,7 @@ type = none
 #type = multifilesystem
 
 # Folder for storing local collections, created if not present
-#filesystem_folder = /var/lib/radicale/collections
+#filesystem_folder = /var/lib/planner/collections
 
 # Folder for storing cache of local collections, created if not present
 # Note: only used in case of use_cache_subfolder_* options are active
@@ -323,7 +323,7 @@ type = none
 
 # Use last modifiction time (nanoseconds) and size (bytes) for 'item' cache instead of SHA256 (improves speed)
 # Note: check used filesystem mtime precision before enabling
-# Note: conversion is done on access, bulk conversion can be done offline using storage verification option: radicale --verify-storage
+# Note: conversion is done on access, bulk conversion can be done offline using storage verification option: planner --verify-storage
 #use_mtime_and_size_for_item_cache = False
 
 # Sync file system after each write

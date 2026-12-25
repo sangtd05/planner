@@ -1,32 +1,29 @@
-# This file is intended to be used apart from the containing source code tree.
-
 FROM python:3-alpine AS builder
 
-# Version of Radicale (e.g. v3)
-ARG VERSION=master
-
-# Optional dependencies (e.g. bcrypt or ldap)
 ARG DEPENDENCIES=bcrypt,h2,oauth2,rabbitmq,cheroot
+
+WORKDIR /app
+
+COPY pyproject.toml README.md COPYING.md ./
+COPY planner ./planner
 
 RUN apk add --no-cache --virtual .build-deps gcc libffi-dev musl-dev rust cargo \
     && python -m venv /app/venv \
-    && /app/venv/bin/pip install --no-cache-dir "Radicale[${DEPENDENCIES}] @ https://github.com/Kozea/Radicale/archive/${VERSION}.tar.gz"
-
+    && /app/venv/bin/pip install --no-cache-dir ".[${DEPENDENCIES}]"
 
 FROM python:3-alpine
 
 WORKDIR /app
 
-RUN addgroup -g 1000 radicale \
-    && adduser radicale --home /var/lib/radicale --system --uid 1000 --disabled-password -G radicale \
+RUN addgroup -g 1000 planner \
+    && adduser planner --home /var/lib/planner --system --uid 1000 --disabled-password -G planner \
     && apk add --no-cache ca-certificates openssl curl git openssh-client apache2-utils
 
-COPY --chown=radicale:radicale --from=builder /app/venv /app
+COPY --chown=planner:planner --from=builder /app/venv /app
 
-# Persistent storage for data
-VOLUME /var/lib/radicale
-# Run Radicale
-ENTRYPOINT [ "/app/bin/python", "/app/bin/radicale"]
+VOLUME /var/lib/planner
+EXPOSE 5232
+ENTRYPOINT ["/app/bin/python", "/app/bin/planner"]
 CMD ["--hosts", "0.0.0.0:5232,[::]:5232"]
 
-USER radicale
+USER planner

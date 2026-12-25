@@ -1,0 +1,10 @@
+.git
+ocplanner
+data
+release
+dist
+build
+.tox
+.pytest_cache
+__pycache__
+*.pyc

@@ -1,34 +1,57 @@
-# Radicale
+# Planner
 
-[![Test](https://github.com/Kozea/Radicale/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/Kozea/Radicale/actions/workflows/test.yml)
-[![Coverage Status](https://coveralls.io/repos/github/Kozea/Radicale/badge.svg?branch=master)](https://coveralls.io/github/Kozea/Radicale?branch=master)
+Planner is a personal calendar and contacts stack: a CalDAV/CardDAV server forked from Radicale, plus the OpenCloud web extension that talks to it.
 
-Radicale is a small but powerful CalDAV (calendars, to-do lists) and CardDAV
-(contacts) server, that:
+## Repository layout
 
-* Shares calendars and contact lists through CalDAV, CardDAV and HTTP.
-* Supports events, todos, journal entries and business cards.
-* Works out-of-the-box, no complicated setup or configuration required.
-* Can limit access by authentication.
-* Can secure connections with TLS.
-* Works with many CalDAV and CardDAV clients
-* Stores all data on the file system in a simple folder structure.
-* Can be extended with plugins.
-* Is GPLv3-licensed free software.
+- planner/ — Python CalDAV/CardDAV server (fork of Radicale, GPLv3)
+- ocplanner/ — OpenCloud web extension (Calendar, Contacts, Tasks; Apache-2.0)
+- Dockerfile — server image
+- compose.yaml — local server deployment
+- config, rights — example server configuration
 
-For the complete documentation, please visit
-[Radicale master Documentation](https://radicale.org/master.html).
+## Server
 
-How the source tree is put together is in [docs/README.md](docs/README.md).
+Run locally:
 
-Don't want to run it yourself? [CoreHost](https://corehost.io/p/radicale?utm_source=github&utm_medium=readme) runs Radicale for you as a managed app, with automatic updates and nightly backups, in Australia, the US and Poland.
+sh
+python3 -m venv .venv
+.venv/bin/pip install -e ".[test]"
+.venv/bin/planner --config config
 
-<a href="https://corehost.io/p/radicale?utm_source=github&utm_medium=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.corehost.io/public/v1/apps/radicale/badge/price?theme=dark"><img alt="Radicale on CoreHost: from US$1.50/mo" src="https://api.corehost.io/public/v1/apps/radicale/badge/price?theme=light"></picture></a>
 
-Additional hints can be found
-* [Radicale Wiki](https://github.com/Kozea/Radicale/wiki)
-* [Radicale Issues](https://github.com/Kozea/Radicale/issues)
-* [Radicale Discussions](https://github.com/Kozea/Radicale/discussions)
+Run tests:
 
-Before reporting an issue, please check
-* [Radicale Wiki / Reporting Issues](https://github.com/Kozea/Radicale/wiki/01-‐-Reporting-Issues)
+sh
+.venv/bin/pytest
+
+
+Build the container image:
+
+sh
+podman build -t ghcr.io/sangtd05/planner:latest .
+
+
+## OpenCloud extension
+
+The extension source is in `ocplanner/`. Its app id and OpenCloud routes stay `planner`.
+
+sh
+cd ocplanner
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm check:types
+pnpm test:unit --run
+pnpm build
+
+
+## Releases
+
+Tags choose what is published:
+
+- `planner-vX.Y.Z` — build and push the multi-arch server image `ghcr.io/sangtd05/planner:X.Y.Z` and `:latest`.
+- `ocplanner-vX.Y.Z` — build the extension; the version must match `ocplanner/package.json`, then publish `planner-X.Y.Z.zip` and checksums to GitHub Releases.
+
+## License
+
+The server is distributed under the GNU GPL v3 (see `COPYING.md`). The OpenCloud extension is Apache-2.0 (see `ocplanner/LICENSE`).

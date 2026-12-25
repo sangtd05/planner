@@ -1,0 +1,31 @@
+/*
+ * "Back to OpenCloud" (first in-app nav item) shows only its arrow: the label stays
+ * in the DOM as the accessible name but is transparent. Scoped to Planner pages
+ * through the `planner-app` class `src/index.ts` sets on <html>, so the Files app's
+ * own first sidebar entry is never touched. Host markup: web-runtime
+ * SidebarNavItem.vue (`li > .oc-sidebar-nav-item-link > span > oc-icon + span`).
+ */
+html.planner-app
+  #web-nav-sidebar
+  .oc-sidebar-nav
+  li:first-child
+  .oc-sidebar-nav-item-link
+  > span
+  > span:last-child {
+  /* Same trick as the host's collapsed sidebar: keep the label in the layout (row
+     height stays equal to the other entries) and in the accessibility tree. */
+  opacity: 0;
+}
+
+/* The active entry of the in-app sidebar (our apps in the host's nav) must look
+   like the host's own active entries — a surface-filled button with a subtle
+   outline (web-runtime SidebarNavItem: `appearance="filled" color-role="surface"`
+   + `.active { outline-color: surface-container-highest }`). Never the primary
+   token: in the OpenCloud theme `--oc-role-primary` is a pale purple (#e2baff),
+   which reads as a purple pill here. Scoped to Planner pages, so the Files
+   app's own entries are untouched. */
+html.planner-app #web-nav-sidebar .oc-sidebar-nav-item-link.active {
+  background-color: var(--oc-role-surface, #fbfcfe);
+  color: var(--oc-role-on-surface, #191c1d);
+  outline-color: var(--oc-role-surface-container-highest, #eceef0);
+}

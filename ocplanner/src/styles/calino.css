@@ -1,0 +1,687 @@
+html.planner-app {
+  font-size: 16px;
+}
+
+html.planner-app :is(.planner-shell, .calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel, .ec-event-tooltip, .stack-popover) {
+  --cal-bg: #faf9f5;
+  --cal-panel: #ffffff;
+  --cal-side: #f3f1ea;
+  --cal-soft: #f5f2eb;
+  --cal-input: #ffffff;
+  --cal-ink: #141413;
+  --cal-ink-2: #5e5d59;
+  --cal-ink-3: #6b6963;
+  --cal-line: #e6e2d7;
+  --cal-line-2: #f0ece3;
+  --cal-accent: #d97757;
+  --cal-accent-strong: #ac4f31;
+  --cal-accent-soft: #f7e6de;
+  --cal-accent-contrast: #ffffff;
+  --cal-danger: #b32322;
+  --cal-success: #0a7736;
+  --cal-warning: #855907;
+  --cal-selection: rgba(217, 119, 87, 0.18);
+  --cal-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.14);
+  --planner-font-sans: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --planner-font-display: 'Alfa Slab One', Georgia, 'Times New Roman', serif;
+  --oc-role-background: var(--cal-bg);
+  --oc-role-on-background: var(--cal-ink);
+  --oc-role-chrome: var(--cal-panel);
+  --oc-role-on-chrome: var(--cal-ink);
+  --oc-role-surface: var(--cal-panel);
+  --oc-role-on-surface: var(--cal-ink);
+  --oc-role-surface-bright: var(--cal-panel);
+  --oc-role-surface-dim: var(--cal-line);
+  --oc-role-surface-variant: var(--cal-side);
+  --oc-role-surface-container-lowest: var(--cal-panel);
+  --oc-role-surface-container-low: var(--cal-soft);
+  --oc-role-surface-container: var(--cal-side);
+  --oc-role-surface-container-high: #ece8df;
+  --oc-role-surface-container-highest: #e5e0d5;
+  --oc-role-on-surface-variant: var(--cal-ink-2);
+  --oc-role-outline: var(--cal-ink-3);
+  --oc-role-outline-variant: var(--cal-line);
+  --oc-role-primary: var(--cal-accent);
+  --oc-role-on-primary: var(--cal-accent-contrast);
+  --oc-role-primary-container: var(--cal-accent-soft);
+  --oc-role-on-primary-container: var(--cal-accent-strong);
+  --oc-role-primary-fixed: var(--cal-accent-soft);
+  --oc-role-on-primary-fixed: var(--cal-accent-strong);
+  --oc-role-secondary: var(--cal-accent);
+  --oc-role-on-secondary: var(--cal-accent-contrast);
+  --oc-role-secondary-container: var(--cal-accent-soft);
+  --oc-role-on-secondary-container: var(--cal-accent-strong);
+  --oc-role-secondary-fixed: var(--cal-accent-soft);
+  --oc-role-on-secondary-fixed: var(--cal-accent-strong);
+  --oc-role-tertiary: #5f6e4c;
+  --oc-role-on-tertiary: #ffffff;
+  --oc-role-tertiary-container: #e8eddf;
+  --oc-role-on-tertiary-container: #2f3a24;
+  --oc-role-error: var(--cal-danger);
+  --oc-role-on-error: #ffffff;
+  --oc-role-error-container: #fbe4e2;
+  --oc-role-on-error-container: #7a1412;
+  --oc-role-warning: var(--cal-warning);
+  --oc-role-success: var(--cal-success);
+  --oc-role-inverse-surface: var(--cal-ink);
+  --oc-role-inverse-on-surface: var(--cal-panel);
+  --oc-role-shadow: #000000;
+  --oc-role-scrim: #000000;
+}
+
+html.planner-app[data-color-scheme='dark'] :is(.planner-shell, .calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel, .ec-event-tooltip, .stack-popover) {
+  --cal-bg: #1f1e1d;
+  --cal-panel: #262523;
+  --cal-side: #262523;
+  --cal-soft: #2c2b28;
+  --cal-input: #2a2927;
+  --cal-ink: #d1cfc5;
+  --cal-ink-2: #9c9a92;
+  --cal-ink-3: #a8a29a;
+  --cal-line: #3a3833;
+  --cal-line-2: #2f2e2a;
+  --cal-accent: #1a8fe3;
+  --cal-accent-strong: #79c0f2;
+  --cal-accent-soft: #16283a;
+  --cal-accent-contrast: #141413;
+  --cal-danger: #fc9d92;
+  --cal-success: #7fd091;
+  --cal-warning: #e4b572;
+  --cal-selection: rgba(26, 143, 227, 0.2);
+  --cal-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --oc-role-surface-container-high: #33312d;
+  --oc-role-surface-container-highest: #3a3833;
+  --oc-role-tertiary: #b7c5a3;
+  --oc-role-on-tertiary: #253019;
+  --oc-role-tertiary-container: #3a4630;
+  --oc-role-on-tertiary-container: #d6e2c6;
+  --oc-role-on-error: #3a0905;
+  --oc-role-error-container: #4a1e1b;
+  --oc-role-on-error-container: #ffdad6;
+  --oc-role-inverse-surface: #d1cfc5;
+  --oc-role-inverse-on-surface: #262523;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page) {
+  background-color: var(--cal-bg) !important;
+  border-color: var(--cal-line) !important;
+  color: var(--cal-ink);
+  font-family: var(--planner-font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  --settings-gutter: 22px;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page) {
+  padding: 20px 24px;
+  gap: 18px;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel) :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel) :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  font-size: 15px;
+  font-family: inherit;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel) :where(input, textarea)::placeholder {
+  color: var(--cal-ink-3);
+  opacity: 1;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel) .oc-button {
+  font-family: var(--planner-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+  letter-spacing: 0;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel) .oc-button[class*='filled'] {
+  box-shadow: none;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page) .page-title {
+  font-family: var(--planner-font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--cal-ink);
+}
+
+html.planner-app .calendar-page .page-title-row,
+html.planner-app .contacts-page .page-title-row,
+html.planner-app .tasks-page .page-title-row {
+  gap: 6px;
+}
+
+html.planner-app .calendar-page .page-header-action,
+html.planner-app .contacts-page .page-header-action,
+html.planner-app .tasks-page .page-header-action,
+html.planner-app .settings-page .page-header-action {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .calendar-page .page-header-action:hover,
+html.planner-app .contacts-page .page-header-action:hover,
+html.planner-app .tasks-page .page-header-action:hover,
+html.planner-app .settings-page .page-header-action:hover {
+  background: var(--cal-side);
+  color: var(--cal-ink);
+}
+
+html.planner-app .calendar-page .calendar-chip {
+  font-size: 14.5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border-color: var(--cal-line);
+  background: var(--cal-panel);
+  color: var(--cal-ink);
+}
+
+html.planner-app .calendar-page .calendar-chip:hover {
+  border-color: var(--cal-accent);
+}
+
+html.planner-app .calendar-page .date-nav-input {
+  height: 36px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  border-color: var(--cal-line);
+  background: var(--cal-panel);
+  color: var(--cal-ink);
+  font-size: 14.5px;
+}
+
+html.planner-app .calendar-page .event-search-field,
+html.planner-app .calendar-page .event-search-toggle {
+  height: 36px;
+  border-radius: 10px;
+  border-color: var(--cal-line);
+  background: var(--cal-panel);
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .calendar-page .event-search-toggle {
+  width: 36px;
+}
+
+html.planner-app .calendar-page .event-search-field:focus-within {
+  border-color: var(--cal-accent);
+}
+
+html.planner-app .calendar-page .event-search-input {
+  width: 180px;
+  font-size: 15px;
+  color: var(--cal-ink);
+}
+
+html.planner-app .calendar-page .event-search-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .calendar-page .event-search-panel {
+  padding: 7px;
+  border-radius: 12px;
+  border-color: var(--cal-line);
+  background: var(--cal-panel);
+  box-shadow: var(--cal-shadow);
+}
+
+html.planner-app .calendar-page .event-search-option {
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  color: var(--cal-ink);
+}
+
+html.planner-app .calendar-page .event-search-option--active {
+  background: var(--cal-side);
+}
+
+html.planner-app .calendar-page .event-search-when {
+  color: var(--cal-ink-2);
+  font-size: 13px;
+}
+
+html.planner-app .calendar-page .event-search-empty,
+html.planner-app .calendar-page .event-search-note {
+  font-size: 13px;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .calendar-page .calendar-chip-dot {
+  width: 9px;
+  height: 9px;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page) .toolbar-actions > .oc-button {
+  height: 36px;
+  box-sizing: border-box;
+}
+
+html.planner-app .contacts-page .search-wrap input {
+  height: 36px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+html.planner-app .calendar-page .event-search-field,
+html.planner-app .contacts-page .search-wrap .oc-text-input {
+  margin-bottom: 0;
+}
+
+html.planner-app .calendar-page .error-banner,
+html.planner-app .contacts-page .error-banner,
+html.planner-app .tasks-page .error-banner {
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+html.planner-app .calendar-page .empty-state,
+html.planner-app .contacts-page .empty-state,
+html.planner-app .tasks-page .empty-state {
+  font-size: 14.5px;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .contacts-page .search-wrap {
+  width: 340px;
+}
+
+html.planner-app .contacts-page .contact-list,
+html.planner-app .contacts-page .contact-detail-pane {
+  border-color: var(--cal-line);
+  border-radius: 14px;
+  background: var(--cal-panel);
+}
+
+html.planner-app .contacts-page .contact-row {
+  padding: 13px 16px;
+  border-bottom-color: var(--cal-line-2);
+}
+
+html.planner-app .contacts-page .contact-row:hover {
+  background: var(--cal-soft);
+}
+
+html.planner-app .contacts-page .contact-row.is-selected {
+  background: var(--cal-accent-soft);
+}
+
+html.planner-app .contacts-page .contact-row.is-selected .contact-name {
+  color: var(--cal-accent-strong);
+  font-weight: 600;
+}
+
+html.planner-app .contacts-page .contact-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html.planner-app .contacts-page .contact-sub {
+  font-size: 13.5px;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .contacts-page .contact-detail-pane {
+  padding: 26px;
+}
+
+html.planner-app .contacts-page .detail-name {
+  font-family: var(--planner-font-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+html.planner-app .contacts-page .detail-role,
+html.planner-app .contacts-page .address-block,
+html.planner-app .contacts-page .notes-text {
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+html.planner-app .contacts-page .section-heading {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .contacts-page .link {
+  color: var(--cal-accent-strong);
+}
+
+html.planner-app .tasks-page .filter-group {
+  border-color: var(--cal-line);
+  border-radius: 999px;
+  background: var(--cal-panel);
+}
+
+html.planner-app .tasks-page .filter-chip {
+  font-size: 14.5px;
+  padding: 6px 14px;
+}
+
+html.planner-app .tasks-page .filter-chip:hover {
+  background: var(--cal-soft);
+}
+
+html.planner-app .tasks-page .filter-chip--active {
+  background: var(--cal-accent-soft);
+  color: var(--cal-accent-strong);
+  font-weight: 600;
+}
+
+html.planner-app .tasks-page .task-group {
+  border-color: var(--cal-line);
+  border-radius: 14px;
+  background: var(--cal-panel);
+}
+
+html.planner-app .tasks-page .task-group-title {
+  padding: 12px 16px;
+  border-bottom-color: var(--cal-line-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .tasks-page .task-group-count {
+  font-size: 12.5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--cal-side);
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .tasks-page .task-row {
+  padding: 12px 16px;
+  border-bottom-color: var(--cal-line-2);
+}
+
+html.planner-app .tasks-page .task-row:hover {
+  background: var(--cal-soft);
+}
+
+html.planner-app .tasks-page .task-title {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+html.planner-app .tasks-page .task-meta {
+  font-size: 13px;
+}
+
+html.planner-app .tasks-page .task-due,
+html.planner-app .tasks-page .task-group-title,
+html.planner-app .tasks-page .task-group-count {
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .tasks-page .task-badge {
+  border-radius: 999px;
+}
+
+html.planner-app .settings-page {
+  gap: 14px;
+}
+
+html.planner-app .settings-page .settings-toolbar {
+  padding: 18px var(--settings-gutter) 6px;
+}
+
+html.planner-app .settings-page .settings-tabs {
+  background: var(--cal-panel);
+  border-bottom-color: var(--cal-line);
+}
+
+html.planner-app .settings-page .settings-tab {
+  padding: 11px 14px;
+  font-size: 14.5px;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .settings-page .settings-tab:hover {
+  color: var(--cal-ink);
+}
+
+html.planner-app .settings-page .settings-tab--active {
+  color: var(--cal-accent-strong);
+  border-bottom-color: var(--cal-accent);
+  font-weight: 600;
+}
+
+html.planner-app .settings-page .settings-section {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--cal-panel);
+  border-color: var(--cal-line);
+}
+
+html.planner-app .settings-page .settings-section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cal-ink);
+}
+
+html.planner-app .settings-page .settings-section-hint,
+html.planner-app .settings-page .settings-hint,
+html.planner-app .settings-page .settings-block-hint {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .settings-page .settings-block-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cal-ink);
+}
+
+html.planner-app .settings-page :is(.settings-select, .settings-time-input) {
+  min-height: 38px;
+  border-radius: 9px;
+  border-color: var(--cal-line);
+  background: var(--cal-input);
+  color: var(--cal-ink);
+  font-size: 15px;
+}
+
+html.planner-app .settings-page .settings-checkbox-row,
+html.planner-app .settings-page .settings-actions {
+  font-size: 15px;
+  color: var(--cal-ink);
+}
+
+html.planner-app .settings-page .settings-actions {
+  border-bottom-color: var(--cal-line-2);
+}
+
+html.planner-app .settings-page .settings-row-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--cal-ink);
+}
+
+html.planner-app .settings-page .settings-row-hint {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .settings-page .settings-row {
+  border-bottom-color: var(--cal-line-2);
+}
+
+html.planner-app .settings-page .settings-more {
+  border-top-color: var(--cal-line-2);
+}
+
+html.planner-app .modal-overlay {
+  background: rgba(20, 20, 19, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+html.planner-app .modal-panel {
+  background: var(--cal-panel);
+  color: var(--cal-ink);
+  border: 1px solid var(--cal-line);
+  border-radius: 16px;
+  box-shadow: var(--cal-shadow);
+  font-family: var(--planner-font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+html.planner-app .modal-title {
+  font-family: var(--planner-font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cal-ink);
+}
+
+html.planner-app .modal-panel .form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cal-ink-2);
+}
+
+html.planner-app .modal-panel .form-input {
+  border-radius: 10px;
+  border-color: var(--cal-line);
+  background: var(--cal-input);
+  color: var(--cal-ink);
+  font-size: 15px;
+  padding: 9px 12px;
+}
+
+html.planner-app .modal-panel .form-input:focus {
+  border-color: var(--cal-accent);
+}
+
+html.planner-app .modal-panel .modal-actions {
+  border-top-color: var(--cal-line-2);
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec {
+  --ec-border-color: color-mix(in srgb, var(--cal-ink) 14%, var(--cal-bg));
+  border-radius: 14px;
+  font-family: var(--planner-font-sans);
+  font-size: 0.9rem;
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-toolbar {
+  padding: 12px 16px;
+  background: var(--cal-soft);
+  border-color: var(--cal-line);
+  border-radius: 14px 14px 0 0;
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-main {
+  border-radius: 0 0 14px 14px;
+  border-color: var(--cal-line);
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-title {
+  font-family: var(--planner-font-display);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--cal-ink);
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-button {
+  border-radius: 9px;
+  font-family: var(--planner-font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-col-head,
+html.planner-app .calendar-page .calendar-wrapper .ec-col-group {
+  background-color: var(--cal-soft);
+  color: var(--cal-ink-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-event {
+  border-radius: 7px;
+  font-family: var(--planner-font-sans);
+  font-size: 13.5px;
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-col-head.ec-today {
+  background-color: color-mix(in srgb, var(--cal-accent) 12%, var(--cal-soft));
+  color: var(--cal-accent-strong);
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-main {
+  background: var(--cal-panel);
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-event-title {
+  font-weight: 600;
+}
+
+html.planner-app .calendar-page .calendar-wrapper .ec-popup {
+  border-radius: 12px;
+  border-color: var(--cal-line);
+  background: var(--cal-panel);
+  color: var(--cal-ink);
+  box-shadow: var(--cal-shadow);
+}
+
+html.planner-app .ec-event-tooltip,
+html.planner-app .stack-popover {
+  background: var(--cal-panel);
+  color: var(--cal-ink);
+  border-color: var(--cal-line);
+  box-shadow: var(--cal-shadow);
+  font-family: var(--planner-font-sans);
+  font-size: 14px;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel, .ec-event-tooltip, .stack-popover),
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel, .ec-event-tooltip, .stack-popover) * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page, .modal-panel, .ec-event-tooltip, .stack-popover) *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page) {
+    --settings-gutter: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  html.planner-app :is(.calendar-page, .contacts-page, .tasks-page) {
+    padding: 10px;
+    gap: 14px;
+  }
+
+  html.planner-app :is(.calendar-page, .contacts-page, .tasks-page, .settings-page) .page-title {
+    font-size: 26px;
+  }
+}

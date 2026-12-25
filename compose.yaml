@@ -1,25 +1,10 @@
-name: Radicale
+name: planner
 services:
-    radicale:
-        image: ghcr.io/kozea/radicale:stable
-        ports:
-        - 5232:5232
-        volumes:
-          - config:/etc/radicale
-          - data:/var/lib/radicale
-
-volumes:
-  config:
-    name: radicale-config
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./config
-  data:
-    name: radicale-data
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./data
+  planner:
+    image: ghcr.io/sangtd05/planner:latest
+    build: .
+    ports:
+      - 5232:5232
+    volumes:
+      - ./config:/etc/planner/config:ro
+      - ./data:/var/lib/planner

@@ -1,0 +1,278 @@
+/*
+ * Shared primitives of the Settings page.
+ *
+ * The layout of a row lives in `components/settings/SettingsRow.vue` and the
+ * group card in `SettingsSection.vue`; this file only holds what several
+ * components reuse: the controls that sit inside a row and the blocks of the
+ * Data tab (import/export side by side).
+ */
+
+/* ── Controls ─────────────────────────────────────────────────────────────── */
+
+.settings-select,
+.settings-time-input {
+  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  border-radius: 6px;
+  padding: 8px;
+  min-height: 40px;
+  font-size: 0.875rem;
+  background: var(--oc-role-surface, #fbfcfe);
+  color: var(--oc-role-on-surface, #191c1d);
+  box-sizing: border-box;
+}
+
+.settings-select:focus,
+.settings-time-input:focus {
+  outline: none;
+  border-color: var(--oc-role-secondary, #20434f);
+}
+
+.settings-select:disabled,
+.settings-time-input:disabled,
+.settings-checkbox:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.settings-checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--oc-role-secondary, #20434f);
+}
+
+/* A list of checkboxes inside a row's control (default reminders). */
+.settings-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  min-height: 32px;
+  color: var(--oc-role-on-surface, #191c1d);
+}
+
+/* ── Blocks inside a group (Data tab) ─────────────────────────────────────── */
+
+/* Several components side by side in one group, e.g. the three import/export
+   blocks; they share the row dividers of the group. */
+.settings-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+
+/* The same blocks stacked, one per row (Data → Clean up). */
+.settings-blocks--column {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Stacked, the 220px flex basis of a block would become its height. */
+.settings-blocks--column > .settings-block {
+  flex: 0 0 auto;
+}
+
+.settings-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.settings-block-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--oc-role-on-surface, #191c1d);
+}
+
+.settings-block-hint,
+.settings-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
+
+/* A plain action row (buttons / a toggle) inside a group. */
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+}
+
+.settings-actions:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.settings-actions:first-child {
+  padding-top: 0;
+}
+
+@media (max-width: 600px) {
+  .settings-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+/* A select that fills its block (the Data-tab cards and their dialogs). */
+.settings-select--fill {
+  width: 100%;
+}
+
+/* A select that shares its line with the action next to it, but grows with it. */
+.settings-select--grow {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 24rem;
+}
+
+/* The button row of a Data-tab card (a select plus its actions); stacks on phones. */
+.settings-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .settings-button-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/*
+ * Select + one trailing control on a single line: the Files-sidebar position rows
+ * (select + "show" checkbox), the app-menu position rows (same) and the two mode
+ * rows (select + the small "arrange" gear).
+ *
+ * A grid with a fixed trailing slot, not a flex row: the select takes the rest of
+ * the control column and every select in the group ends at the same edge (the
+ * checkbox of the top rows sits in the same column), so nothing wraps and the
+ * checkbox keeps the very right edge of the row.
+ */
+.settings-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--settings-inline-end, 1.5rem);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.settings-inline > .settings-select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* A row whose trailing control is hidden (the Navigation row outside
+   Files-sidebar mode): no second grid column, so the select grows to the full
+   control width and ends where the plain selects of the rows above end. */
+.settings-inline--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.settings-inline > .settings-checkbox {
+  justify-self: end;
+  align-self: center;
+}
+
+/* Placeholder in the trailing slot of a row that has no checkbox, so its select
+   ends where the selects of the rows above do. */
+.settings-inline-spacer {
+  width: 100%;
+  height: 1px;
+}
+
+/* The two move buttons of an app row (Settings → General → Apps): compact icon
+   buttons next to the label, up before down. They live in the label column so the
+   select/checkbox columns of the rows above stay aligned. */
+.settings-move-group {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  /* Pushed to the end of the label column, right next to the select, so the arrows
+     line up across rows regardless of the label's length. */
+  margin-inline-start: auto;
+}
+
+.settings-move {
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
+
+.settings-move:hover:not(:disabled),
+.settings-move:focus-visible {
+  color: var(--oc-role-secondary, #20434f);
+}
+
+.settings-move:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  /* Touch targets, like the gear: the buttons stay on the label line. */
+  .settings-move {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+  }
+}
+
+/* The small gear that unfolds a row's per-app arrangement: a compact icon button
+   in the same trailing slot as the checkboxes. */
+.settings-gear {
+  justify-self: end;
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
+.settings-gear:hover,
+.settings-gear:focus-visible {
+  color: var(--oc-role-secondary, #20434f);
+}
+
+@media (max-width: 600px) {
+  /* Touch targets: the gear keeps a comfortable hit area next to a full-width
+     select; the trailing slot grows with it. */
+  .settings-inline {
+    --settings-inline-end: 2rem;
+    gap: 10px;
+  }
+  .settings-inline > .settings-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .settings-gear {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+  }
+}

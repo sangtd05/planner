@@ -1,0 +1,116 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'planner-v*'
+      - 'ocplanner-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  server-image:
+    if: startsWith(github.ref_name, 'planner-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=match,pattern=^planner-v(.*),group=1
+            type=raw,value=latest
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  extension:
+    if: startsWith(github.ref_name, 'ocplanner-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: ocplanner
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ocplanner/pnpm-lock.yaml
+      - name: Read version and pre-release flag
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF_NAME#ocplanner-}"
+          case "$TAG" in
+            *-alpha.* | *-beta.* | *-rc.*) PRERELEASE=true ;;
+            *) PRERELEASE=false ;;
+          esac
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' does not match package.json version '$VERSION' (expected tag: ocplanner-v$VERSION)"
+            exit 1
+          fi
+          {
+            echo "VERSION=$VERSION"
+            echo "TAG=$TAG"
+            echo "PRERELEASE=$PRERELEASE"
+          } >>"$GITHUB_ENV"
+          echo "tag=$TAG version=$VERSION prerelease=$PRERELEASE"
+      - name: Build release files
+        run: bash scripts/release.sh
+      - name: Build release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { inside = 1; next }
+            inside && /^## / { exit }
+            inside && /^\[[^]]+\]:/ { exit }
+            inside && !body && /^[[:space:]]*$/ { next }
+            inside { body = 1; print }
+          ' CHANGELOG.md >release/release-note.md
+          if [ ! -s release/release-note.md ]; then
+            echo "::error::CHANGELOG.md has no section for version $VERSION"
+            exit 1
+          fi
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-${{ env.VERSION }}
+          path: |
+            ocplanner/release/planner-*.zip
+            ocplanner/release/md5sum.txt
+            ocplanner/release/sha256sum.txt
+            ocplanner/release/release-note.md
+          if-no-files-found: error
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: OpenCloud Planner ${{ env.VERSION }}
+          body_path: ocplanner/release/release-note.md
+          prerelease: ${{ env.PRERELEASE == 'true' }}
+          files: |
+            ocplanner/release/planner-*.zip
+            ocplanner/release/md5sum.txt
+            ocplanner/release/sha256sum.txt
