@@ -36,7 +36,7 @@ class CollectionPartMeta(CollectionBase):
         super().__init__(storage_, path, filesystem_path)
         self._meta_cache = None
         self._props_path = os.path.join(
-            self._filesystem_path, ".Planner.props")
+            self._filesystem_path, ".Radicale.props")
 
     @overload
     def get_meta(self, key: None = None) -> Mapping[str, str]:

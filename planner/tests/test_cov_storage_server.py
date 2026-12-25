@@ -1357,7 +1357,7 @@ def _patch_mtime_delta(monkeypatch, delta):
 
     def fake_stat(path, *args, **kwargs):
         result = real_stat(path, *args, **kwargs)
-        if not str(path).endswith(".Planner.mtime_test"):
+        if not str(path).endswith(".Radicale.mtime_test"):
             return result
         state["n"] += 1
         if state["n"] == 1:
@@ -1579,7 +1579,7 @@ def test_mtime_probe_permission_utime_and_io_errors(tmp_path, monkeypatch, caplo
     real_open = builtins.open
 
     def deny_open(path, *args, **kwargs):
-        if str(path).endswith(".Planner.mtime_test"):
+        if str(path).endswith(".Radicale.mtime_test"):
             raise PermissionError(13, "denied", str(path))
         return real_open(path, *args, **kwargs)
 
@@ -1592,7 +1592,7 @@ def test_mtime_probe_permission_utime_and_io_errors(tmp_path, monkeypatch, caplo
     caplog.clear()
 
     def io_open(path, *args, **kwargs):
-        if str(path).endswith(".Planner.mtime_test"):
+        if str(path).endswith(".Radicale.mtime_test"):
             raise OSError(errno.EIO, "io", str(path))
         return real_open(path, *args, **kwargs)
 
@@ -1607,13 +1607,13 @@ def test_mtime_probe_permission_utime_and_io_errors(tmp_path, monkeypatch, caplo
     monkeypatch.setattr(builtins, "open", real_open)
 
     def deny_utime(path, *args, **kwargs):
-        if str(path).endswith(".Planner.mtime_test"):
+        if str(path).endswith(".Radicale.mtime_test"):
             raise OSError(errno.EPERM, "utime", str(path))
         return os.utime(path, *args, **kwargs)
 
     monkeypatch.setattr(multifilesystem.os, "utime", deny_utime)
     created = _storage(tmp_path / "utime")
-    probe = os.path.join(created._get_collection_root_folder(), ".Planner.mtime_test")
+    probe = os.path.join(created._get_collection_root_folder(), ".Radicale.mtime_test")
     assert not os.path.exists(probe)
     assert "cannot set utime" in caplog.text
     assert "not successful" in caplog.text
@@ -1661,7 +1661,7 @@ def test_cache_folders_fsync_and_makedirs_failures(tmp_path, monkeypatch, caplog
     assert "event1.ics" in names
     assert any(len(name) == 64 for name in names)
     assert (cache_root / "collection-cache").is_dir()
-    assert not (pathlib.Path(collection._filesystem_path) / ".Planner.cache").exists()
+    assert not (pathlib.Path(collection._filesystem_path) / ".Radicale.cache").exists()
 
     storage_._filesystem_fsync = True
 
@@ -1777,7 +1777,7 @@ def test_item_cache_expiry_hash_and_corrupt_entries(tmp_path, monkeypatch, caplo
     assert "Item cache not found" in caplog.text
 
     cache_folder = storage_._get_collection_cache_subfolder(
-        collection._filesystem_path, ".Planner.cache", "item")
+        collection._filesystem_path, ".Radicale.cache", "item")
     empty_hash = os.path.join(cache_folder, "empty.ics")
     with open(empty_hash, "wb") as handle:
         pickle.dump(("", "u", "e", "text", "name", "VEVENT", 1, 2), handle)
@@ -1800,7 +1800,7 @@ def test_create_collection_skips_unreadable_items_and_other_tags(tmp_path):
     original = multifilesystem.Collection._get
 
     def none_or_real(self, href, verify_href=True):
-        if ".Planner.tmp-" in self._filesystem_path:
+        if ".Radicale.tmp-" in self._filesystem_path:
             return original(self, href, verify_href)
         return None
 
@@ -1815,7 +1815,7 @@ def test_create_collection_skips_unreadable_items_and_other_tags(tmp_path):
     assert any(getattr(item, "uid", None) == "event1" for item in found)
 
     def explode(self, href, verify_href=True):
-        if ".Planner.tmp-" in self._filesystem_path:
+        if ".Radicale.tmp-" in self._filesystem_path:
             return original(self, href, verify_href)
         raise ValueError("unreadable")
 
@@ -1844,7 +1844,7 @@ def test_delete_unsafe_missing_and_absent_cache(tmp_path):
         with pytest.raises(storage.ComponentNotFoundError, match="missing.ics"):
             collection.delete("missing.ics")
         cache_folder = storage_._get_collection_cache_subfolder(
-            collection._filesystem_path, ".Planner.cache", "item")
+            collection._filesystem_path, ".Radicale.cache", "item")
         cache_file = os.path.join(cache_folder, "event1.ics")
         if os.path.isfile(cache_file):
             os.remove(cache_file)
@@ -1861,11 +1861,11 @@ def test_discover_unsafe_paths_groups_and_skipped_names(tmp_path, monkeypatch, c
     assert list(storage_.discover("/foo~/")) == []
     assert "Unsafe path" in caplog.text
     os.makedirs(os.path.join(collection._filesystem_path, "bad~"))
-    os.makedirs(os.path.join(collection._filesystem_path, ".Planner.tmp-skip"))
+    os.makedirs(os.path.join(collection._filesystem_path, ".Radicale.tmp-skip"))
     listed = list(storage_.discover("/user/cal/", "1"))
     assert any(getattr(item, "uid", None) == "event1" for item in listed)
     assert "Skipping collection 'bad~'" in caplog.text
-    assert ".Planner.tmp-skip" not in caplog.text
+    assert ".Radicale.tmp-skip" not in caplog.text
 
     original = multifilesystem.Collection._get
 
@@ -1926,11 +1926,11 @@ def test_get_boundaries_cache_reload_and_size(tmp_path, monkeypatch, caplog):
     skipped = os.path.join(collection._filesystem_path, "bad~")
     with open(skipped, "w", encoding="utf-8") as handle:
         handle.write("skip")
-    hidden = os.path.join(collection._filesystem_path, ".Planner.hidden")
+    hidden = os.path.join(collection._filesystem_path, ".Radicale.hidden")
     with open(hidden, "w", encoding="utf-8") as handle:
         handle.write("hidden")
     assert "bad~" not in list(collection._list())
-    assert ".Planner.hidden" not in list(collection._list())
+    assert ".Radicale.hidden" not in list(collection._list())
     assert "Skipping item 'bad~'" in caplog.text
 
     storage_._use_mtime_and_size_for_item_cache = True
@@ -1979,7 +1979,7 @@ def test_get_boundaries_cache_reload_and_size(tmp_path, monkeypatch, caplog):
     assert any("Item cache hit" in msg for msg in calls)
 
     cache_folder = storage_._get_collection_cache_subfolder(
-        collection._filesystem_path, ".Planner.cache", "item")
+        collection._filesystem_path, ".Radicale.cache", "item")
     cache_file = os.path.join(cache_folder, "event1.ics")
     os.remove(cache_file)
     counts = {"n": 0}
@@ -2033,7 +2033,7 @@ def test_history_corrupt_entry_and_unsafe_deleted_name(tmp_path, caplog):
         collection.sync()
         collection.delete("event1.ics")
     history_folder = storage_._get_collection_cache_subfolder(
-        collection._filesystem_path, ".Planner.cache", "history")
+        collection._filesystem_path, ".Radicale.cache", "history")
     with open(os.path.join(history_folder, "bad~"), "wb") as handle:
         handle.write(b"x")
     hrefs = list(collection._get_deleted_history_hrefs())
@@ -2194,7 +2194,7 @@ def test_move_unsafe_replace_and_cache_failures(tmp_path, monkeypatch, caplog):
         monkeypatch.setattr(storage_move.os, "replace", real_replace)
 
         cache_folder = storage_._get_collection_cache_subfolder(
-            collection._filesystem_path, ".Planner.cache", "item")
+            collection._filesystem_path, ".Radicale.cache", "item")
         cache_file = os.path.join(cache_folder, uploaded.href)
         if os.path.isfile(cache_file):
             os.remove(cache_file)
@@ -2207,7 +2207,7 @@ def test_move_unsafe_replace_and_cache_failures(tmp_path, monkeypatch, caplog):
     again = next(item for item in storage_.discover("/user/other/", "1")
                  if getattr(item, "href", None) == "moved.ics")
     cache_folder = storage_._get_collection_cache_subfolder(
-        other._filesystem_path, ".Planner.cache", "item")
+        other._filesystem_path, ".Radicale.cache", "item")
     cache_file = os.path.join(cache_folder, "moved.ics")
     if os.path.lexists(cache_file):
         os.remove(cache_file)
@@ -2215,7 +2215,7 @@ def test_move_unsafe_replace_and_cache_failures(tmp_path, monkeypatch, caplog):
 
     def fail_cache(src, dst):
         normalized = str(src).replace("\\", "/")
-        if "/.Planner.cache/item/" in normalized:
+        if "/.Radicale.cache/item/" in normalized:
             raise OSError(errno.EIO, "cache")
         return real_replace(src, dst)
 
@@ -2247,7 +2247,7 @@ def test_sync_token_shapes_damage_permission_and_deletions(tmp_path, caplog):
     with storage_.acquire_lock("w"):
         collection.upload("later.ics", _event(uid="later", summary="Later"))
         token_folder = storage_._get_collection_cache_subfolder(
-            collection._filesystem_path, ".Planner.cache", "sync-token")
+            collection._filesystem_path, ".Radicale.cache", "sync-token")
         token_name = token.rsplit("/", 1)[-1]
         token_path = os.path.join(token_folder, token_name)
         with open(token_path, "rb") as handle:
@@ -2302,7 +2302,7 @@ def test_upload_nonce_names_errno_and_cache_logs(tmp_path, monkeypatch, caplog):
 
     def flaky_open(path, mode="r", *args, **kwargs):
         name = str(path)
-        if name.endswith(".ics") and "w" in str(mode) and ".Planner.cache" not in name:
+        if name.endswith(".ics") and "w" in str(mode) and ".Radicale.cache" not in name:
             state["n"] += 1
             if state["n"] == 1:
                 raise OSError(invalid_name, "bad name")
@@ -2316,7 +2316,7 @@ def test_upload_nonce_names_errno_and_cache_logs(tmp_path, monkeypatch, caplog):
                for path in pathlib.Path(fresh._filesystem_path).glob("*.ics"))
 
     def eio_open(path, mode="r", *args, **kwargs):
-        if str(path).endswith(".ics") and "w" in str(mode) and ".Planner.cache" not in str(path):
+        if str(path).endswith(".ics") and "w" in str(mode) and ".Radicale.cache" not in str(path):
             raise OSError(errno.EIO, "io")
         return real_open(path, mode, *args, **kwargs)
 
@@ -2327,7 +2327,7 @@ def test_upload_nonce_names_errno_and_cache_logs(tmp_path, monkeypatch, caplog):
     assert exc_info.value.errno == errno.EIO
 
     def inval_open(path, mode="r", *args, **kwargs):
-        if str(path).endswith(".ics") and "w" in str(mode) and ".Planner.cache" not in str(path):
+        if str(path).endswith(".ics") and "w" in str(mode) and ".Radicale.cache" not in str(path):
             raise OSError(invalid_name, "bad name")
         return real_open(path, mode, *args, **kwargs)
 
@@ -2341,7 +2341,7 @@ def test_upload_nonce_names_errno_and_cache_logs(tmp_path, monkeypatch, caplog):
 
     def win_open(path, mode="r", *args, **kwargs):
         name = str(path)
-        if name.endswith(".ics") and "w" in str(mode) and ".Planner.cache" not in name:
+        if name.endswith(".ics") and "w" in str(mode) and ".Radicale.cache" not in name:
             state["n"] += 1
             if state["n"] == 1:
                 raise OSError(123, "bad win name")
@@ -2354,7 +2354,7 @@ def test_upload_nonce_names_errno_and_cache_logs(tmp_path, monkeypatch, caplog):
                for path in pathlib.Path(fresh._filesystem_path).glob("*.ics"))
 
     def win_other(path, mode="r", *args, **kwargs):
-        if str(path).endswith(".ics") and "w" in str(mode) and ".Planner.cache" not in str(path):
+        if str(path).endswith(".ics") and "w" in str(mode) and ".Radicale.cache" not in str(path):
             raise OSError(errno.EINVAL, "not the windows code")
         return real_open(path, mode, *args, **kwargs)
 
@@ -3336,7 +3336,7 @@ def test_upload_logs_mtime_or_hash_and_batch_can_stay_quiet(tmp_path, monkeypatc
     assert any("quiet" in msg for msg in calls)
     assert not any("with mtime and size" in msg for msg in calls)
     cache_folder = storage_._get_collection_cache_subfolder(
-        quiet._filesystem_path, ".Planner.cache", "item")
+        quiet._filesystem_path, ".Radicale.cache", "item")
     assert list(pathlib.Path(cache_folder).iterdir())
 
     storage_._debug_cache_actions = True

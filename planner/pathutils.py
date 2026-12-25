@@ -194,7 +194,7 @@ def rename_exchange(src: str, dst: str) -> None:
                 os.close(dst_dir_fd)
         finally:
             os.close(src_dir_fd)
-    with TemporaryDirectory(prefix=".Planner.tmp-", dir=src_dir
+    with TemporaryDirectory(prefix=".Radicale.tmp-", dir=src_dir
                             ) as tmp_dir:
         os.rename(dst, os.path.join(tmp_dir, "interim"))
         os.rename(src, dst)

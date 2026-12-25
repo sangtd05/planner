@@ -705,7 +705,7 @@ class TestStorageAndDecoding(BaseTest):
 
         def fake_open(file, mode="r", *args, **kwargs):
             name = os.fspath(file)
-            if ".Planner.tmp-" in name and "w" in mode and not name.endswith(".Planner.props"):
+            if ".Radicale.tmp-" in name and "w" in mode and not name.endswith(".Radicale.props"):
                 return BadFile()
             return real_open(file, mode, *args, **kwargs)
 
@@ -792,7 +792,7 @@ class TestStorageAndDecoding(BaseTest):
         collection = self._collection()
         self.put("/calendar.ics/event1.ics", get_file_content("event1.ics"))
         cache_folder = collection._storage._get_collection_cache_subfolder(
-            collection._filesystem_path, ".Planner.cache", "item")
+            collection._filesystem_path, ".Radicale.cache", "item")
         orphan = os.path.join(cache_folder, "orphan.ics")
         with open(orphan, "wb") as handle:
             handle.write(b"orphan")

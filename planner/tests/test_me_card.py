@@ -127,7 +127,7 @@ class TestMeCard(BaseTest):
         assert self.find()[0] == 404
 
     def test_legacy_text_and_duplicate_updates_are_not_designations(self):
-        metadata = Path(self.colpath, 'collection-root', 'alice', '.Planner.props')
+        metadata = Path(self.colpath, 'collection-root', 'alice', '.Radicale.props')
         metadata.write_text('{"CS:me-card": "v1:/alice/book/a b#x.vcf\\ntest-fixture"}', encoding='utf-8')
         self.configure({})
         assert self.find()[0] == 404

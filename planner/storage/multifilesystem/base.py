@@ -58,7 +58,7 @@ class CollectionBase(storage.BaseCollection):
         parent_dir, name = os.path.split(path)
         # Do not use mkstemp because it creates with permissions 0o600
         with TemporaryDirectory(
-                prefix=".Planner.tmp-", dir=parent_dir) as tmp_dir:
+                prefix=".Radicale.tmp-", dir=parent_dir) as tmp_dir:
             with open(os.path.join(tmp_dir, name), mode, newline=newline,
                       encoding=None if "b" in mode else self._encoding) as tmp:
                 yield tmp

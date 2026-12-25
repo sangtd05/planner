@@ -82,7 +82,7 @@ class StoragePartCreateCollection(StorageBase):
 
         # Create a temporary directory with an unsafe name
         try:
-            with TemporaryDirectory(prefix=".Planner.tmp-", dir=parent_dir
+            with TemporaryDirectory(prefix=".Radicale.tmp-", dir=parent_dir
                                     ) as tmp_dir:
                 # The temporary directory itself can't be renamed
                 tmp_filesystem_path = os.path.join(tmp_dir, "collection")

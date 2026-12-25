@@ -35,7 +35,7 @@ class CollectionPartDelete(CollectionPartHistory, CollectionBase):
             try:
                 os.rmdir(self._filesystem_path)
             except OSError:
-                with TemporaryDirectory(prefix=".Planner.tmp-", dir=parent_dir
+                with TemporaryDirectory(prefix=".Radicale.tmp-", dir=parent_dir
                                         ) as tmp:
                     os.rename(self._filesystem_path, os.path.join(
                         tmp, os.path.basename(self._filesystem_path)))
@@ -55,7 +55,7 @@ class CollectionPartDelete(CollectionPartHistory, CollectionBase):
             self._update_history_etag(href, None)
             self._clean_history()
             # Remove item from cache
-            cache_folder = self._storage._get_collection_cache_subfolder(os.path.dirname(path), ".Planner.cache", "item")
+            cache_folder = self._storage._get_collection_cache_subfolder(os.path.dirname(path), ".Radicale.cache", "item")
             cache_file = os.path.join(cache_folder, os.path.basename(path))
             if os.path.isfile(cache_file):
                 os.remove(cache_file)

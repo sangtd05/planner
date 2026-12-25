@@ -161,7 +161,7 @@ class TestMain:
         caplog.set_level(logging.INFO)
         collection = tmp_path / "collection-root" / "calendar"
         collection.mkdir(parents=True)
-        (collection / ".Planner.props").write_text(
+        (collection / ".Radicale.props").write_text(
             '{"tag": "VCALENDAR"}\n', encoding="utf-8")
         (collection / "broken.ics").write_text(
             "this is not a calendar\n", encoding="utf-8")

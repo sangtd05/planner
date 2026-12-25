@@ -31,7 +31,7 @@ def _patch_mtime_delta(monkeypatch, delta):
 
     def fake_stat(path, *args, **kwargs):
         result = real_stat(path, *args, **kwargs)
-        if not str(path).endswith(".Planner.mtime_test"):
+        if not str(path).endswith(".Radicale.mtime_test"):
             return result
         state["n"] += 1
         if state["n"] == 1:

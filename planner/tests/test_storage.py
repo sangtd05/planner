@@ -80,7 +80,7 @@ class TestMultiFileSystem(BaseTest):
     def test_hook_storage_locked(self) -> None:
         """Verify that the storage is locked when the hook runs."""
         self.configure({"storage": {"hook": (
-            "flock -n .Planner.lock || exit 0; exit 1")}})
+            "flock -n .Radicale.lock || exit 0; exit 1")}})
         self.mkcalendar("/calendar.ics/")
 
     def test_hook_principal_collection_creation(self) -> None:
@@ -104,7 +104,7 @@ class TestMultiFileSystem(BaseTest):
         self.put(path, event)
         _, answer1 = self.get(path)
         cache_folder = os.path.join(self.colpath, "collection-root",
-                                    "calendar.ics", ".Planner.cache", "item")
+                                    "calendar.ics", ".Radicale.cache", "item")
         assert os.path.exists(os.path.join(cache_folder, "event1.ics"))
         shutil.rmtree(cache_folder)
         _, answer2 = self.get(path)
@@ -120,7 +120,7 @@ class TestMultiFileSystem(BaseTest):
         self.put(path, event)
         _, answer1 = self.get(path)
         cache_folder = os.path.join(self.colpath, "collection-cache",
-                                    "calendar.ics", ".Planner.cache", "item")
+                                    "calendar.ics", ".Radicale.cache", "item")
         assert os.path.exists(os.path.join(cache_folder, "event1.ics"))
         shutil.rmtree(cache_folder)
         _, answer2 = self.get(path)
@@ -136,7 +136,7 @@ class TestMultiFileSystem(BaseTest):
         self.put(path, event)
         _, answer1 = self.get(path)
         cache_folder = os.path.join(self.colpath, "collection-root",
-                                    "calendar.ics", ".Planner.cache", "item")
+                                    "calendar.ics", ".Radicale.cache", "item")
         assert os.path.exists(os.path.join(cache_folder, "event1.ics"))
         shutil.rmtree(cache_folder)
         _, answer2 = self.get(path)

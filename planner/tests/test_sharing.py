@@ -8380,7 +8380,7 @@ permissions: RrWw""")
             assert description == description_owner
 
             # check properties file
-            collection_props_path = os.path.join(self.colpath, "collection-root", path_mapped.removeprefix('/'), ".Planner.props")
+            collection_props_path = os.path.join(self.colpath, "collection-root", path_mapped.removeprefix('/'), ".Radicale.props")
             logging.info("collection_props path: %r", collection_props_path)
             with open(collection_props_path) as f:
                 props = json.load(f)

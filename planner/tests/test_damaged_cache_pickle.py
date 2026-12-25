@@ -72,7 +72,7 @@ def test_item_cache_keyerror_is_a_damaged_entry(tmp_path, monkeypatch, caplog):
     cache_hash = collection._item_cache_hash(item.serialize().encode())
     collection._store_item_cache("event1.ics", item, cache_hash)
     cache_folder = storage_._get_collection_cache_subfolder(
-        collection._filesystem_path, ".Planner.cache", "item")
+        collection._filesystem_path, ".Radicale.cache", "item")
     corrupt = os.path.join(cache_folder, "corrupt.ics")
     with open(corrupt, "wb") as handle:
         handle.write(b"not pickle")
@@ -95,7 +95,7 @@ def test_history_cache_keyerror_still_builds_a_sync_token(tmp_path, monkeypatch,
     with storage_.acquire_lock("w"):
         collection.sync()
     history_folder = storage_._get_collection_cache_subfolder(
-        collection._filesystem_path, ".Planner.cache", "history")
+        collection._filesystem_path, ".Radicale.cache", "history")
     corrupt = os.path.join(history_folder, "event1.ics")
     with open(corrupt, "wb") as handle:
         handle.write(b"not pickle")
@@ -129,7 +129,7 @@ def test_sync_token_keyerror_is_a_missing_token(tmp_path, monkeypatch, caplog):
     with storage_.acquire_lock("w"):
         token, _changes = collection.sync()
     token_folder = storage_._get_collection_cache_subfolder(
-        collection._filesystem_path, ".Planner.cache", "sync-token")
+        collection._filesystem_path, ".Radicale.cache", "sync-token")
     token_path = os.path.join(token_folder, token.rsplit("/", 1)[-1])
     with open(token_path, "wb") as handle:
         handle.write(b"not pickle")
