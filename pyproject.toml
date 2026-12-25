@@ -30,7 +30,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = [
-    "pytest>=7",
+    "pytest>=9.2.0",
     "waitress",
     "bcrypt>=5.1.0; python_version>='3.11'",
     "bcrypt<5.1.0; python_version<'3.11'",
