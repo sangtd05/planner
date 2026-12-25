@@ -1,6 +1,6 @@
 [project]
 name = "planner"
-version = "3.9.6.dev"
+version = "3.9.7.dev"
 description = "CalDAV and CardDAV server (Planner fork of Radicale)"
 readme = "README.md"
 requires-python = ">=3.9.0"

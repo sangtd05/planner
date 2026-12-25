@@ -62,7 +62,7 @@ class TestSharingApiSanity(BaseTest):
         self.htpasswd_file_path = os.path.join(self.colpath, ".htpasswd")
         self.htgroup_file_path = os.path.join(self.colpath, ".htgroup")
         encoding: str = self.configuration.get("encoding", "stock")
-        htpasswd = ["owner:ownerpw", "user:userpw",
+        accounts = ["owner:ownerpw", "user:userpw",
                     "owner1:owner1pw", "user1:user1pw",
                     "owner@domain.example:owner@pw", "user@domain.example:user@pw",
                     "owner.surename@domain.example:owner@pw", "user.surename@domain.example:user@pw",
@@ -84,10 +84,10 @@ class TestSharingApiSanity(BaseTest):
                    "group102:user2@domain.example",
                    "group112:user1@domain.example user2@domain.example",
                    ]
-        htpasswd_content = "\n".join(htpasswd)
+        accounts_content = "\n".join(accounts)
         htgroup_content = "\n".join(htgroup)
         with open(self.htpasswd_file_path, "w", encoding=encoding) as f:
-            f.write(htpasswd_content)
+            f.write(accounts_content)
         with open(self.htgroup_file_path, "w", encoding=encoding) as f:
             f.write(htgroup_content)
 

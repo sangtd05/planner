@@ -73,7 +73,7 @@ class TestBaseAuthRequests(BaseTest):
     else:
         has_argon2 = 1
 
-    def _test_htpasswd(self, htpasswd_encryption: str, htpasswd_content: str,
+    def _test_htpasswd(self, htpasswd_encryption: str, accounts_content: str,
                        test_matrix: Union[str, Iterable[Tuple[str, str, bool]]]
                        = "ascii", delay: float = 0, check: int = 207) -> None:
         """Test htpasswd authentication with user "tmp" and password "bepo" for
@@ -82,7 +82,7 @@ class TestBaseAuthRequests(BaseTest):
         htpasswd_file_path = os.path.join(self.colpath, ".htpasswd")
         encoding: str = self.configuration.get("encoding", "stock")
         with open(htpasswd_file_path, "w", encoding=encoding) as f:
-            f.write(htpasswd_content)
+            f.write(accounts_content)
         self.configure({"auth": {"type": "htpasswd",
                                  "delay": delay,
                                  "htpasswd_filename": htpasswd_file_path,

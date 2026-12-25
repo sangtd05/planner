@@ -3361,7 +3361,7 @@ def test_builtin_serve_returns_without_closing_a_cleared_shutdown_socket(tmp_pat
 
     def trace(frame, event, arg):
         filename = frame.f_code.co_filename.replace("\\", "/")
-        if (event == "line" and frame.f_lineno == 517 and
+        if (event == "line" and frame.f_lineno == 522 and
                 frame.f_code.co_name == "serve" and
                 filename.endswith("planner/server.py")):
             frame.f_locals["shutdown_socket"] = None

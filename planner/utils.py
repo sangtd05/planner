@@ -302,18 +302,12 @@ def ssl_context_options_by_protocol(protocol: str, ssl_context_options):
 
 def ssl_context_minimum_version_by_options(ssl_context_options):
     logger.debug("SSL calculate minimum version by context options: '0x%x'", ssl_context_options)
-    ssl_context_minimum_version = ssl.TLSVersion.SSLv3  # default
-    if ((ssl_context_options & ssl.OP_NO_SSLv3) and (ssl_context_minimum_version == ssl.TLSVersion.SSLv3)):
-        ssl_context_minimum_version = ssl.TLSVersion.TLSv1
-    if ((ssl_context_options & ssl.OP_NO_TLSv1) and (ssl_context_minimum_version == ssl.TLSVersion.TLSv1)):
-        ssl_context_minimum_version = ssl.TLSVersion.TLSv1_1
-    if ((ssl_context_options & ssl.OP_NO_TLSv1_1) and (ssl_context_minimum_version == ssl.TLSVersion.TLSv1_1)):
+    if not (ssl_context_options & ssl.OP_NO_TLSv1_2):
         ssl_context_minimum_version = ssl.TLSVersion.TLSv1_2
-    if ((ssl_context_options & ssl.OP_NO_TLSv1_2) and (ssl_context_minimum_version == ssl.TLSVersion.TLSv1_2)):
+    elif not (ssl_context_options & ssl.OP_NO_TLSv1_3):
         ssl_context_minimum_version = ssl.TLSVersion.TLSv1_3
-    if ((ssl_context_options & ssl.OP_NO_TLSv1_3) and (ssl_context_minimum_version == ssl.TLSVersion.TLSv1_3)):
-        ssl_context_minimum_version = 0  # all disabled
-
+    else:
+        ssl_context_minimum_version = 0
     logger.debug("SSL context options: '0x%x' results in minimum version: %s", ssl_context_options, ssl_context_minimum_version)
     return ssl_context_minimum_version
 

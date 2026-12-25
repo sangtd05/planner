@@ -118,20 +118,25 @@ def _build_ssl_adapter(configuration: config.Configuration
                                 certificate_chain=cafile or None,
                                 ciphers=ciphersuite or None)
     context = adapter.context
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     if protocol:
         logger.info("SSL set explicit protocols (maybe not all supported by underlying OpenSSL): '%s'", protocol)
-        context.options = utils.ssl_context_options_by_protocol(protocol, context.options)
+        options = utils.ssl_context_options_by_protocol(protocol, context.options)
         # ssl.SSLContext rejects version 0 with ValueError ("Unsupported TLS/SSL
         # version"), so the inactive-protocol result (0) has to be checked before
         # it is assigned.
-        minimum_version = utils.ssl_context_minimum_version_by_options(context.options)
+        minimum_version = utils.ssl_context_minimum_version_by_options(options)
         if minimum_version == 0:
             raise RuntimeError("No SSL minimum protocol active")
         context.minimum_version = minimum_version
-        maximum_version = utils.ssl_context_maximum_version_by_options(context.options)
+        maximum_version = utils.ssl_context_maximum_version_by_options(options)
         if maximum_version == 0:
             raise RuntimeError("No SSL maximum protocol active")
         context.maximum_version = maximum_version
+        if minimum_version == ssl.TLSVersion.TLSv1_3:
+            context.minimum_version = ssl.TLSVersion.TLSv1_3
+        else:
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
     else:
         logger.info("SSL active protocols: (system-default)")
     logger.debug("SSL minimum acceptable protocol: %s", context.minimum_version)

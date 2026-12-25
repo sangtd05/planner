@@ -40,7 +40,7 @@ class TestBaseGroupRequests(BaseTest):
         BaseTest.setup_method(self)
         self.htpasswd_file_path = os.path.join(self.colpath, ".htpasswd")
         self.htgroup_file_path = os.path.join(self.colpath, ".htgroup")
-        htpasswd = ["owner:ownerpw",
+        accounts = ["owner:ownerpw",
                     "user1:user1pw",
                     "user2:user2pw",
                     ]
@@ -48,10 +48,10 @@ class TestBaseGroupRequests(BaseTest):
                    "group2:user2",
                    "admins:owner",
                    ]
-        htpasswd_content = "\n".join(htpasswd)
+        accounts_content = "\n".join(accounts)
         htgroup_content = "\n".join(htgroup)
         with open(self.htpasswd_file_path, "w") as f:
-            f.write(htpasswd_content)
+            f.write(accounts_content)
         with open(self.htgroup_file_path, "w") as f:
             f.write(htgroup_content)
         self.rights_file_path = os.path.join(self.colpath, "rights")
@@ -90,14 +90,14 @@ collection: MYGROUPS/[^/]+
 permissions: r
 """)
 
-    def _test_htgroup(self, htpasswd_content: str, htgroup_content, check: int = 207) -> None:
+    def _test_htgroup(self, accounts_content: str, htgroup_content, check: int = 207) -> None:
         """Test htpasswd authentication with user "tmp" and password "bepo" for
         """
         htpasswd_file_path = os.path.join(self.colpath, ".htpasswd")
         htgroup_file_path = os.path.join(self.colpath, ".htgroup")
         encoding: str = self.configuration.get("encoding", "stock")
         with open(htpasswd_file_path, "w", encoding=encoding) as f:
-            f.write(htpasswd_content)
+            f.write(accounts_content)
         with open(htgroup_file_path, "w", encoding=encoding) as f:
             f.write(htgroup_content)
         self.configure({"auth": {"type": "htpasswd",
@@ -185,7 +185,7 @@ permissions: RrWw
     @pytest.mark.skipif(planner.log.logger.getEffectiveLevel() >= logging.INFO, reason="requires loglevel DEBUG")
     def test_htgroup_simple(self, caplog) -> None:
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo",
+        self._test_htgroup(accounts_content="tmp:bepo",
                            htgroup_content="group:tmp")
         logs = caplog.messages
         assert len([log for log in logs if "Group memberships (htgroup) for user 'tmp': {'group'}" in log]) == 1
@@ -193,7 +193,7 @@ permissions: RrWw
     @pytest.mark.skipif(planner.log.logger.getEffectiveLevel() >= logging.INFO, reason="requires loglevel DEBUG")
     def test_htgroup_more_groups(self, caplog) -> None:
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo",
+        self._test_htgroup(accounts_content="tmp:bepo",
                            htgroup_content="group1:tmp\ngroup2:tmp\ngroup3:user")
         logs = caplog.messages
         assert len([log for log in logs
@@ -204,7 +204,7 @@ permissions: RrWw
     @pytest.mark.skipif(planner.log.logger.getEffectiveLevel() >= logging.INFO, reason="requires loglevel DEBUG")
     def test_htgroup_adjust_groups_no_cache(self, caplog) -> None:
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo",
+        self._test_htgroup(accounts_content="tmp:bepo",
                            htgroup_content="group1:tmp\ngroup2:tmp\ngroup3:user")
         logs = caplog.messages
         assert len([log for log in logs
@@ -228,7 +228,7 @@ permissions: RrWw
     def test_htgroup_adjust_groups_with_cache(self, caplog) -> None:
         self.configure({"group": {"htgroup_cache": True}})
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo",
+        self._test_htgroup(accounts_content="tmp:bepo",
                            htgroup_content="group1:tmp\ngroup2:tmp\ngroup3:user")
         logs = caplog.messages
         assert len([log for log in logs
@@ -251,7 +251,7 @@ permissions: RrWw
     @pytest.mark.skipif(planner.log.logger.getEffectiveLevel() >= logging.INFO, reason="requires loglevel DEBUG")
     def test_htgroup_more_empty_groups(self, caplog) -> None:
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo",
+        self._test_htgroup(accounts_content="tmp:bepo",
                            htgroup_content="group1:tmp\ngroup2:tmp\ngroup3:user\ngroup4:")
         logs = caplog.messages
         assert len([log for log in logs
@@ -262,7 +262,7 @@ permissions: RrWw
     @pytest.mark.skipif(planner.log.logger.getEffectiveLevel() >= logging.INFO, reason="requires loglevel DEBUG")
     def test_htgroup_more_users(self, caplog) -> None:
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo",
+        self._test_htgroup(accounts_content="tmp:bepo",
                            htgroup_content="group1:tmp user1\ngroup2:tmp user2\ngroup3:user3 user2")
         logs = caplog.messages
         assert len([log for log in logs
@@ -273,7 +273,7 @@ permissions: RrWw
     @pytest.mark.skipif(planner.log.logger.getEffectiveLevel() >= logging.INFO, reason="requires loglevel DEBUG")
     def test_htgroup_unauthenticated_user(self, caplog) -> None:
         caplog.set_level(logging.DEBUG)
-        self._test_htgroup(htpasswd_content="tmp:bepo1",
+        self._test_htgroup(accounts_content="tmp:bepo1",
                            htgroup_content="group1:tmp user1\ngroup2:tmp user2\ngroup3:user3 user2", check=401)
         logs = caplog.messages
         assert len([log for log in logs

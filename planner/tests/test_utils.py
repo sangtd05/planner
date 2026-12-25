@@ -257,29 +257,29 @@ class TestUtilsOutcomes:
             utils.ssl_context_options_by_protocol("TLS1.4", 0)
 
     def test_ssl_version_bounds_and_protocol_list(self):
-        for protocol, version in (
-                ("SSLv3", ssl.TLSVersion.SSLv3),
-                ("TLSv1", ssl.TLSVersion.TLSv1),
-                ("TLSv1.1", ssl.TLSVersion.TLSv1_1),
-                ("TLSv1.2", ssl.TLSVersion.TLSv1_2),
-                ("TLSv1.3", ssl.TLSVersion.TLSv1_3),
+        for protocol, minimum, maximum in (
+                ("SSLv3", 0, ssl.TLSVersion.SSLv3),
+                ("TLSv1", 0, ssl.TLSVersion.TLSv1),
+                ("TLSv1.1", 0, ssl.TLSVersion.TLSv1_1),
+                ("TLSv1.2", ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_2),
+                ("TLSv1.3", ssl.TLSVersion.TLSv1_3, ssl.TLSVersion.TLSv1_3),
         ):
             options = utils.ssl_context_options_by_protocol(protocol, 0)
-            assert utils.ssl_context_minimum_version_by_options(options) == version
-            assert utils.ssl_context_maximum_version_by_options(options) == version
+            assert utils.ssl_context_minimum_version_by_options(options) == minimum
+            assert utils.ssl_context_maximum_version_by_options(options) == maximum
         only_12 = utils.ssl_context_options_by_protocol("TLSv1.2", 0)
         everything = utils.ssl_context_options_by_protocol("ALL", 0)
-        assert utils.ssl_context_minimum_version_by_options(everything) == ssl.TLSVersion.SSLv3
+        assert utils.ssl_context_minimum_version_by_options(everything) == ssl.TLSVersion.TLSv1_2
         assert utils.ssl_context_maximum_version_by_options(everything) == ssl.TLSVersion.TLSv1_3
         disabled = utils.ssl_context_options_by_protocol("-ALL", 0)
         assert utils.ssl_context_minimum_version_by_options(disabled) == 0
         assert utils.ssl_context_maximum_version_by_options(disabled) == 0
         listed = utils.ssl_get_protocols(SimpleNamespace(
             options=everything,
-            minimum_version=ssl.TLSVersion.SSLv3,
+            minimum_version=ssl.TLSVersion.TLSv1_2,
             maximum_version=ssl.TLSVersion.TLSv1_3,
         ))
-        assert listed == ["SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"]
+        assert listed == ["TLSv1.2", "TLSv1.3"]
         assert utils.ssl_get_protocols(SimpleNamespace(
             options=disabled, minimum_version=0, maximum_version=0)) == []
         only_listed = utils.ssl_get_protocols(SimpleNamespace(

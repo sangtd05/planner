@@ -32,6 +32,7 @@ Take a look at the class ``BaseAuth`` if you want to implement your own.
 
 import errno
 import hashlib
+import hmac
 import os
 import secrets
 import socket
@@ -415,11 +416,8 @@ class BaseAuth:
             self._secret_salt = secrets.token_urlsafe()
 
     def _cache_digest(self, login: str, password: str, salt: str) -> str:
-        h = hashlib.sha3_512()
-        h.update(login.encode())
-        h.update(salt.encode())
-        h.update(password.encode())
-        return h.hexdigest()
+        message = b"\0".join((login.encode(), password.encode()))
+        return hmac.new(salt.encode(), message, hashlib.sha3_512).hexdigest()
 
     def get_external_login(self, environ: types.WSGIEnviron) -> Union[
             Tuple[()], Tuple[str, str]]:
