@@ -55,7 +55,7 @@ oauth2 = ["requests"]
 planner = "planner.__main__:run"
 
 [build-system]
-requires = ["setuptools>=61.2"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
