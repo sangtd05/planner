@@ -98,9 +98,9 @@ class TestBaseAuthRequests(BaseTest):
                            ("", "🔑", False), ("", "", False))
         elif isinstance(test_matrix, str):
             raise ValueError("Unknown test matrix %r" % test_matrix)
-        for user, password, valid in test_matrix:
+        for user, candidate, valid in test_matrix:
             self.propfind("/", check=check if valid else 401,
-                          login="%s:%s" % (user, password))
+                          login="%s:%s" % (user, candidate))
 
     def test_htpasswd_plain(self) -> None:
         self._test_htpasswd("plain", "tmp:bepo")
@@ -119,17 +119,17 @@ class TestBaseAuthRequests(BaseTest):
     def test_htpasswd_plain_autodetect_no_hash_marker(self, caplog) -> None:
         # not marked as hash by "$<id>$..." or "{<scheme>}...": plaintext
         caplog.set_level(logging.DEBUG)
-        for password in ("$bepo", "be$po$", "$$bepo", "$1$", "$be po$x", "$be.po$x", "$-bepo$x", "{bepo", "{}bepo", "be{po}", "{SHA}", "{be po}x", "{-bepo}x"):
-            self._test_htpasswd("autodetect", "tmp:%s" % password, (
-                ("tmp", password, True), ("tmp", "bepo", False)))
+        for probe in ("$bepo", "be$po$", "$$bepo", "$1$", "$be po$x", "$be.po$x", "$-bepo$x", "{bepo", "{}bepo", "be{po}", "{SHA}", "{be po}x", "{-bepo}x"):
+            self._test_htpasswd("autodetect", "tmp:%s" % probe, (
+                ("tmp", probe, True), ("tmp", "bepo", False)))
         assert not [line for line in caplog.messages if "unsupported or malformed hash" in line]
 
     def test_htpasswd_plain_hash_marker(self, caplog) -> None:
         # "plain": a value marked as hash is the password, nothing reported
         caplog.set_level(logging.DEBUG)
-        for password in ("{SHA}bepo", "$1$bepo"):
-            self._test_htpasswd("plain", "tmp:%s" % password, (
-                ("tmp", password, True), ("tmp", "bepo", False)))
+        for probe in ("{SHA}bepo", "$1$bepo"):
+            self._test_htpasswd("plain", "tmp:%s" % probe, (
+                ("tmp", probe, True), ("tmp", "bepo", False)))
         assert not [line for line in caplog.messages if "unsupported or malformed hash" in line]
 
     def _test_htpasswd_autodetect_rejected(self, caplog, digest: str, error: str, htpasswd_extra: str = "") -> None:
@@ -203,8 +203,8 @@ class TestBaseAuthRequests(BaseTest):
         assert not [line for line in caplog.messages if "unsupported or malformed hash" in line]
         with open(os.path.join(self.colpath, ".htpasswd"), "w", encoding=self.configuration.get("encoding", "stock")) as f:
             f.write("ign:ign\ntmp:%s" % digest)
-        for password in ("bepo", digest):
-            self.propfind("/", check=401, login="tmp:%s" % password)
+        for candidate in ("bepo", digest):
+            self.propfind("/", check=401, login="tmp:%s" % candidate)
         assert caplog.messages.count(self.WARNING_AUTODETECT_UNSUPPORTED % ("tmp", 2)) == 1
         assert not [line for line in caplog.messages if digest in line]
 
@@ -591,9 +591,9 @@ class TestBaseAuthRequests(BaseTest):
 
     # detection of broken htpasswd file entries
     def test_htpasswd_broken(self) -> None:
-        for userpass in ["tmp:", ":tmp"]:
+        for entry in ["tmp:", ":tmp"]:
             try:
-                self._test_htpasswd("plain", userpass)
+                self._test_htpasswd("plain", entry)
             except RuntimeError:
                 pass
             else:
@@ -629,9 +629,9 @@ class TestBaseAuthRequests(BaseTest):
                 (user, "bepo", True), ("tmp", "bepo", False)), check=check)
 
     def test_htpasswd_whitespace_password(self) -> None:
-        for password in (" bepo", "bepo ", " bepo "):
-            self._test_htpasswd("plain", "tmp:%s" % password, (
-                ("tmp", password, True), ("tmp", "bepo", False)))
+        for probe in (" bepo", "bepo ", " bepo "):
+            self._test_htpasswd("plain", "tmp:%s" % probe, (
+                ("tmp", probe, True), ("tmp", "bepo", False)))
 
     def test_htpasswd_comment(self) -> None:
         self._test_htpasswd("plain", "#comment\n #comment\n \ntmp:bepo\n\n")
