@@ -24,7 +24,7 @@ urls = {Homepage = "https://github.com/sangtd05/planner"}
 dependencies = [
     "defusedxml",
     "passlib>=1.9.6",
-    "python-dateutil>=2.7.0",
+    "python-dateutil>=3.0.0",
     "vobject>=0.9.8,<1.0.0",
 ]
 
