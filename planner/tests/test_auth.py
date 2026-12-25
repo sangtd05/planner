@@ -132,14 +132,14 @@ class TestBaseAuthRequests(BaseTest):
                 ("tmp", probe, True), ("tmp", "bepo", False)))
         assert not [line for line in caplog.messages if "unsupported or malformed hash" in line]
 
-    def _test_htpasswd_autodetect_rejected(self, caplog, digest: str, error: str, htpasswd_extra: str = "") -> None:
+    def _test_htpasswd_autodetect_rejected(self, caplog, digest: str, error: str, extra: str = "") -> None:
         """Test that neither the password "bepo" nor the stored value is
            accepted for user "tmp", that the reason is logged on login, that
            the entry is reported when the file is read on start and that
            none of the log lines of this test contains the stored value."""
         caplog.set_level(logging.DEBUG)
         caplog.clear()
-        self._test_htpasswd("autodetect", "tmp:%s%s" % (digest, htpasswd_extra), (
+        self._test_htpasswd("autodetect", "tmp:%s%s" % (digest, extra), (
             ("tmp", "bepo", False), ("tmp", digest, False),
             ("tmp", digest.strip(), False)))
         expected = "Login verification failed for user: 'tmp' (htpasswd/autodetect) with error '%s'" % error
