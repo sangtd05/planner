@@ -83,6 +83,10 @@ func checkPassword(hash, password string) bool {
 
 func (a *Authenticator) middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodOptions {
+			next.ServeHTTP(w, r)
+			return
+		}
 		user, err := a.user(r)
 		if err != nil {
 			w.Header().Set("WWW-Authenticate", `Basic realm="planner", charset="UTF-8"`)
