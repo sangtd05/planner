@@ -19,6 +19,7 @@ import {
   filterTasks,
   isTaskDone,
   sortTasks,
+  TASK_STATUSES,
   useTasksService,
   type TaskFilter
 } from './useTasksService'
@@ -28,9 +29,10 @@ import { formatClock, useFormatLocale } from '../settings/formatLocale'
 import { preferredCollectionUrl } from '../settings/collectionDefaults'
 import { openQueryHref, sameResourceHref } from '../setup/openQuery'
 import { refreshReminders } from '../setup/reminders'
-import type { CalendarCollection, Task } from '../types'
+import type { CalendarCollection, Task, TaskStatus } from '../types'
 /** Priority levels the form offers (mapped to RFC 5545 PRIORITY on save). */
 export type PriorityLevel = 'none' | 'low' | 'medium' | 'high'
+export type TaskViewMode = 'list' | 'kanban'
 export const PRIORITY_BY_LEVEL: Record<PriorityLevel, number> = {
   none: 0,
   low: 9,
@@ -45,11 +47,27 @@ export function priorityLevelOf(priority: number): PriorityLevel {
   return 'low'
 }
 
+interface KanbanColumn {
+  status: TaskStatus
+  label: string
+  tasks: Task[]
+}
+
 interface TaskGroup {
   url: string
   name: string
   color: string
   tasks: Task[]
+}
+
+const VIEW_MODE_STORAGE_KEY = 'planner.tasks.viewMode'
+
+function readViewMode(): TaskViewMode {
+  try {
+    return localStorage.getItem(VIEW_MODE_STORAGE_KEY) === 'kanban' ? 'kanban' : 'list'
+  } catch {
+    return 'list'
+  }
 }
 
 export interface TasksViewState {
@@ -59,6 +77,9 @@ export interface TasksViewState {
   errorMessage: Ref<string | null>
   filter: Ref<TaskFilter>
   filterOptions: Ref<Array<{ value: TaskFilter; label: string }>>
+  viewMode: Ref<TaskViewMode>
+  statusOptions: Ref<Array<{ value: TaskStatus; label: string }>>
+  kanbanColumns: Ref<KanbanColumn[]>
   selectedCalendarUrl: Ref<string>
   initialized: Ref<boolean>
   showDialog: Ref<boolean>
@@ -68,12 +89,15 @@ export interface TasksViewState {
   groups: Ref<TaskGroup[]>
   defaultTaskCalendarUrl: Ref<string>
   loadInitial: () => Promise<void>
+  setViewMode: (mode: TaskViewMode) => void
+  statusLabel: (status: TaskStatus) => string
   isCompleted: (task: Task) => boolean
   isDone: (task: Task) => boolean
   isOverdue: (task: Task) => boolean
   formatDue: (due: string) => string
   priorityLabel: (priority: number) => string
   toggleComplete: (task: Task) => Promise<void>
+  moveTask: (task: Task, status: TaskStatus) => Promise<void>
   openCreateDialog: () => void
   openEditDialog: (task: Task) => void
   closeDialog: () => void
@@ -82,6 +106,7 @@ export interface TasksViewState {
     description?: string
     due?: string
     priority: number
+    status: TaskStatus
     calendarUrl: string
   }) => Promise<void>
   confirmDelete: (task: Task) => void
@@ -119,6 +144,7 @@ export function useTasksView(): TasksViewState {
     fetchTasks,
     createTask,
     updateTask,
+    setTaskStatus,
     setTaskCompleted,
     deleteTask
   } = useTasksService()
@@ -128,11 +154,38 @@ export function useTasksView(): TasksViewState {
    * tasks listed) — the chips take over from there.
    */
   const filter = ref<TaskFilter>(settings.value.tasks.showCompleted ? 'all' : 'open')
+  const viewMode = ref<TaskViewMode>(readViewMode())
   const selectedCalendarUrl = ref('')
   const initialized = ref(false)
   const showDialog = ref(false)
   const editMode = ref(false)
   const editingTask = ref<Task | null>(null)
+
+  function setViewMode(mode: TaskViewMode) {
+    viewMode.value = mode
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode)
+    } catch {
+      /* localStorage unavailable — keep the in-memory mode */
+    }
+  }
+
+  function statusLabel(status: TaskStatus): string {
+    switch (status) {
+      case 'IN-PROCESS':
+        return $gettext('In progress')
+      case 'COMPLETED':
+        return $gettext('Completed')
+      case 'CANCELLED':
+        return $gettext('Cancelled')
+      default:
+        return $gettext('To do')
+    }
+  }
+
+  const statusOptions = computed(() =>
+    TASK_STATUSES.map((value) => ({ value, label: statusLabel(value) }))
+  )
 
   const filterOptions = computed(() => [
     { value: 'open' as TaskFilter, label: $gettext('Open') },
@@ -192,6 +245,13 @@ export function useTasksView(): TasksViewState {
   )
 
   const visibleTasks = computed(() => sortTasks(filterTasks(tasks.value, filter.value)))
+  const kanbanColumns = computed<KanbanColumn[]>(() =>
+    TASK_STATUSES.map((status) => ({
+      status,
+      label: statusLabel(status),
+      tasks: sortTasks(tasks.value.filter((task) => task.status === status))
+    }))
+  )
 
   const groups = computed<TaskGroup[]>(() => {
     const order = calendars.value.map((c) => c.url)
@@ -247,6 +307,18 @@ export function useTasksView(): TasksViewState {
     openItemFromQuery()
   }
 
+  function showTaskUpdateError() {
+    const conflict = isConflictError()
+    if (conflict) {
+      void refresh()
+    }
+    showErrorMessage({
+      title: conflict
+        ? (mapDavError(error.value, $gettext) ??
+          $gettext('Item was modified elsewhere. Latest version loaded.'))
+        : (mapDavError(error.value, $gettext) ?? $gettext('Failed to update task'))
+    })
+  }
   async function toggleComplete(task: Task) {
     const complete = !isCompleted(task)
     const ok = await setTaskCompleted(task, complete)
@@ -256,14 +328,18 @@ export function useTasksView(): TasksViewState {
       refreshReminders()
       return
     }
-    const conflict = isConflictError()
-    if (conflict) await refresh()
-    showErrorMessage({
-      title: conflict
-        ? (mapDavError(error.value, $gettext) ??
-          $gettext('Item was modified elsewhere. Latest version loaded.'))
-        : (mapDavError(error.value, $gettext) ?? $gettext('Failed to update task'))
-    })
+    showTaskUpdateError()
+  }
+
+  async function moveTask(task: Task, status: TaskStatus) {
+    if (task.status === status) return
+    const ok = await setTaskStatus(task, status)
+    if (ok) {
+      showMessage({ title: $gettext('Task updated') })
+      refreshReminders()
+      return
+    }
+    showTaskUpdateError()
   }
 
   function openCreateDialog() {
@@ -314,6 +390,7 @@ export function useTasksView(): TasksViewState {
     description?: string
     due?: string
     priority: number
+    status: TaskStatus
     calendarUrl: string
   }) {
     const title = fields.title.trim()
@@ -325,7 +402,8 @@ export function useTasksView(): TasksViewState {
       title,
       description: fields.description,
       due: fields.due,
-      priority: fields.priority
+      priority: fields.priority,
+      status: fields.status
     }
 
     if (editMode.value && editingTask.value) {
@@ -353,11 +431,13 @@ export function useTasksView(): TasksViewState {
       return
     }
 
+    const status = fields.status || 'NEEDS-ACTION'
     const created = await createTask(calendarUrl, {
       id: crypto.randomUUID(),
       ...patch,
-      status: 'NEEDS-ACTION',
-      percentComplete: 0
+      status,
+      percentComplete: status === 'COMPLETED' ? 100 : status === 'IN-PROCESS' ? 50 : 0,
+      completed: status === 'COMPLETED' ? nowStamp() : undefined
     })
     if (created) {
       if (filter.value === 'completed') filter.value = 'open'
@@ -408,6 +488,9 @@ export function useTasksView(): TasksViewState {
     errorMessage,
     filter,
     filterOptions,
+    viewMode,
+    statusOptions,
+    kanbanColumns,
     selectedCalendarUrl,
     initialized,
     showDialog,
@@ -417,12 +500,15 @@ export function useTasksView(): TasksViewState {
     groups,
     defaultTaskCalendarUrl,
     loadInitial,
+    setViewMode,
+    statusLabel,
     isCompleted,
     isDone,
     isOverdue,
     formatDue,
     priorityLabel,
     toggleComplete,
+    moveTask,
     openCreateDialog,
     openEditDialog,
     closeDialog,

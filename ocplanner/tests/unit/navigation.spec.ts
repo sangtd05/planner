@@ -582,8 +582,14 @@ describe('buildInAppNavItems', () => {
     const items = buildInAppNavItems(['calendar', 'contacts', 'tasks'], $gettext)
 
     // Plain names from the host icon set — not the Planner image icon.
-    expect(items.slice(1).map((item) => item.icon)).toEqual(['calendar-2', 'contacts-book', 'task'])
+    expect(items.slice(1).map((item) => item.icon)).toEqual(['calendar-2', 'task', 'contacts-book'])
     expect(items[0].icon).toBe('arrow-left-s')
+  })
+
+  it('lists Tasks above Contacts in the in-app sidebar', () => {
+    const items = buildInAppNavItems(['calendar', 'contacts', 'tasks'], $gettext)
+
+    expect(items.slice(1).map((item) => item.name)).toEqual(['Calendar', 'Tasks', 'Contacts'])
   })
 })
 

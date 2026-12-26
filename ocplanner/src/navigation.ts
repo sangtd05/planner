@@ -97,6 +97,8 @@ const APP_META: Record<AppKey, AppMeta> = {
   tasks: { label: 'Tasks', icon: 'task' }
 }
 
+const IN_APP_NAV_ORDER: AppKey[] = ['calendar', 'tasks', 'contacts']
+
 type Translate = (text: string) => string
 
 /** Route of one app, e.g. `/planner/calendar`. */
@@ -466,16 +468,18 @@ export function buildInAppNavItems(enabled: AppKey[], $gettext: Translate): AppN
     isActive: () => false
   }
 
-  const apps: AppNavigationItem[] = APP_KEYS.filter((key) => enabled.includes(key)).map((key) => {
-    const meta = APP_META[key]
-    const path = appRoute(key)
-    return {
-      name: $gettext(meta.label),
-      icon: meta.icon,
-      route: { path },
-      activeFor: [{ path }]
+  const apps: AppNavigationItem[] = IN_APP_NAV_ORDER.filter((key) => enabled.includes(key)).map(
+    (key) => {
+      const meta = APP_META[key]
+      const path = appRoute(key)
+      return {
+        name: $gettext(meta.label),
+        icon: meta.icon,
+        route: { path },
+        activeFor: [{ path }]
+      }
     }
-  })
+  )
 
   return [homeItem, ...apps]
 }

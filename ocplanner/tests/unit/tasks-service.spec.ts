@@ -15,6 +15,7 @@ import {
   parseVtodoToTask,
   patchTodoIcs,
   setTodoCompletedIcs,
+  setTodoStatusIcs,
   supportsTasks,
   useTasksService
 } from '../../src/composables/useTasksService'
@@ -439,6 +440,47 @@ describe('setTodoCompletedIcs', () => {
 
   it('completes a minimal VTODO that has no STATUS or PERCENT-COMPLETE yet', async () => {
     const out = await setTodoCompletedIcs(MINIMAL_ICS, true, now)
+
+    expect(findLine(out, 'STATUS:')).toBe('STATUS:COMPLETED')
+    expect(findLine(out, 'COMPLETED:')).toBe('COMPLETED:20260402T100000Z')
+    expect(findLine(out, 'PERCENT-COMPLETE:')).toBe('PERCENT-COMPLETE:100')
+  })
+})
+
+describe('setTodoStatusIcs', () => {
+  const now = new Date('2026-04-02T10:00:00Z')
+
+  it('moves an in-process task to IN-PROCESS with 50 percent and preserves foreign props', async () => {
+    const out = await setTodoStatusIcs(MINIMAL_ICS, 'IN-PROCESS', now)
+
+    expect(findLine(out, 'STATUS:')).toBe('STATUS:IN-PROCESS')
+    expect(findLine(out, 'PERCENT-COMPLETE:')).toBe('PERCENT-COMPLETE:50')
+    expect(findLine(out, 'COMPLETED:')).toBeUndefined()
+    expect(out).toContain('SUMMARY:Minimal task')
+  })
+
+  it('keeps an existing percentage between 1 and 99 when moving to IN-PROCESS', async () => {
+    const out = await setTodoStatusIcs(THUNDERBIRD_ICS, 'IN-PROCESS', now)
+
+    expect(findLine(out, 'STATUS:')).toBe('STATUS:IN-PROCESS')
+    expect(findLine(out, 'PERCENT-COMPLETE:')).toBe('PERCENT-COMPLETE:40')
+    expect(out).toContain('X-MOZ-GENERATION:3')
+  })
+
+  it('cancels a completed task, clears COMPLETED and resets the percentage', async () => {
+    const completed = await setTodoCompletedIcs(THUNDERBIRD_ICS, true, now)
+    const out = await setTodoStatusIcs(completed, 'CANCELLED', now)
+
+    expect(findLine(out, 'STATUS:')).toBe('STATUS:CANCELLED')
+    expect(findLine(out, 'COMPLETED:')).toBeUndefined()
+    expect(findLine(out, 'PERCENT-COMPLETE:')).toBe('PERCENT-COMPLETE:0')
+    expect(out).toContain('BEGIN:VALARM')
+  })
+
+  it('keeps the original COMPLETED timestamp when already completed', async () => {
+    const completed = await setTodoCompletedIcs(THUNDERBIRD_ICS, true, now)
+    const later = new Date('2026-04-03T10:00:00Z')
+    const out = await setTodoStatusIcs(completed, 'COMPLETED', later)
 
     expect(findLine(out, 'STATUS:')).toBe('STATUS:COMPLETED')
     expect(findLine(out, 'COMPLETED:')).toBe('COMPLETED:20260402T100000Z')
@@ -986,6 +1028,49 @@ describe('useTasksService setTaskCompleted', () => {
     const task = service.tasks.value[0]
 
     expect(await service.setTaskCompleted(task, true)).toBe(false)
+    expect(service.error.value).toContain('modified elsewhere')
+  })
+})
+
+describe('useTasksService setTaskStatus', () => {
+  it('moves a task to another status with If-Match and updates the entry', async () => {
+    const { calls } = stubFetch()
+    const service = await loadedService()
+    const task = service.tasks.value.find((t) => t.id === 'apple-reminder-1')!
+
+    expect(await service.setTaskStatus(task, 'IN-PROCESS')).toBe(true)
+
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(put.url).toBe(task.href)
+    expect(put.headers.get('If-Match')).toBe('"etag-apple"')
+    expect(put.body).toContain('STATUS:IN-PROCESS')
+    expect(put.body).toContain('PERCENT-COMPLETE:50')
+    expect(put.body).toContain('X-APPLE-DEFAULT-ALARM:TRUE')
+
+    const updated = service.tasks.value.find((t) => t.id === task.id)!
+    expect(updated.status).toBe('IN-PROCESS')
+    expect(updated.percentComplete).toBe(50)
+  })
+
+  it('cancels a task and removes the completed stamp', async () => {
+    const { calls } = stubFetch()
+    const service = await loadedService()
+    const task = service.tasks.value.find((t) => t.id === 'apple-reminder-1')!
+
+    expect(await service.setTaskStatus(task, 'CANCELLED')).toBe(true)
+
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(put.body).toContain('STATUS:CANCELLED')
+    expect(put.body).not.toContain('COMPLETED:')
+    expect(service.tasks.value.find((t) => t.id === task.id)!.status).toBe('CANCELLED')
+  })
+
+  it('reports a conflict on 412', async () => {
+    stubFetch({ putStatus: 412 })
+    const service = await loadedService()
+    const task = service.tasks.value[0]
+
+    expect(await service.setTaskStatus(task, 'IN-PROCESS')).toBe(false)
     expect(service.error.value).toContain('modified elsewhere')
   })
 })

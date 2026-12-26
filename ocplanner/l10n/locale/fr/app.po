@@ -2160,3 +2160,27 @@ msgstr "En retard"
 #~ msgstr ""
 #~ "Les clients qui prennent en charge la découverte automatique n'ont besoin "
 #~ "que de %{origin} — fourni via %{caldav} et %{carddav}."
+
+#: src/components/tasks/TaskDialog.vue:176
+#: src/composables/useTasksView.ts:182
+msgid "To do"
+msgstr "À faire"
+
+#: src/components/tasks/TaskDialog.vue:177
+#: src/composables/useTasksView.ts:178
+msgid "In progress"
+msgstr "En cours"
+
+#: src/components/tasks/TaskDialog.vue:179
+#: src/composables/useTasksView.ts:180
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: src/views/Tasks.vue:57
+msgid "List"
+msgstr "Liste"
+
+#: src/views/Tasks.vue:65
+#: src/views/Tasks.vue:163
+msgid "Kanban"
+msgstr "Kanban"

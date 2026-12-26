@@ -19,7 +19,12 @@
         </div>
 
         <div class="toolbar-filter">
-          <div class="filter-group" role="group" :aria-label="$gettext('Filter')">
+          <div
+            v-if="viewMode === 'list'"
+            class="filter-group"
+            role="group"
+            :aria-label="$gettext('Filter')"
+          >
             <button
               v-for="option in filterOptions"
               :key="option.value"
@@ -30,6 +35,26 @@
               @click="filter = option.value"
             >
               {{ option.label }}
+            </button>
+          </div>
+          <div class="view-switch" role="group" :aria-label="$gettext('View')">
+            <button
+              type="button"
+              class="filter-chip"
+              :class="{ 'filter-chip--active': viewMode === 'list' }"
+              :aria-pressed="viewMode === 'list'"
+              @click="setViewMode('list')"
+            >
+              {{ $gettext('List') }}
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              :class="{ 'filter-chip--active': viewMode === 'kanban' }"
+              :aria-pressed="viewMode === 'kanban'"
+              @click="setViewMode('kanban')"
+            >
+              {{ $gettext('Kanban') }}
             </button>
           </div>
         </div>
@@ -50,7 +75,7 @@
         </div>
       </div>
 
-      <div v-else class="task-scroll">
+      <div v-else class="task-scroll" :class="{ 'task-scroll--kanban': viewMode === 'kanban' }">
         <div v-if="errorMessage" class="error-banner">
           <oc-icon name="warning" size="small" fill-type="fill" />
           <p class="error-text">{{ errorMessage }}</p>
@@ -61,75 +86,158 @@
           <span>{{ $gettext('No calendar accepts tasks.') }}</span>
         </div>
 
-        <div v-else-if="visibleTasks.length === 0" class="empty-state">
-          <oc-icon name="task" size="xlarge" />
-          <span>
-            {{
-              filter === 'completed' ? $gettext('No completed tasks.') : $gettext('No open tasks.')
-            }}
-          </span>
-        </div>
+        <template v-else-if="viewMode === 'list'">
+          <div v-if="visibleTasks.length === 0" class="empty-state">
+            <oc-icon name="task" size="xlarge" />
+            <span>
+              {{
+                filter === 'completed'
+                  ? $gettext('No completed tasks.')
+                  : $gettext('No open tasks.')
+              }}
+            </span>
+          </div>
 
-        <template v-else>
-          <section v-for="group in groups" :key="group.url" class="task-group">
-            <h2 class="task-group-title">
-              <span
-                class="task-group-dot"
-                :style="{ backgroundColor: group.color }"
-                aria-hidden="true"
-              />
-              <span>{{ group.name }}</span>
-              <span class="task-group-count">{{ group.tasks.length }}</span>
-            </h2>
-
-            <ul class="task-list">
-              <li
-                v-for="task in group.tasks"
-                :key="task.id"
-                class="task-row"
-                :class="{ 'is-completed': isDone(task) }"
-              >
-                <input
-                  type="checkbox"
-                  class="task-checkbox"
-                  :checked="isCompleted(task)"
-                  :aria-label="
-                    isCompleted(task) ? $gettext('Reopen task') : $gettext('Complete task')
-                  "
-                  @change="toggleComplete(task)"
+          <template v-else>
+            <section v-for="group in groups" :key="group.url" class="task-group">
+              <h2 class="task-group-title">
+                <span
+                  class="task-group-dot"
+                  :style="{ backgroundColor: group.color }"
+                  aria-hidden="true"
                 />
-                <button type="button" class="task-main" @click="openEditDialog(task)">
-                  <span class="task-title">{{ task.title }}</span>
-                  <span class="task-meta">
-                    <span
-                      v-if="task.due"
-                      class="task-due"
-                      :class="{ 'is-overdue': isOverdue(task) }"
-                    >
-                      <oc-icon name="calendar-event" size="small" />
-                      <span>{{ formatDue(task.due) }}</span>
-                    </span>
-                    <span v-if="isOverdue(task)" class="task-badge task-badge--overdue">
-                      {{ $gettext('Overdue') }}
-                    </span>
-                    <span v-if="task.priority" class="task-badge">
-                      {{ priorityLabel(task.priority) }}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  class="task-delete"
-                  :aria-label="$gettext('Delete task')"
-                  :title="$gettext('Delete task')"
-                  @click="confirmDelete(task)"
+                <span>{{ group.name }}</span>
+                <span class="task-group-count">{{ group.tasks.length }}</span>
+              </h2>
+
+              <ul class="task-list">
+                <li
+                  v-for="task in group.tasks"
+                  :key="task.id"
+                  class="task-row"
+                  :class="{ 'is-completed': isDone(task) }"
                 >
-                  <oc-icon name="delete-bin" size="small" />
-                </button>
-              </li>
-            </ul>
-          </section>
+                  <input
+                    type="checkbox"
+                    class="task-checkbox"
+                    :checked="isCompleted(task)"
+                    :aria-label="
+                      isCompleted(task) ? $gettext('Reopen task') : $gettext('Complete task')
+                    "
+                    @change="toggleComplete(task)"
+                  />
+                  <button type="button" class="task-main" @click="openEditDialog(task)">
+                    <span class="task-title">{{ task.title }}</span>
+                    <span class="task-meta">
+                      <span
+                        v-if="task.due"
+                        class="task-due"
+                        :class="{ 'is-overdue': isOverdue(task) }"
+                      >
+                        <oc-icon name="calendar-event" size="small" />
+                        <span>{{ formatDue(task.due) }}</span>
+                      </span>
+                      <span v-if="isOverdue(task)" class="task-badge task-badge--overdue">
+                        {{ $gettext('Overdue') }}
+                      </span>
+                      <span v-if="task.priority" class="task-badge">
+                        {{ priorityLabel(task.priority) }}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="task-delete"
+                    :aria-label="$gettext('Delete task')"
+                    :title="$gettext('Delete task')"
+                    @click="confirmDelete(task)"
+                  >
+                    <oc-icon name="delete-bin" size="small" />
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </template>
         </template>
+
+        <div v-else class="kanban-board" :aria-label="$gettext('Kanban')">
+          <section
+            v-for="column in kanbanColumns"
+            :key="column.status"
+            class="kanban-column"
+            :class="{ 'is-drag-over': dragOverStatus === column.status }"
+            :data-status="column.status"
+            @dragover.prevent="onDragOver(column.status)"
+            @dragleave="onDragLeave(column.status)"
+            @drop.prevent="onDrop(column.status, $event)"
+          >
+            <header class="kanban-column-header">
+              <span class="kanban-column-title">{{ column.label }}</span>
+              <span class="task-group-count">{{ column.tasks.length }}</span>
+            </header>
+
+            <div class="kanban-column-body">
+              <article
+                v-for="task in column.tasks"
+                :key="task.id"
+                class="kanban-card"
+                :class="{ 'is-completed': isDone(task), 'is-dragging': dragTaskId === task.id }"
+                draggable="true"
+                @dragstart="onDragStart(task, $event)"
+                @dragend="onDragEnd"
+              >
+                <button type="button" class="kanban-card-title" @click="openEditDialog(task)">
+                  {{ task.title }}
+                </button>
+                <div class="task-meta">
+                  <span v-if="task.due" class="task-due" :class="{ 'is-overdue': isOverdue(task) }">
+                    <oc-icon name="calendar-event" size="small" />
+                    <span>{{ formatDue(task.due) }}</span>
+                  </span>
+                  <span v-if="isOverdue(task)" class="task-badge task-badge--overdue">
+                    {{ $gettext('Overdue') }}
+                  </span>
+                  <span v-if="task.priority" class="task-badge">
+                    {{ priorityLabel(task.priority) }}
+                  </span>
+                </div>
+                <span class="kanban-calendar">
+                  <span
+                    class="task-group-dot"
+                    :style="{ backgroundColor: calendarColor(task.calendarId) }"
+                    aria-hidden="true"
+                  />
+                  <span>{{ calendarName(task.calendarId) }}</span>
+                </span>
+                <div class="kanban-card-actions">
+                  <select
+                    class="form-select kanban-status-select"
+                    :value="task.status"
+                    :aria-label="$gettext('Status')"
+                    @change="onStatusSelect(task, $event)"
+                  >
+                    <option
+                      v-for="option in statusOptions"
+                      :key="option.value"
+                      :value="option.value"
+                    >
+                      {{ option.label }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    class="task-delete"
+                    :aria-label="$gettext('Delete task')"
+                    :title="$gettext('Delete task')"
+                    @click="confirmDelete(task)"
+                  >
+                    <oc-icon name="delete-bin" size="small" />
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
       </div>
     </ConnectionGate>
 
@@ -154,12 +262,13 @@
  * `useTasksView`, the task form dialog in `components/tasks/TaskDialog.vue`.
  * The rendered DOM, classes and e2e selectors are unchanged.
  */
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useTasksView } from '../composables/useTasksView'
 import ConnectionGate from '../components/ConnectionGate.vue'
 import PageHeaderActions from '../components/PageHeaderActions.vue'
 import TaskDialog from '../components/tasks/TaskDialog.vue'
+import type { Task, TaskStatus } from '../types'
 
 defineOptions({ name: 'TasksView' })
 
@@ -167,10 +276,14 @@ const { $gettext } = useGettext()
 
 const {
   calendars,
+  tasks,
   loading,
   errorMessage,
   filter,
   filterOptions,
+  viewMode,
+  statusOptions,
+  kanbanColumns,
   initialized,
   showDialog,
   editMode,
@@ -179,12 +292,14 @@ const {
   groups,
   defaultTaskCalendarUrl,
   loadInitial,
+  setViewMode,
   isCompleted,
   isDone,
   isOverdue,
   formatDue,
   priorityLabel,
   toggleComplete,
+  moveTask,
   openCreateDialog,
   openEditDialog,
   closeDialog,
@@ -192,6 +307,61 @@ const {
   confirmDelete,
   onDeleteFromDialog
 } = useTasksView()
+
+const dragTaskId = ref<string | null>(null)
+const dragOverStatus = ref<TaskStatus | null>(null)
+
+function calendarName(url: string): string {
+  return (
+    calendars.value.find((calendar) => calendar.url === url)?.displayName || $gettext('Calendar')
+  )
+}
+
+function calendarColor(url: string): string {
+  return (
+    calendars.value.find((calendar) => calendar.url === url)?.color ||
+    'var(--oc-role-outline-variant, #bfc8cc)'
+  )
+}
+
+function onDragStart(task: Task, event: DragEvent) {
+  dragTaskId.value = task.id
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', task.id)
+  }
+}
+
+function onDragEnd() {
+  dragTaskId.value = null
+  dragOverStatus.value = null
+}
+
+function onDragOver(status: TaskStatus) {
+  dragOverStatus.value = status
+}
+
+function onDragLeave(status: TaskStatus) {
+  if (dragOverStatus.value === status) dragOverStatus.value = null
+}
+
+async function onDrop(status: TaskStatus, event: DragEvent) {
+  const id = dragTaskId.value || event.dataTransfer?.getData('text/plain')
+  dragTaskId.value = null
+  dragOverStatus.value = null
+  if (!id) return
+  const task = tasks.value.find((entry) => entry.id === id)
+  if (task) await moveTask(task, status)
+}
+
+async function onStatusSelect(task: Task, event: Event) {
+  const select = event.target as HTMLSelectElement
+  const status = select.value as TaskStatus
+  if (status === task.status) return
+  const previous = task.status
+  await moveTask(task, status)
+  if (task.status === previous) select.value = previous
+}
 
 onMounted(loadInitial)
 </script>
@@ -225,6 +395,10 @@ onMounted(loadInitial)
 /* Row 2: the switch left, "New task" right (DOM keeps the button first for the
    tab order). */
 .toolbar-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
   order: 1;
 }
 
@@ -236,7 +410,8 @@ onMounted(loadInitial)
   margin-inline-start: auto;
 }
 
-.filter-group {
+.filter-group,
+.view-switch {
   display: inline-flex;
   border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
   border-radius: 16px;
@@ -337,6 +512,110 @@ onMounted(loadInitial)
 /* `flex-shrink: 0`: a flex child with `overflow: hidden` may shrink below its
    content, so with many tasks every group was squeezed into the scroll area
    (cut-off rows) instead of the list scrolling. */
+.task-scroll--kanban {
+  overflow: hidden;
+}
+
+.kanban-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  overflow: auto;
+  align-items: stretch;
+  padding-bottom: 4px;
+}
+.kanban-column {
+  flex: 1 0 240px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  border-radius: 12px;
+  background: var(--oc-role-surface-container-low, #f2f4f5);
+  overflow: hidden;
+}
+.kanban-column.is-drag-over {
+  outline: 2px dashed var(--oc-role-secondary, #20434f);
+  outline-offset: -2px;
+}
+.kanban-column-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  background: var(--oc-role-surface-container, #eceef0);
+}
+.kanban-column-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
+.kanban-column-body {
+  flex: 1;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  overflow-y: auto;
+}
+.kanban-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  border-radius: 8px;
+  background: var(--oc-role-surface-container-lowest, #ffffff);
+  cursor: grab;
+}
+.kanban-card.is-dragging {
+  opacity: 0.5;
+}
+.kanban-card.is-completed .kanban-card-title {
+  text-decoration: line-through;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
+.kanban-card-title {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+}
+.kanban-card-title:focus-visible {
+  outline: 2px solid var(--oc-role-secondary, #20434f);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.kanban-calendar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
+.kanban-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kanban-status-select {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+
 .task-group {
   flex-shrink: 0;
   border: 1px solid var(--oc-role-outline-variant, #bfc8cc);

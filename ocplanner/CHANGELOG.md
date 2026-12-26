@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+### Added
+
+- Kanban view for tasks with four status columns (To do, In progress, Completed, Cancelled), drag and drop between columns, a status selector on every card and a status field in the task dialog.
+
+### Changed
+
+- Tasks appear above Contacts in the Planner sidebar.
+
 ## [1.1.0] - 2026-12-26
 
 ### Changed

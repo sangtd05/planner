@@ -14,6 +14,8 @@ export const TASK_COMPONENT = 'VTODO'
 
 export type TaskFilter = 'open' | 'completed' | 'all'
 
+export const TASK_STATUSES: TaskStatus[] = ['NEEDS-ACTION', 'IN-PROCESS', 'COMPLETED', 'CANCELLED']
+
 /** Tasks the user is done with — completed or cancelled. */
 export function isTaskDone(task: Task): boolean {
   return task.status === 'COMPLETED' || task.status === 'CANCELLED'
@@ -215,22 +217,6 @@ function applyCategories(ical: IcalApi, vtodo: IcalComponent, categories?: strin
 }
 
 /**
- * Apply a completion state: completing stamps STATUS/COMPLETED/PERCENT-COMPLETE,
- * reopening clears the stamp again (RFC 5545 §3.8.1.11 / §3.8.4.2).
- */
-function applyCompletion(ical: IcalApi, vtodo: IcalComponent, completed: boolean, now: Date): void {
-  if (completed) {
-    vtodo.updatePropertyWithValue('status', 'COMPLETED')
-    vtodo.updatePropertyWithValue('completed', ical.Time.fromJSDate(now, true))
-    vtodo.updatePropertyWithValue('percent-complete', 100)
-  } else {
-    vtodo.updatePropertyWithValue('status', 'NEEDS-ACTION')
-    vtodo.removeProperty('completed')
-    vtodo.updatePropertyWithValue('percent-complete', 0)
-  }
-}
-
-/**
  * Build a fresh VCALENDAR around one VTODO (create path).
  *
  * `task.start`/`task.due` timed values carry the viewer's wall clock, so they are
@@ -356,17 +342,42 @@ export async function patchTodoIcs(rawIcs: string, task: Task): Promise<string> 
  * Kept separate from `patchTodoIcs` so the checkbox never rewrites fields the
  * user did not edit (and so the behaviour is directly testable).
  */
-export async function setTodoCompletedIcs(
+export function setTodoCompletedIcs(
   rawIcs: string,
   completed: boolean,
+  now: Date = new Date()
+): Promise<string> {
+  return setTodoStatusIcs(rawIcs, completed ? 'COMPLETED' : 'NEEDS-ACTION', now)
+}
+
+export async function setTodoStatusIcs(
+  rawIcs: string,
+  status: TaskStatus,
   now: Date = new Date()
 ): Promise<string> {
   const ical = await getICAL()
   const comp = new ical.Component(ical.parse(rawIcs))
   const vtodo = getMasterVtodo(comp)
-  if (!vtodo) throw new Error('setTodoCompletedIcs: no VTODO found in rawIcs')
+  if (!vtodo) throw new Error('setTodoStatusIcs: no VTODO found in rawIcs')
 
-  applyCompletion(ical, vtodo, completed, now)
+  const previous = String(vtodo.getFirstPropertyValue('status') ?? '').toUpperCase()
+  const percent = Number(vtodo.getFirstPropertyValue('percent-complete') ?? 0) || 0
+  vtodo.updatePropertyWithValue('status', status)
+
+  if (status === 'COMPLETED') {
+    if (previous !== 'COMPLETED' || !vtodo.hasProperty('completed')) {
+      vtodo.updatePropertyWithValue('completed', ical.Time.fromJSDate(now, true))
+    }
+    vtodo.updatePropertyWithValue('percent-complete', 100)
+  } else {
+    vtodo.removeProperty('completed')
+    if (status === 'IN-PROCESS') {
+      if (percent < 1 || percent > 99) vtodo.updatePropertyWithValue('percent-complete', 50)
+    } else {
+      vtodo.updatePropertyWithValue('percent-complete', 0)
+    }
+  }
+
   vtodo.updatePropertyWithValue('dtstamp', ical.Time.fromJSDate(now, true))
   return comp.toString()
 }

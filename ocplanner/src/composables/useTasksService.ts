@@ -23,9 +23,9 @@ import {
   buildTodoIcs,
   parseVtodoToTask,
   patchTodoIcs,
-  setTodoCompletedIcs
+  setTodoStatusIcs
 } from '../ics/vtodo'
-import type { CalendarCollection, Task } from '../types'
+import type { CalendarCollection, Task, TaskStatus } from '../types'
 
 export {
   buildTaskQueryBody,
@@ -35,8 +35,10 @@ export {
   parseVtodoToTask,
   patchTodoIcs,
   setTodoCompletedIcs,
+  setTodoStatusIcs,
   sortTasks,
-  supportsTasks
+  supportsTasks,
+  TASK_STATUSES
 } from '../ics/vtodo'
 export type { TaskFilter } from '../ics/vtodo'
 
@@ -90,9 +92,13 @@ export function useTasksService() {
       // Shared discovery (`davCollections`); this service only keeps the
       // calendars that accept VTODOs and keeps its historical raw colour value.
       const found: CalendarCollection[] = []
-      for (const collection of await discoverCollections('calendar', (state.homeUrl || state.principalUrl), {
-        origin
-      })) {
+      for (const collection of await discoverCollections(
+        'calendar',
+        state.homeUrl || state.principalUrl,
+        {
+          origin
+        }
+      )) {
         if (!supportsComponent(collection, TASK_COMPONENT)) continue
         found.push({
           url: collection.url,
@@ -287,12 +293,11 @@ export function useTasksService() {
     }
   }
 
-  /** Complete / reopen a task by patching STATUS, COMPLETED and PERCENT-COMPLETE. */
-  async function setTaskCompleted(task: Task, completed: boolean): Promise<boolean> {
+  async function setTaskStatus(task: Task, status: TaskStatus): Promise<boolean> {
     try {
       if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
       if (!task.rawIcs) throw new Error('Task cannot be updated: original data unavailable')
-      const ics = await setTodoCompletedIcs(task.rawIcs, completed)
+      const ics = await setTodoStatusIcs(task.rawIcs, status)
       const url = task.href || `${task.calendarId}${await davResourceName(task.id)}.ics`
 
       const headers: Record<string, string> = { 'Content-Type': 'text/calendar; charset=utf-8' }
@@ -309,9 +314,14 @@ export function useTasksService() {
       return true
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
-      console.error('[planner] setTaskCompleted error:', err)
+      console.error('[planner] setTaskStatus error:', err)
       return false
     }
+  }
+
+  /** Complete / reopen a task by patching STATUS, COMPLETED and PERCENT-COMPLETE. */
+  function setTaskCompleted(task: Task, completed: boolean): Promise<boolean> {
+    return setTaskStatus(task, completed ? 'COMPLETED' : 'NEEDS-ACTION')
   }
 
   async function deleteTask(task: Task): Promise<boolean> {
@@ -348,6 +358,7 @@ export function useTasksService() {
     fetchTasks,
     createTask,
     updateTask,
+    setTaskStatus,
     setTaskCompleted,
     deleteTask
   }

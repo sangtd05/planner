@@ -2080,3 +2080,27 @@ msgstr ""
 #: src/views/Tasks.vue:113
 msgid "Overdue"
 msgstr ""
+
+#: src/components/tasks/TaskDialog.vue:176
+#: src/composables/useTasksView.ts:182
+msgid "To do"
+msgstr ""
+
+#: src/components/tasks/TaskDialog.vue:177
+#: src/composables/useTasksView.ts:178
+msgid "In progress"
+msgstr ""
+
+#: src/components/tasks/TaskDialog.vue:179
+#: src/composables/useTasksView.ts:180
+msgid "Cancelled"
+msgstr ""
+
+#: src/views/Tasks.vue:57
+msgid "List"
+msgstr ""
+
+#: src/views/Tasks.vue:65
+#: src/views/Tasks.vue:163
+msgid "Kanban"
+msgstr ""

@@ -199,6 +199,7 @@ async function mountLoaded(): Promise<VueWrapper> {
 beforeEach(() => {
   // Date-only mock (no fake timers, so `vi.waitFor` keeps using real timers).
   vi.setSystemTime(NOW)
+  window.localStorage.clear()
 })
 
 afterEach(() => {
@@ -304,5 +305,125 @@ describe('Tasks view', () => {
 
     expect(modals[0].title).toBe('Delete task')
     expect(modals[0].message).toBe('Are you sure you want to delete this task?')
+  })
+
+  it('switches to a Kanban board with the four task status columns', async () => {
+    stubFetch()
+    const view = await mountLoaded()
+
+    const kanbanButton = view
+      .findAll('.view-switch .filter-chip')
+      .find((b) => b.text() === 'Kanban')!
+    await kanbanButton.trigger('click')
+
+    await vi.waitFor(() => expect(view.findAll('.kanban-column')).toHaveLength(4), {
+      timeout: 10_000
+    })
+    expect(view.find('.filter-group').exists()).toBe(false)
+    expect(view.findAll('.kanban-column-title').map((c) => c.text())).toEqual([
+      'To do',
+      'In progress',
+      'Completed',
+      'Cancelled'
+    ])
+    const todo = view.find('.kanban-column[data-status="NEEDS-ACTION"]')
+    const done = view.find('.kanban-column[data-status="COMPLETED"]')
+    expect(todo.findAll('.kanban-card')).toHaveLength(2)
+    expect(done.findAll('.kanban-card')).toHaveLength(1)
+    expect(done.find('.kanban-card-title').text()).toBe('Already finished')
+    expect(view.find('.task-row').exists()).toBe(false)
+    expect(window.localStorage.getItem('planner.tasks.viewMode')).toBe('kanban')
+  })
+
+  it('moves a Kanban card by changing its status select', async () => {
+    const calls = stubFetch()
+    const view = await mountLoaded()
+
+    const kanbanButton = view
+      .findAll('.view-switch .filter-chip')
+      .find((b) => b.text() === 'Kanban')!
+    await kanbanButton.trigger('click')
+    await vi.waitFor(() => expect(view.findAll('.kanban-column')).toHaveLength(4), {
+      timeout: 10_000
+    })
+
+    const card = view
+      .find('.kanban-column[data-status="NEEDS-ACTION"]')
+      .findAll('.kanban-card')
+      .find((c) => c.find('.kanban-card-title').text() === 'Ship the overdue report')!
+    const select = card.find('.kanban-status-select')
+    await select.setValue('IN-PROCESS')
+
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {
+      timeout: 10_000
+    })
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(put.headers.get('If-Match')).toBe('"e1"')
+    expect(put.body).toContain('STATUS:IN-PROCESS')
+    expect(put.body).toContain('PERCENT-COMPLETE:50')
+
+    await vi.waitFor(() => {
+      const inProgress = view.find('.kanban-column[data-status="IN-PROCESS"]')
+      expect(inProgress.findAll('.kanban-card-title').map((t) => t.text())).toContain(
+        'Ship the overdue report'
+      )
+      expect(view.findAll('.kanban-column[data-status="NEEDS-ACTION"] .kanban-card')).toHaveLength(
+        1
+      )
+    })
+  })
+
+  it('moves a Kanban card by drag and drop', async () => {
+    const calls = stubFetch()
+    const view = await mountLoaded()
+
+    const kanbanButton = view
+      .findAll('.view-switch .filter-chip')
+      .find((b) => b.text() === 'Kanban')!
+    await kanbanButton.trigger('click')
+    await vi.waitFor(() => expect(view.findAll('.kanban-column')).toHaveLength(4), {
+      timeout: 10_000
+    })
+
+    const card = view
+      .find('.kanban-column[data-status="NEEDS-ACTION"]')
+      .findAll('.kanban-card')
+      .find((c) => c.find('.kanban-card-title').text() === 'Someday maybe')!
+    const transfer = { effectAllowed: '', setData: vi.fn(), getData: vi.fn(() => 'undated-1') }
+    await card.trigger('dragstart', { dataTransfer: transfer })
+
+    const column = view.find('.kanban-column[data-status="IN-PROCESS"]')
+    await column.trigger('dragover')
+    expect(column.classes()).toContain('is-drag-over')
+    await column.trigger('drop', { dataTransfer: transfer })
+
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {
+      timeout: 10_000
+    })
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(put.body).toContain('UID:undated-1')
+    expect(put.body).toContain('STATUS:IN-PROCESS')
+    expect(put.headers.get('If-Match')).toBe('"e2"')
+  })
+
+  it('changes task status from the edit dialog', async () => {
+    const calls = stubFetch()
+    const view = await mountLoaded()
+
+    await view.findAll('.task-main')[0].trigger('click')
+    await vi.waitFor(() => expect(view.find('#task-status').exists()).toBe(true), {
+      timeout: 10_000
+    })
+    const statusSelect = view.find('#task-status')
+    expect((statusSelect.element as HTMLSelectElement).value).toBe('NEEDS-ACTION')
+    await statusSelect.setValue('IN-PROCESS')
+    await view.find('form.modal-form').trigger('submit')
+
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {
+      timeout: 10_000
+    })
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(put.body).toContain('STATUS:IN-PROCESS')
+    expect(put.body).toContain('SUMMARY:Ship the overdue report')
   })
 })

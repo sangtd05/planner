@@ -67,13 +67,22 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="task-calendar">{{ $gettext('Calendar') }}</label>
-              <select id="task-calendar" v-model="taskForm.calendarUrl" class="form-select">
-                <option v-for="cal in calendars" :key="cal.url" :value="cal.url">
-                  {{ cal.displayName }}
+              <label class="form-label" for="task-status">{{ $gettext('Status') }}</label>
+              <select id="task-status" v-model="taskForm.status" class="form-select">
+                <option v-for="option in statusOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
                 </option>
               </select>
             </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="task-calendar">{{ $gettext('Calendar') }}</label>
+            <select id="task-calendar" v-model="taskForm.calendarUrl" class="form-select">
+              <option v-for="cal in calendars" :key="cal.url" :value="cal.url">
+                {{ cal.displayName }}
+              </option>
+            </select>
           </div>
 
           <div class="modal-actions">
@@ -109,7 +118,7 @@ import {
   priorityLevelOf,
   type PriorityLevel
 } from '../../composables/useTasksView'
-import type { CalendarCollection, Task } from '../../types'
+import type { CalendarCollection, Task, TaskStatus } from '../../types'
 import '../../styles/modal.css'
 
 defineOptions({ name: 'TaskDialog' })
@@ -130,6 +139,7 @@ const emit = defineEmits<{
       description?: string
       due?: string
       priority: number
+      status: TaskStatus
       calendarUrl: string
     }
   ]
@@ -151,6 +161,7 @@ const taskForm = ref({
   dueDate: '',
   dueTime: '',
   priorityLevel: 'none' as PriorityLevel,
+  status: 'NEEDS-ACTION' as TaskStatus,
   calendarUrl: ''
 })
 
@@ -161,6 +172,13 @@ const priorityOptions = computed(() => [
   { value: 'high' as PriorityLevel, label: $gettext('High') }
 ])
 
+const statusOptions = computed(() => [
+  { value: 'NEEDS-ACTION' as TaskStatus, label: $gettext('To do') },
+  { value: 'IN-PROCESS' as TaskStatus, label: $gettext('In progress') },
+  { value: 'COMPLETED' as TaskStatus, label: $gettext('Completed') },
+  { value: 'CANCELLED' as TaskStatus, label: $gettext('Cancelled') }
+])
+
 function resetForm() {
   taskForm.value = {
     title: '',
@@ -168,6 +186,7 @@ function resetForm() {
     dueDate: '',
     dueTime: '',
     priorityLevel: 'none',
+    status: 'NEEDS-ACTION',
     calendarUrl: props.defaultCalendarUrl || props.calendars[0]?.url || ''
   }
 }
@@ -185,6 +204,7 @@ watch(
         dueDate: task.due ? task.due.slice(0, 10) : '',
         dueTime: task.due && task.due.includes(' ') ? task.due.slice(11) : '',
         priorityLevel: priorityLevelOf(task.priority),
+        status: task.status,
         calendarUrl: task.calendarId
       }
     } else {
@@ -214,6 +234,7 @@ function onSubmit() {
     description: taskForm.value.description.trim() || undefined,
     due: formDue(),
     priority: PRIORITY_BY_LEVEL[taskForm.value.priorityLevel],
+    status: taskForm.value.status,
     calendarUrl
   })
 }
