@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### Changed
+
+- Discover calendars and address books through the DAV `calendar-home-set` and `addressbook-home-set` properties, falling back to the principal when a server does not provide them (Radicale-style layout). This makes the extension work with the Go Planner server, whose collections live under a separate home set.
+
 ## [1.0.5] - 2026-12-26
 
 ### Fixed
