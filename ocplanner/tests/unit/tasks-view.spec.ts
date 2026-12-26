@@ -89,7 +89,10 @@ function vtodo(uid: string, summary: string, extra: string[] = []): string {
   ].join('\r\n')
 }
 
-const OVERDUE_ICS = vtodo('overdue-1', 'Ship the overdue report', ['DUE;VALUE=DATE:20200101'])
+const OVERDUE_ICS = vtodo('overdue-1', 'Ship the overdue report', [
+  'DUE;VALUE=DATE:20200101',
+  'DESCRIPTION:Line one of the description\\nLine two with a longer note about the overdue report'
+])
 const UNDATED_ICS = vtodo('undated-1', 'Someday maybe')
 const DONE_ICS = vtodo('done-1', 'Already finished', [
   'DUE;VALUE=DATE:20200102',
@@ -335,8 +338,8 @@ describe('Tasks view', () => {
     expect(window.localStorage.getItem('planner.tasks.viewMode')).toBe('kanban')
   })
 
-  it('moves a Kanban card by changing its status select', async () => {
-    const calls = stubFetch()
+  it('shows a description preview on Kanban cards without a status select', async () => {
+    stubFetch()
     const view = await mountLoaded()
 
     const kanbanButton = view
@@ -347,30 +350,14 @@ describe('Tasks view', () => {
       timeout: 10_000
     })
 
+    expect(view.find('.kanban-status-select').exists()).toBe(false)
     const card = view
       .find('.kanban-column[data-status="NEEDS-ACTION"]')
       .findAll('.kanban-card')
       .find((c) => c.find('.kanban-card-title').text() === 'Ship the overdue report')!
-    const select = card.find('.kanban-status-select')
-    await select.setValue('IN-PROCESS')
-
-    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {
-      timeout: 10_000
-    })
-    const put = calls.find((c) => c.method === 'PUT')!
-    expect(put.headers.get('If-Match')).toBe('"e1"')
-    expect(put.body).toContain('STATUS:IN-PROCESS')
-    expect(put.body).toContain('PERCENT-COMPLETE:50')
-
-    await vi.waitFor(() => {
-      const inProgress = view.find('.kanban-column[data-status="IN-PROCESS"]')
-      expect(inProgress.findAll('.kanban-card-title').map((t) => t.text())).toContain(
-        'Ship the overdue report'
-      )
-      expect(view.findAll('.kanban-column[data-status="NEEDS-ACTION"] .kanban-card')).toHaveLength(
-        1
-      )
-    })
+    expect(card.find('.kanban-card-desc').text()).toBe(
+      'Line one of the description\nLine two with a longer note about the overdue report'
+    )
   })
 
   it('moves a Kanban card by drag and drop', async () => {
@@ -391,9 +378,12 @@ describe('Tasks view', () => {
       .find((c) => c.find('.kanban-card-title').text() === 'Someday maybe')!
     const transfer = { effectAllowed: '', setData: vi.fn(), getData: vi.fn(() => 'undated-1') }
     await card.trigger('dragstart', { dataTransfer: transfer })
+    expect(card.classes()).toContain('is-dragging')
 
     const column = view.find('.kanban-column[data-status="IN-PROCESS"]')
+    await column.trigger('dragenter', { dataTransfer: transfer })
     await column.trigger('dragover', { dataTransfer: transfer })
+    expect(column.classes()).toContain('is-drag-over')
     await column.trigger('drop', { dataTransfer: transfer })
 
     await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {
@@ -403,9 +393,16 @@ describe('Tasks view', () => {
     expect(put.body).toContain('UID:undated-1')
     expect(put.body).toContain('STATUS:IN-PROCESS')
     expect(put.headers.get('If-Match')).toBe('"e2"')
+    await vi.waitFor(() => {
+      const moved = view
+        .find('.kanban-column[data-status="IN-PROCESS"]')
+        .findAll('.kanban-card')
+        .find((c) => c.find('.kanban-card-title').text() === 'Someday maybe')!
+      expect(moved.classes()).toContain('is-just-moved')
+    })
   })
 
-  it('changes task status from the edit dialog', async () => {
+  it('changes task status from the edit panel', async () => {
     const calls = stubFetch()
     const view = await mountLoaded()
 
@@ -424,5 +421,26 @@ describe('Tasks view', () => {
     const put = calls.find((c) => c.method === 'PUT')!
     expect(put.body).toContain('STATUS:IN-PROCESS')
     expect(put.body).toContain('SUMMARY:Ship the overdue report')
+  })
+
+  it('saves and closes the task panel when clicking the backdrop', async () => {
+    const calls = stubFetch()
+    const view = await mountLoaded()
+
+    await view.findAll('.task-main')[0].trigger('click')
+    await vi.waitFor(() => expect(view.find('#task-status').exists()).toBe(true), {
+      timeout: 10_000
+    })
+    await view.find('#task-status').setValue('IN-PROCESS')
+    await view.find('.modal-overlay').trigger('click')
+
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {
+      timeout: 10_000
+    })
+    const put = calls.find((c) => c.method === 'PUT')!
+    expect(put.body).toContain('STATUS:IN-PROCESS')
+    await vi.waitFor(() => expect(view.find('.modal-overlay').exists()).toBe(false), {
+      timeout: 10_000
+    })
   })
 })

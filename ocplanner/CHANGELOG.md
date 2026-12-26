@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+### Added
+
+- Kanban drag lift, drag-over column highlight and drop settle animation.
+- Description preview on Kanban cards, clamped to three lines with an ellipsis.
+
+### Changed
+
+- New/edit task opens as a right-side drawer instead of a centered dialog; the description textarea is taller for long notes.
+- Clicking outside the task drawer or pressing Escape saves and closes it.
+- Removed the status select from Kanban cards; move tasks by dragging between columns or change status in the task drawer.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

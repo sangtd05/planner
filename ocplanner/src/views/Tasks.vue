@@ -166,7 +166,9 @@
             :key="column.status"
             class="kanban-column"
             :data-status="column.status"
+            @dragenter.prevent="onColumnDragEnter($event)"
             @dragover.prevent="onDragOver($event)"
+            @dragleave="onColumnDragLeave($event)"
             @drop.prevent="onDrop(column.status, $event)"
           >
             <header class="kanban-column-header">
@@ -179,14 +181,18 @@
                 v-for="task in column.tasks"
                 :key="task.id"
                 class="kanban-card"
-                :class="{ 'is-completed': isDone(task) }"
+                :class="{
+                  'is-completed': isDone(task),
+                  'is-just-moved': recentlyMovedId === task.id
+                }"
                 draggable="true"
                 @dragstart="onDragStart(task, $event)"
-                @dragend="onDragEnd"
+                @dragend="onDragEnd($event)"
               >
                 <button type="button" class="kanban-card-title" @click="openEditDialog(task)">
                   {{ task.title }}
                 </button>
+                <p v-if="task.description" class="kanban-card-desc">{{ task.description }}</p>
                 <div class="task-meta">
                   <span v-if="task.due" class="task-due" :class="{ 'is-overdue': isOverdue(task) }">
                     <oc-icon name="calendar-event" size="small" />
@@ -199,29 +205,15 @@
                     {{ priorityLabel(task.priority) }}
                   </span>
                 </div>
-                <span class="kanban-calendar">
-                  <span
-                    class="task-group-dot"
-                    :style="{ backgroundColor: calendarColor(task.calendarId) }"
-                    aria-hidden="true"
-                  />
-                  <span>{{ calendarName(task.calendarId) }}</span>
-                </span>
-                <div class="kanban-card-actions">
-                  <select
-                    class="form-select kanban-status-select"
-                    :value="task.status"
-                    :aria-label="$gettext('Status')"
-                    @change="onStatusSelect(task, $event)"
-                  >
-                    <option
-                      v-for="option in statusOptions"
-                      :key="option.value"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </option>
-                  </select>
+                <div class="kanban-card-footer">
+                  <span class="kanban-calendar">
+                    <span
+                      class="task-group-dot"
+                      :style="{ backgroundColor: calendarColor(task.calendarId) }"
+                      aria-hidden="true"
+                    />
+                    <span>{{ calendarName(task.calendarId) }}</span>
+                  </span>
                   <button
                     type="button"
                     class="task-delete"
@@ -260,7 +252,7 @@
  * `useTasksView`, the task form dialog in `components/tasks/TaskDialog.vue`.
  * The rendered DOM, classes and e2e selectors are unchanged.
  */
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useTasksView } from '../composables/useTasksView'
 import ConnectionGate from '../components/ConnectionGate.vue'
@@ -280,7 +272,6 @@ const {
   filter,
   filterOptions,
   viewMode,
-  statusOptions,
   kanbanColumns,
   initialized,
   showDialog,
@@ -307,6 +298,20 @@ const {
 } = useTasksView()
 
 let dragTaskId: string | null = null
+const recentlyMovedId = ref<string | null>(null)
+let movedTimer: ReturnType<typeof setTimeout> | undefined
+
+function pulseMoved(id: string) {
+  recentlyMovedId.value = id
+  if (movedTimer) clearTimeout(movedTimer)
+  movedTimer = setTimeout(() => {
+    recentlyMovedId.value = null
+  }, 450)
+}
+
+onUnmounted(() => {
+  if (movedTimer) clearTimeout(movedTimer)
+})
 
 function calendarName(url: string): string {
   return (
@@ -323,34 +328,50 @@ function calendarColor(url: string): string {
 
 function onDragStart(task: Task, event: DragEvent) {
   dragTaskId = task.id
+  const el = event.currentTarget as HTMLElement | null
+  el?.classList.add('is-dragging')
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', task.id)
   }
 }
 
-function onDragEnd() {
+function onDragEnd(event: DragEvent) {
   dragTaskId = null
+  const el = event.currentTarget as HTMLElement | null
+  el?.classList.remove('is-dragging')
+  document
+    .querySelectorAll('.kanban-column.is-drag-over')
+    .forEach((column) => column.classList.remove('is-drag-over'))
+}
+
+function onColumnDragEnter(event: DragEvent) {
+  const column = event.currentTarget as HTMLElement | null
+  column?.classList.add('is-drag-over')
+}
+
+function onColumnDragLeave(event: DragEvent) {
+  const column = event.currentTarget as HTMLElement | null
+  if (!column) return
+  const next = event.relatedTarget as Node | null
+  if (!next || !column.contains(next)) column.classList.remove('is-drag-over')
 }
 
 function onDragOver(event: DragEvent) {
   if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+  onColumnDragEnter(event)
 }
 
 async function onDrop(status: TaskStatus, event: DragEvent) {
+  const column = event.currentTarget as HTMLElement | null
+  column?.classList.remove('is-drag-over')
   const id = dragTaskId || event.dataTransfer?.getData('text/plain')
   dragTaskId = null
   if (!id) return
   const task = tasks.value.find((entry) => entry.id === id)
-  if (task) await moveTask(task, status)
-}
-
-async function onStatusSelect(task: Task, event: Event) {
-  const select = event.target as HTMLSelectElement
-  const status = select.value as TaskStatus
-  if (status === task.status) return
+  if (!task) return
   const ok = await moveTask(task, status)
-  if (!ok) select.value = task.status
+  if (ok) pulseMoved(task.id)
 }
 
 onMounted(loadInitial)
@@ -524,6 +545,15 @@ onMounted(loadInitial)
   border-radius: 12px;
   background: var(--oc-role-surface-container-low, #f2f4f5);
   overflow: hidden;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.kanban-column.is-drag-over {
+  border-color: var(--oc-role-secondary, #20434f);
+  background: var(--oc-role-secondary-container, #d4e4ec);
+  box-shadow: inset 0 0 0 2px var(--oc-role-secondary, #20434f);
 }
 .kanban-column-header {
   display: flex;
@@ -559,9 +589,35 @@ onMounted(loadInitial)
   background: var(--oc-role-surface-container-lowest, #ffffff);
   cursor: grab;
   user-select: none;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    opacity 0.16s ease;
 }
 .kanban-card:active {
   cursor: grabbing;
+}
+.kanban-card.is-dragging {
+  opacity: 0.55;
+  transform: scale(1.03) rotate(-1deg);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+}
+.kanban-card.is-just-moved {
+  animation: kanban-card-settle 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes kanban-card-settle {
+  0% {
+    opacity: 0.4;
+    transform: translateY(-10px) scale(1.03);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 .kanban-card.is-completed .kanban-card-title {
   text-decoration: line-through;
@@ -583,24 +639,39 @@ onMounted(loadInitial)
   outline-offset: 2px;
   border-radius: 4px;
 }
+.kanban-card-desc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--oc-role-on-surface-variant, #40484c);
+}
 .kanban-calendar {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   font-size: 0.75rem;
   color: var(--oc-role-on-surface-variant, #40484c);
 }
-.kanban-card-actions {
+.kanban-calendar span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kanban-card-footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-}
-.kanban-status-select {
-  flex: 1;
-  min-width: 0;
-  height: 30px;
-  padding: 2px 8px;
-  font-size: 0.75rem;
+  margin-top: 2px;
 }
 
 .task-group {

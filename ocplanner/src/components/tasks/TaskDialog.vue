@@ -18,74 +18,93 @@
 -->
 <template>
   <Teleport to="body">
-    <div v-if="open" class="modal-overlay" @click.self="emit('close')">
+    <div v-if="open" class="modal-overlay" @click.self="saveAndClose">
       <div
         ref="taskPanelRef"
-        class="modal-panel"
+        class="modal-panel task-drawer"
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-dialog-title"
       >
-        <h2 id="task-dialog-title" class="modal-title">
-          {{ editMode ? $gettext('Edit task') : $gettext('New task') }}
-        </h2>
+        <header class="task-drawer-header">
+          <h2 id="task-dialog-title" class="modal-title">
+            {{ editMode ? $gettext('Edit task') : $gettext('New task') }}
+          </h2>
+          <button
+            type="button"
+            class="task-drawer-close"
+            :aria-label="$gettext('Close')"
+            :title="$gettext('Close')"
+            @click="emit('close')"
+          >
+            <oc-icon name="close" size="small" />
+          </button>
+        </header>
 
-        <form class="modal-form" @submit.prevent="onSubmit">
-          <oc-text-input v-model="taskForm.title" :label="$gettext('Title')" />
-          <oc-textarea v-model="taskForm.description" :label="$gettext('Description')" />
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="task-due-date">{{ $gettext('Due date') }}</label>
-              <input
-                id="task-due-date"
-                v-model="taskForm.dueDate"
-                type="date"
-                class="form-input"
-                @change="onDueDateChange"
-              />
+        <form class="modal-form task-drawer-form" @submit.prevent="onSubmit">
+          <div class="task-drawer-body">
+            <oc-text-input v-model="taskForm.title" :label="$gettext('Title')" />
+            <div class="task-description">
+              <oc-textarea v-model="taskForm.description" :label="$gettext('Description')" />
             </div>
-            <div class="form-group">
-              <label class="form-label" for="task-due-time">{{ $gettext('Due time') }}</label>
-              <input
-                id="task-due-time"
-                v-model="taskForm.dueTime"
-                type="time"
-                class="form-input"
-                :disabled="!taskForm.dueDate"
-              />
-            </div>
-          </div>
 
-          <div class="form-row">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="task-due-date">{{ $gettext('Due date') }}</label>
+                <input
+                  id="task-due-date"
+                  v-model="taskForm.dueDate"
+                  type="date"
+                  class="form-input"
+                  @change="onDueDateChange"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="task-due-time">{{ $gettext('Due time') }}</label>
+                <input
+                  id="task-due-time"
+                  v-model="taskForm.dueTime"
+                  type="time"
+                  class="form-input"
+                  :disabled="!taskForm.dueDate"
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="task-priority">{{ $gettext('Priority') }}</label>
+                <select id="task-priority" v-model="taskForm.priorityLevel" class="form-select">
+                  <option
+                    v-for="option in priorityOptions"
+                    :key="option.value"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="task-status">{{ $gettext('Status') }}</label>
+                <select id="task-status" v-model="taskForm.status" class="form-select">
+                  <option v-for="option in statusOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
             <div class="form-group">
-              <label class="form-label" for="task-priority">{{ $gettext('Priority') }}</label>
-              <select id="task-priority" v-model="taskForm.priorityLevel" class="form-select">
-                <option v-for="option in priorityOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
+              <label class="form-label" for="task-calendar">{{ $gettext('Calendar') }}</label>
+              <select id="task-calendar" v-model="taskForm.calendarUrl" class="form-select">
+                <option v-for="cal in calendars" :key="cal.url" :value="cal.url">
+                  {{ cal.displayName }}
                 </option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="task-status">{{ $gettext('Status') }}</label>
-              <select id="task-status" v-model="taskForm.status" class="form-select">
-                <option v-for="option in statusOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </option>
-              </select>
-            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="task-calendar">{{ $gettext('Calendar') }}</label>
-            <select id="task-calendar" v-model="taskForm.calendarUrl" class="form-select">
-              <option v-for="cal in calendars" :key="cal.url" :value="cal.url">
-                {{ cal.displayName }}
-              </option>
-            </select>
-          </div>
-
-          <div class="modal-actions">
+          <div class="modal-actions task-drawer-actions">
             <oc-button
               v-if="editMode"
               appearance="outline"
@@ -152,7 +171,7 @@ const taskPanelRef = ref<HTMLElement | null>(null)
 useModalA11y(
   taskPanelRef,
   computed(() => props.open),
-  { onClose: () => emit('close') }
+  { onClose: saveAndClose }
 )
 
 const taskForm = ref({
@@ -238,6 +257,14 @@ function onSubmit() {
     calendarUrl
   })
 }
+
+function saveAndClose() {
+  if (taskForm.value.title.trim() && (taskForm.value.calendarUrl || props.calendars[0]?.url)) {
+    onSubmit()
+    return
+  }
+  emit('close')
+}
 </script>
 
 <style scoped>
@@ -246,34 +273,84 @@ function onSubmit() {
   inset: 0;
   z-index: 9999;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
+  align-items: stretch;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(2px);
+  animation: task-backdrop-in 0.16s ease-out;
 }
 
 .modal-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  border-left: 1px solid var(--oc-role-outline-variant, #bfc8cc);
   background: var(--oc-role-surface-container-lowest, #ffffff);
   color: var(--oc-role-on-surface, #191c1d);
-  border-radius: 16px;
-  padding: 12px 24px 24px;
-  width: 560px;
-  max-width: 90vw;
-  max-height: 85vh;
-  overflow-y: auto;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
+  animation: task-drawer-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.task-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 14px 16px 12px 22px;
+  border-bottom: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+}
+.task-drawer-close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.task-drawer-close:hover,
+.task-drawer-close:focus-visible {
+  background: var(--oc-role-surface-container, #eceef0);
+  outline: none;
 }
 
 .modal-title {
   font-size: 1.125rem;
   font-weight: 600;
-  margin-bottom: 14px;
+  margin: 0;
 }
 
 .modal-form {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+.task-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
+  padding: 18px 22px 24px;
+}
+.task-description :deep(textarea) {
+  min-height: 220px;
+  resize: vertical;
+  line-height: 1.5;
+  font-family: inherit;
 }
 .form-row {
   display: grid;
@@ -323,16 +400,40 @@ function onSubmit() {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 24px;
-  margin: 12px -24px -24px;
+  flex-shrink: 0;
+  padding: 12px 22px;
+  margin: 0;
   border-top: 1px solid var(--oc-role-outline-variant, #bfc8cc);
   background: var(--oc-role-surface-container-lowest, #ffffff);
-  position: sticky;
-  bottom: -24px;
-  border-radius: 0 0 16px 16px;
 }
 .spacer {
   flex: 1;
+}
+
+@keyframes task-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes task-drawer-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay,
+  .modal-panel {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {
