@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-26
+
+### Changed
+
+- `.ics` and `.vcf` import now sends the whole file to Planner's bulk import endpoint in one request instead of one WebDAV PUT per event or contact; existing items are still skipped and older servers fall back to per-item import.
+
 ## [1.0.3] - 2026-12-24
 
 ### Added
