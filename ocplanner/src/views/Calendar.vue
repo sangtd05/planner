@@ -291,7 +291,6 @@ onMounted(async () => {
     initCalendarView()
     await data.loadInitial()
     applyStoredVisibility()
-    grid.setEvents(events.value)
     openItemFromQuery()
     return
   }

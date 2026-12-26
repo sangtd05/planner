@@ -43,9 +43,14 @@ export interface CalendarEvents {
 
 export function useCalendarEvents(opts: { birthdayCalendarName: () => string }): CalendarEvents {
   const { ensureReady, getState } = useDAVClient()
-  const { calendars, events, loading, error, fetchCalendars, fetchEvents } = useCalendarService()
+  const { loading, error, fetchCalendars, fetchEvents } = useCalendarService()
   const { maybeAutoSync } = useBirthdaySync()
 
+  // Own refs instead of the service's: fetchEvents writes its raw parse to the
+  // service ref on every calendar, which would push intermediate, unexpanded
+  // lists into the grid during a background reload.
+  const calendars = ref<CalendarCollection[]>([])
+  const events = ref<CalendarEvent[]>([])
   const initialized = ref(false)
   const rawEvents = ref<CalendarEvent[]>([])
   // Window of event data currently loaded from the server (time-bounded REPORT).
@@ -70,6 +75,11 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
       }
     }
     if (calendars.value.length > 0) initialized.value = true
+  }
+
+  function setEventsIfChanged(next: CalendarEvent[]): void {
+    if (JSON.stringify(events.value) === JSON.stringify(next)) return
+    events.value = next
   }
 
   function persistCache(): void {
@@ -132,7 +142,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
     }
     rawEvents.value = allEvents
     const { start: rangeStart, end: rangeEnd } = getExpansionRange()
-    events.value = await expandRecurringEvents(allEvents, rangeStart, rangeEnd)
+    setEventsIfChanged(await expandRecurringEvents(allEvents, rangeStart, rangeEnd))
     initialized.value = true
     persistCache()
 
@@ -179,7 +189,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
     )
     rawEvents.value = allEvents
     const { start: rangeStart, end: rangeEnd } = getExpansionRange()
-    events.value = await expandRecurringEvents(allEvents, rangeStart, rangeEnd)
+    setEventsIfChanged(await expandRecurringEvents(allEvents, rangeStart, rangeEnd))
     persistCache()
   }
 

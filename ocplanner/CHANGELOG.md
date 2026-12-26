@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-26
+
+### Fixed
+
+- Calendar no longer reloads itself shortly after opening: the background refresh no longer pushes intermediate per-calendar event lists into the grid, and skips updating events when the fetched result is unchanged.
+
 ## [1.7.0] - 2026-12-26
 
 ### Added
