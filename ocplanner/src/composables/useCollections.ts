@@ -142,7 +142,7 @@ export async function deleteCollection(url: string): Promise<void> {
 async function newCollectionUrl(service: DAVService): Promise<string> {
   const { ensureReady, getState } = useDAVClient()
   if (!(await ensureReady(service))) throw new Error(`${service} DAV service not available`)
-  const principal = getState(service)?.principalUrl
+  const principal = getState(service)?.homeUrl || getState(service)?.principalUrl
   if (!principal) throw new Error('DAV principal not discovered')
   const base = principal.endsWith('/') ? principal : `${principal}/`
   return `${base}${crypto.randomUUID()}/`

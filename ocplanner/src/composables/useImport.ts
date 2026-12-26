@@ -204,7 +204,7 @@ export function useImport(): {
     const service = kind === 'calendar' ? 'calendar' : 'contacts'
     const type = kind === 'calendar' ? 'calendar' : 'addressbook'
     if (!(await ensureReady(service))) return null
-    const principal = getState(service)?.principalUrl
+    const principal = getState(service)?.homeUrl || getState(service)?.principalUrl
     if (!principal) return null
 
     const trimmed = name.trim()

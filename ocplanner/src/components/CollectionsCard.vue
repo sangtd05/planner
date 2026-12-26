@@ -238,7 +238,7 @@ function hex6(color: string): string {
  * otherwise the next auto-sync silently recreates it.
  */
 function isBirthdayCalendar(url: string): boolean {
-  const principal = getState('calendar')?.principalUrl
+  const principal = getState('calendar')?.homeUrl || getState('calendar')?.principalUrl
   const normalized = url.replace(/\/+$/, '')
   if (principal && normalized === `${principal.replace(/\/+$/, '')}/birthdays`) return true
   return /\/birthdays$/i.test(normalized)

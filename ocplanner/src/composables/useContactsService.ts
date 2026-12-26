@@ -102,7 +102,7 @@ export function useContactsService() {
       // Shared discovery (`davCollections`): resourcetype + displayname, one
       // PROPFIND per home set, only <addressbook/> collections come back.
       const books: AddressBook[] = (
-        await discoverCollections('addressbook', state.principalUrl, { origin })
+        await discoverCollections('addressbook', (state.homeUrl || state.principalUrl), { origin })
       ).map((collection) => ({
         url: collection.url,
         displayName: collection.displayName || 'Contacts',
@@ -112,7 +112,7 @@ export function useContactsService() {
 
       // Auto-create default addressbook if none exist
       if (books.length === 0) {
-        const abUrl = `${state.principalUrl}default-contacts/`
+        const abUrl = `${state.homeUrl || state.principalUrl}default-contacts/`
         await createCollection(abUrl, 'addressbook', 'Contacts')
         books.push({ url: abUrl, displayName: 'Contacts', description: '', ctag: '' })
       }

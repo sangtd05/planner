@@ -146,7 +146,7 @@ export function useBirthdaySync() {
     const state = getState('calendar')
     const configured = useSettings().settings.value.birthdays.calendar
     if (configured) return configured.endsWith('/') ? configured : `${configured}/`
-    return state ? `${state.principalUrl}birthdays/` : null
+    return state ? `${state.homeUrl || state.principalUrl}birthdays/` : null
   }
 
   /** Reminder lead (minutes) `birthdays.reminder` maps to, or null for "none". */

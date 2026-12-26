@@ -16,6 +16,7 @@ export interface DAVClientState {
   service: DAVService
   baseUrl: string
   principalUrl: string
+  homeUrl: string
 }
 
 /**
@@ -261,6 +262,19 @@ export function parseCurrentUserPrincipal(xml: string): string | null {
   return parseMultistatus(xml)[0]?.href ?? null
 }
 
+/** Read a home-set href (`calendar-home-set` / `addressbook-home-set`). */
+export function parseHomeSet(xml: string, localName: string): string | null {
+  for (const resp of parseMultistatus(xml)) {
+    for (const el of Array.from(resp.el.getElementsByTagName('*'))) {
+      if (el.localName === localName) {
+        const href = davPropText(el, 'href')
+        if (href) return href
+      }
+    }
+  }
+  return null
+}
+
 export function resolveDavUrl(baseUrl: string, href: string): string {
   if (href.startsWith('http')) return href
   return new URL(href, `${new URL(baseUrl).origin}/`).toString()
@@ -348,10 +362,28 @@ export function useDAVClient() {
       const principalPath = parseCurrentUserPrincipal(xml)
       if (!principalPath) throw new Error('Could not discover current DAV principal')
 
+      const principalUrl = resolveDavUrl(baseUrl, principalPath)
+      let homeUrl = principalUrl
+      const homeProp =
+        service === 'calendar'
+          ? '<c:calendar-home-set xmlns:c="urn:ietf:params:xml:ns:caldav"/>'
+          : '<card:addressbook-home-set xmlns:card="urn:ietf:params:xml:ns:carddav"/>'
+      const homeLocalName =
+        service === 'calendar' ? 'calendar-home-set' : 'addressbook-home-set'
+      try {
+        const homeXml = await propfind(principalUrl, homeProp, '0')
+        const homeHref = parseHomeSet(homeXml, homeLocalName)
+        if (homeHref) homeUrl = resolveDavUrl(baseUrl, homeHref)
+      } catch {
+        // Server without home-set property (Radicale-style): collections live
+        // directly under the principal.
+      }
+
       states[service].value = {
         service,
         baseUrl,
-        principalUrl: resolveDavUrl(baseUrl, principalPath)
+        principalUrl,
+        homeUrl
       }
       ready[service].value = true
       isReady.value = ready.calendar.value || ready.contacts.value

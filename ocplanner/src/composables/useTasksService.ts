@@ -90,7 +90,7 @@ export function useTasksService() {
       // Shared discovery (`davCollections`); this service only keeps the
       // calendars that accept VTODOs and keeps its historical raw colour value.
       const found: CalendarCollection[] = []
-      for (const collection of await discoverCollections('calendar', state.principalUrl, {
+      for (const collection of await discoverCollections('calendar', (state.homeUrl || state.principalUrl), {
         origin
       })) {
         if (!supportsComponent(collection, TASK_COMPONENT)) continue

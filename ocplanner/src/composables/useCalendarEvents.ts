@@ -61,7 +61,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
     if (!state || cals.length === 0) return calendars.value
     try {
       const origin = new URL(state.baseUrl).origin
-      const discovered = await discoverCollections('calendar', state.principalUrl, { origin })
+      const discovered = await discoverCollections('calendar', (state.homeUrl || state.principalUrl), { origin })
       const eventUrls = new Set(
         discovered
           .filter((collection) => supportsComponent(collection, EVENT_COMPONENT))

@@ -233,7 +233,9 @@ describe('fetchCalendars – colours from the Apple iCal namespace', () => {
     // The Apple namespace must actually be requested (otherwise other clients'
     // colours never reach the browser).
     const calendarsPropfind = propfind.mock.calls.find(
-      (call) => String(call[0]) === 'http://localhost:3000/caldav/user-1/'
+      (call) =>
+        String(call[0]) === 'http://localhost:3000/caldav/user-1/' &&
+        String((call[1] as RequestInit | undefined)?.body ?? '').includes('<d:resourcetype/>')
     )
     const body = String((calendarsPropfind?.[1] as RequestInit | undefined)?.body ?? '')
     expect(body).toContain('http://apple.com/ns/ical/')

@@ -107,3 +107,41 @@ describe('davUserId (per-user browser storage keys)', () => {
     expect(davUserId()).toBe('shared')
   })
 })
+
+describe('home set discovery', () => {
+  const homeSetXml = `<?xml version="1.0"?>
+<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+  <d:response>
+    <d:href>/caldav/user-1/</d:href>
+    <d:propstat>
+      <d:prop>
+        <c:calendar-home-set><d:href>/caldav/user-1/calendars/</d:href></c:calendar-home-set>
+      </d:prop>
+      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:propstat>
+  </d:response>
+</d:multistatus>`
+
+  it('stores calendar-home-set separately from the principal', async () => {
+    const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => ({
+      ok: true,
+      status: 207,
+      text: async () =>
+        String(init?.body ?? '').includes('calendar-home-set') ? homeSetXml : principalXml,
+      headers: new Headers()
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { init, getState } = useDAVClient()
+    await init('calendar', 'http://dav.test/caldav')
+    const state = getState('calendar')
+    expect(state?.principalUrl).toBe('http://dav.test/caldav/user-1/')
+    expect(state?.homeUrl).toBe('http://dav.test/caldav/user-1/calendars/')
+  })
+
+  it('keeps the principal as home when the server has no home-set property', async () => {
+    stubDavFetch()
+    const { init, getState } = useDAVClient()
+    await init('calendar', 'http://dav.test/caldav')
+    expect(getState('calendar')?.homeUrl).toBe('http://dav.test/caldav/user-1/')
+  })
+})

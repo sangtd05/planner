@@ -165,7 +165,7 @@ export function useCalendarService() {
       // namespaces (Radicale/Nextcloud answer in the CalDAV one, Apple writes the
       // iCal one) and skips the principal itself. Only child collections with a
       // <calendar/> resourcetype come back.
-      const discovered = await discoverCollections('calendar', state.principalUrl, { origin })
+      const discovered = await discoverCollections('calendar', (state.homeUrl || state.principalUrl), { origin })
 
       // Colour case and fallback stay with this service: the calendar chips and
       // event blocks paint upper-case `#RRGGBB` (see normalizeDavColor).
@@ -180,7 +180,7 @@ export function useCalendarService() {
       // Auto-create a default calendar if none exist (opt-out for background
       // consumers, see above).
       if (cals.length === 0 && options.autoCreate !== false) {
-        const calUrl = `${state.principalUrl}default-calendar/`
+        const calUrl = `${state.homeUrl || state.principalUrl}default-calendar/`
         await createCollection(calUrl, 'calendar', 'Calendar')
         cals.push({
           url: calUrl,
