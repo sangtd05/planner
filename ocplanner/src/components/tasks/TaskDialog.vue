@@ -44,7 +44,7 @@
         <form class="modal-form task-drawer-form" @submit.prevent="onSubmit">
           <div class="task-drawer-body">
             <oc-text-input v-model="taskForm.title" :label="$gettext('Title')" />
-            <div class="task-description">
+            <div ref="descriptionWrapRef" class="task-description" @input="resizeDescription">
               <oc-textarea v-model="taskForm.description" :label="$gettext('Description')" />
             </div>
 
@@ -118,7 +118,11 @@
             <oc-button appearance="outline" @click="emit('close')">
               {{ $gettext('Cancel') }}
             </oc-button>
-            <oc-button appearance="filled" submit="submit" :disabled="!taskForm.title.trim()">
+            <oc-button
+              appearance="filled"
+              submit="submit"
+              :disabled="!taskForm.title.trim() || !isDirty"
+            >
               {{ $gettext('Save') }}
             </oc-button>
           </div>
@@ -129,7 +133,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useModalA11y } from '../../composables/useModalA11y'
 import {
@@ -168,6 +172,7 @@ const emit = defineEmits<{
 const { $gettext } = useGettext()
 
 const taskPanelRef = ref<HTMLElement | null>(null)
+const descriptionWrapRef = ref<HTMLElement | null>(null)
 useModalA11y(
   taskPanelRef,
   computed(() => props.open),
@@ -210,6 +215,22 @@ function resetForm() {
   }
 }
 
+function currentFields() {
+  const title = taskForm.value.title.trim()
+  const calendarUrl = taskForm.value.calendarUrl || props.calendars[0]?.url || ''
+  return {
+    title,
+    description: taskForm.value.description.trim() || undefined,
+    due: formDue(),
+    priority: PRIORITY_BY_LEVEL[taskForm.value.priorityLevel],
+    status: taskForm.value.status,
+    calendarUrl
+  }
+}
+
+const initialSnapshot = ref('')
+const isDirty = computed(() => JSON.stringify(currentFields()) !== initialSnapshot.value)
+
 /** Fill the form when the dialog opens (create: defaults; edit: from the task). */
 watch(
   () => [props.open, props.task] as const,
@@ -229,6 +250,8 @@ watch(
     } else {
       resetForm()
     }
+    initialSnapshot.value = JSON.stringify(currentFields())
+    nextTick(resizeDescription)
   },
   { immediate: true }
 )
@@ -243,23 +266,23 @@ function formDue(): string | undefined {
   return dueTime ? `${dueDate} ${dueTime}` : dueDate
 }
 
+function resizeDescription() {
+  const textarea = descriptionWrapRef.value?.querySelector('textarea')
+  if (!textarea) return
+  textarea.style.height = 'auto'
+  textarea.style.height = `${Math.max(160, textarea.scrollHeight + 2)}px`
+}
+
 function onSubmit() {
-  const title = taskForm.value.title.trim()
-  if (!title) return
-  const calendarUrl = taskForm.value.calendarUrl || props.calendars[0]?.url
-  if (!calendarUrl) return
-  emit('save', {
-    title,
-    description: taskForm.value.description.trim() || undefined,
-    due: formDue(),
-    priority: PRIORITY_BY_LEVEL[taskForm.value.priorityLevel],
-    status: taskForm.value.status,
-    calendarUrl
-  })
+  if (!isDirty.value) return
+  const payload = currentFields()
+  if (!payload.title) return
+  if (!payload.calendarUrl) return
+  emit('save', payload)
 }
 
 function saveAndClose() {
-  if (taskForm.value.title.trim() && (taskForm.value.calendarUrl || props.calendars[0]?.url)) {
+  if (taskForm.value.title.trim() && isDirty.value) {
     onSubmit()
     return
   }
@@ -283,7 +306,7 @@ function saveAndClose() {
 .modal-panel {
   display: flex;
   flex-direction: column;
-  width: min(520px, 100vw);
+  width: min(560px, 100vw);
   max-width: 100vw;
   height: 100%;
   max-height: 100%;
@@ -293,7 +316,7 @@ function saveAndClose() {
   border-left: 1px solid var(--oc-role-outline-variant, #bfc8cc);
   background: var(--oc-role-surface-container-lowest, #ffffff);
   color: var(--oc-role-on-surface, #191c1d);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.28);
   animation: task-drawer-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -303,30 +326,37 @@ function saveAndClose() {
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  padding: 14px 16px 12px 22px;
+  padding: 18px 20px 16px 24px;
   border-bottom: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  background: var(--oc-role-surface-container-lowest, #ffffff);
 }
 .task-drawer-close {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: var(--oc-role-on-surface-variant, #40484c);
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .task-drawer-close:hover,
 .task-drawer-close:focus-visible {
   background: var(--oc-role-surface-container, #eceef0);
+  color: var(--oc-role-on-surface, #191c1d);
   outline: none;
 }
 
 .modal-title {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
@@ -343,68 +373,99 @@ function saveAndClose() {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px 22px 24px;
+  gap: 18px;
+  padding: 20px 24px 30px;
+  scrollbar-width: thin;
+}
+.task-drawer-body :deep(input:not([type='checkbox'])),
+.task-drawer-body :deep(select),
+.task-drawer-body :deep(textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  border-radius: 10px;
+  background: var(--oc-role-surface-container-low, #f4f6f7);
+  color: var(--oc-role-on-surface, #191c1d);
+  font-size: 0.9rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+.task-drawer-body :deep(input:not([type='checkbox'])),
+.task-drawer-body :deep(select) {
+  min-height: 40px;
+}
+.task-drawer-body :deep(input:not([type='checkbox'])):focus,
+.task-drawer-body :deep(select):focus,
+.task-drawer-body :deep(textarea):focus {
+  outline: none;
+  border-color: var(--oc-role-secondary, #20434f);
+  background: var(--oc-role-surface-container-lowest, #ffffff);
+  box-shadow: 0 0 0 3px rgba(32, 67, 79, 0.16);
 }
 .task-description :deep(textarea) {
-  min-height: 220px;
-  resize: vertical;
-  line-height: 1.5;
+  display: block;
+  min-height: 160px;
+  resize: none;
+  overflow-y: hidden;
+  field-sizing: content;
+  line-height: 1.55;
   font-family: inherit;
 }
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 .form-group {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .form-label {
   display: block;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  margin-bottom: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-bottom: 6px;
   color: var(--oc-role-on-surface-variant, #40484c);
 }
-.form-input {
-  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
-  border-radius: 4px;
-  padding: 8px 12px;
-  font-size: 0.875rem;
-  background: var(--oc-role-surface, #fbfcfe);
-  color: var(--oc-role-on-surface, #191c1d);
-  box-sizing: border-box;
-}
-.form-input:focus {
-  outline: none;
-  border-color: var(--oc-role-secondary, #20434f);
-}
+.form-input,
 .form-select {
-  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
-  border-radius: 4px;
-  padding: 8px 10px;
-  font-size: 0.875rem;
-  background: var(--oc-role-surface, #fbfcfe);
-  color: var(--oc-role-on-surface, #191c1d);
-  height: 36px;
+  width: 100%;
   box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  border-radius: 10px;
+  background: var(--oc-role-surface-container-low, #f4f6f7);
+  color: var(--oc-role-on-surface, #191c1d);
+  font-size: 0.9rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
+.form-input:focus,
 .form-select:focus {
   outline: none;
   border-color: var(--oc-role-secondary, #20434f);
+  background: var(--oc-role-surface-container-lowest, #ffffff);
+  box-shadow: 0 0 0 3px rgba(32, 67, 79, 0.16);
 }
 
 .modal-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
-  padding: 12px 22px;
+  padding: 14px 24px;
   margin: 0;
   border-top: 1px solid var(--oc-role-outline-variant, #bfc8cc);
-  background: var(--oc-role-surface-container-lowest, #ffffff);
+  background: var(--oc-role-surface-container-low, #f4f6f7);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.04);
 }
 .spacer {
   flex: 1;

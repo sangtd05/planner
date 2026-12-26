@@ -1,6 +1,6 @@
 {
   "name": "opencloud-planner",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "displayName": "Planner",
   "description": "Planner — calendar, contacts and tasks for OpenCloud, backed by the Planner CalDAV/CardDAV server.",
   "keywords": [

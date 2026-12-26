@@ -358,6 +358,13 @@ describe('Tasks view', () => {
     expect(card.find('.kanban-card-desc').text()).toBe(
       'Line one of the description\nLine two with a longer note about the overdue report'
     )
+    await card.trigger('click')
+    await vi.waitFor(() => expect(view.find('.task-drawer').exists()).toBe(true), {
+      timeout: 10_000
+    })
+    expect(view.findComponent({ name: 'TaskDialog' }).props('task')?.title).toBe(
+      'Ship the overdue report'
+    )
   })
 
   it('moves a Kanban card by drag and drop', async () => {
@@ -442,5 +449,21 @@ describe('Tasks view', () => {
     await vi.waitFor(() => expect(view.find('.modal-overlay').exists()).toBe(false), {
       timeout: 10_000
     })
+  })
+
+  it('closes an unchanged task panel without saving', async () => {
+    const calls = stubFetch()
+    const view = await mountLoaded()
+
+    await view.findAll('.task-main')[0].trigger('click')
+    await vi.waitFor(() => expect(view.find('#task-status').exists()).toBe(true), {
+      timeout: 10_000
+    })
+    await view.find('.modal-overlay').trigger('click')
+
+    await vi.waitFor(() => expect(view.find('.modal-overlay').exists()).toBe(false), {
+      timeout: 10_000
+    })
+    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(0)
   })
 })

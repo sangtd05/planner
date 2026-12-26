@@ -150,7 +150,7 @@
                     class="task-delete"
                     :aria-label="$gettext('Delete task')"
                     :title="$gettext('Delete task')"
-                    @click="confirmDelete(task)"
+                    @click.stop="confirmDelete(task)"
                   >
                     <oc-icon name="delete-bin" size="small" />
                   </button>
@@ -186,10 +186,11 @@
                   'is-just-moved': recentlyMovedId === task.id
                 }"
                 draggable="true"
+                @click="onCardClick(task)"
                 @dragstart="onDragStart(task, $event)"
                 @dragend="onDragEnd($event)"
               >
-                <button type="button" class="kanban-card-title" @click="openEditDialog(task)">
+                <button type="button" class="kanban-card-title" @click.stop="openEditDialog(task)">
                   {{ task.title }}
                 </button>
                 <p v-if="task.description" class="kanban-card-desc">{{ task.description }}</p>
@@ -219,7 +220,7 @@
                     class="task-delete"
                     :aria-label="$gettext('Delete task')"
                     :title="$gettext('Delete task')"
-                    @click="confirmDelete(task)"
+                    @click.stop="confirmDelete(task)"
                   >
                     <oc-icon name="delete-bin" size="small" />
                   </button>
@@ -298,6 +299,7 @@ const {
 } = useTasksView()
 
 let dragTaskId: string | null = null
+let suppressCardClick = false
 const recentlyMovedId = ref<string | null>(null)
 let movedTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -326,8 +328,14 @@ function calendarColor(url: string): string {
   )
 }
 
+function onCardClick(task: Task) {
+  if (suppressCardClick) return
+  openEditDialog(task)
+}
+
 function onDragStart(task: Task, event: DragEvent) {
   dragTaskId = task.id
+  suppressCardClick = true
   const el = event.currentTarget as HTMLElement | null
   el?.classList.add('is-dragging')
   if (event.dataTransfer) {
@@ -343,6 +351,9 @@ function onDragEnd(event: DragEvent) {
   document
     .querySelectorAll('.kanban-column.is-drag-over')
     .forEach((column) => column.classList.remove('is-drag-over'))
+  setTimeout(() => {
+    suppressCardClick = false
+  }, 120)
 }
 
 function onColumnDragEnter(event: DragEvent) {

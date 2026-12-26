@@ -7,6 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26
+
+### Added
+
+- Description textarea auto-grows while typing so long notes stay visible.
+- Clicking anywhere on a Kanban card opens the task panel; only the delete button stays separate.
+
+### Changed
+
+- Refined the right-side task panel: wider drawer, rounded controls, grouped spacing and a stronger footer bar.
+
+### Fixed
+
+- Opening a task just to read it no longer saves on close; the panel only saves when a field actually changed, and the Save button stays disabled until then.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added
