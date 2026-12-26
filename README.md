@@ -2,6 +2,8 @@
 
 Planner is a personal calendar and contacts stack: a CalDAV/CardDAV server written in Go backed by MySQL, plus the OpenCloud web extension that talks to it.
 
+![Screenshot](picture.png)
+
 ## Repository layout
 
 - Go server at the repository root (`main.go`, `caldav.go`, `carddav.go`, `db.go`, `props.go`, `sync.go`, `bulk.go`, `query.go`, `auth.go`)
