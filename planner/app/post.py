@@ -42,6 +42,9 @@ class ApplicationPartPost(ApplicationBase):
     def do_POST(self, environ: types.WSGIEnviron, base_prefix: str,
                 path: str, user: str, user_groups: set, request_info: dict) -> types.WSGIResponse:
         """Manage POST request."""
+        content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+        if content_type == httputils.BULK_IMPORT_CONTENT_TYPE:
+            return self._bulk_import(environ, base_prefix, path, user, user_groups, request_info)  # type: ignore[attr-defined]
         if path == "/.web" or path.startswith("/.web/"):
             return self._web.post(environ, base_prefix, path, user, user_groups, request_info)
         elif path == "/.sharing" or path.startswith("/.sharing/"):

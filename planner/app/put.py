@@ -20,7 +20,9 @@
 # along with Planner.  If not, see <http://www.gnu.org/licenses/>.
 
 import errno
+import hashlib
 import itertools
+import json
 import logging
 import posixpath
 import re
@@ -49,6 +51,15 @@ for _tag, _mimetype in xmlutils.MIMETYPES.items():
 MIMETYPE_TAGS: Mapping[str, str] = _mimetype_tags
 
 PRODID = u"-//Planner//NONSGML Version " + utils.package_version("planner") + "//EN"
+_SAFE_RESOURCE_NAME_RE = re.compile(r"^[A-Za-z0-9._@-]+$")
+
+
+def bulk_resource_href(uid: str, suffix: str) -> str:
+    if _SAFE_RESOURCE_NAME_RE.fullmatch(uid):
+        name = uid
+    else:
+        name = hashlib.sha256(uid.encode("utf-8")).hexdigest()
+    return name + suffix
 
 
 def prepare(vobject_items: List[vobject.base.Component], path: str,
@@ -411,3 +422,104 @@ class ApplicationPartPut(ApplicationBase):
 
             headers = {"ETag": etag}
             return client.CREATED, headers, None, None
+
+    def _bulk_import(self, environ: types.WSGIEnviron, base_prefix: str,
+                     path: str, user: str, user_groups: set,
+                     request_info: dict) -> types.WSGIResponse:
+        if not user:
+            return httputils.NOT_ALLOWED
+        try:
+            body = httputils.read_request_body(self.configuration, environ, request_info)
+        except (RuntimeError, UnicodeDecodeError):
+            logger.warning("Bad bulk import request on %r (read_request_body)", path)
+            return httputils.BAD_REQUEST
+        except socket.timeout:
+            logger.debug("Bulk import client timed out", exc_info=True)
+            return httputils.REQUEST_TIMEOUT
+        try:
+            payload = json.loads(body)
+            if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+                raise ValueError("missing items list")
+            items = payload["items"]
+            if not all(isinstance(item, str) for item in items):
+                raise ValueError("items must be strings")
+        except (ValueError, TypeError):
+            return httputils.BAD_REQUEST
+
+        collection_path = pathutils.unstrip_path(pathutils.strip_path(path), True)
+        if collection_path == "/":
+            return httputils.BAD_REQUEST
+        access = Access(self._rights, user, user_groups,
+                        posixpath.join(collection_path, "import.ics"))
+        if not access.check("w"):
+            return httputils.NOT_ALLOWED
+
+        with self._storage.acquire_lock(
+                "w", user, path=collection_path, request="POST", actor=user):
+            parent_item = next(iter(self._storage.discover(collection_path)), None)
+            if not isinstance(parent_item, storage.BaseCollection):
+                return httputils.NOT_FOUND
+            if parent_item.tag == "VCALENDAR":
+                suffix = ".ics"
+                content_type = "text/calendar"
+            elif parent_item.tag == "VADDRESSBOOK":
+                suffix = ".vcf"
+                content_type = "text/vcard"
+            else:
+                return httputils.BAD_REQUEST
+
+            created = 0
+            exists = 0
+            failed = 0
+            existing_uids: Optional[set[str]] = None
+            with self._storage.fsync_batch():
+                for content in items:
+                    try:
+                        vobject_items = planner_item.read_components(content)
+                        prepared_items, _, _, _, prepared_exc_info = prepare(
+                            vobject_items,
+                            posixpath.join(collection_path, "import" + suffix),
+                            content_type, True, True,
+                            self._max_resource_size,
+                            self._max_vevent_rrule_occurrence,
+                            tag=parent_item.tag, write_whole_collection=False)
+                        if prepared_exc_info is not None:
+                            exc = prepared_exc_info[1] or RuntimeError("prepare failed")
+                            raise exc
+                        prepared_item, = prepared_items
+                        uid = prepared_item.uid
+                        if not uid:
+                            raise ValueError("item has no UID")
+                        href = bulk_resource_href(uid, suffix)
+                        if not pathutils.is_safe_filesystem_path_component(href):
+                            raise ValueError("unsafe resource name")
+                        if parent_item._get(href, verify_href=False) is not None:  # type: ignore[attr-defined]
+                            exists += 1
+                            continue
+                        if existing_uids is None:
+                            existing_uids = {item.uid for item in parent_item.get_all()}
+                        if uid in existing_uids:
+                            failed += 1
+                            continue
+                        uploaded_item, replaced_item = parent_item.upload(href, prepared_item)  # type: ignore[attr-defined]
+                        existing_uids.add(uid)
+                        created += 1
+                        if self._hook.enabled:
+                            hook_notification_item = HookNotificationItem(
+                                notification_item_type=HookNotificationItemTypes.UPSERT,
+                                path=posixpath.join(collection_path, href),
+                                content=prepared_item.serialize(),
+                                content_type=prepared_item.name,
+                                uid=None,
+                                old_content=replaced_item.serialize() if replaced_item else None,
+                                new_content=prepared_item.serialize(),
+                                actor=user,
+                            )
+                            self._hook.notify(hook_notification_item)
+                    except Exception as e:
+                        failed += 1
+                        logger.warning("Bulk import failed for item on %r: %s", collection_path, e)
+
+        headers = {"Content-Type": "application/json"}
+        answer = json.dumps({"created": created, "exists": exists, "failed": failed})
+        return client.OK, headers, answer, None

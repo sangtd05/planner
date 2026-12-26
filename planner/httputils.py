@@ -93,6 +93,7 @@ SERVICE_UNAVAILABLE: types.WSGIResponse = (
 DAV_HEADERS: str = (
     "1, 2, 3, calendar-access, addressbook, extended-mkcol, "
     "calendarserver-subscribed")
+BULK_IMPORT_CONTENT_TYPE: str = "application/vnd.planner.bulk-import+json"
 
 MIMETYPES: Mapping[str, str] = {
     ".css": "text/css",

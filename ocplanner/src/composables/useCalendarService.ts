@@ -9,6 +9,7 @@
 
 import { computed, ref, type Ref } from 'vue'
 import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
+import { postBulkImport, type BulkImportCounts } from './importBulk'
 import { davPropData, davPropText, parseMultistatus } from './davXml'
 import { discoverCollections } from './davCollections'
 import { DEFAULT_CALENDAR_COLOR, normalizeColor } from './colorUtils'
@@ -328,6 +329,11 @@ export function useCalendarService() {
     }
   }
 
+  async function importEventsBulk(calendarUrl: string, items: string[]): Promise<BulkImportCounts | null> {
+    if (!(await ensureReady('calendar'))) return null
+    return postBulkImport(calendarUrl, items)
+  }
+
   async function updateEvent(event: CalendarEvent): Promise<boolean> {
     try {
       if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
@@ -422,6 +428,7 @@ export function useCalendarService() {
     fetchEvents,
     createEvent,
     importEventIcs,
+    importEventsBulk,
     updateEvent,
     updateEventIcs,
     deleteEvent

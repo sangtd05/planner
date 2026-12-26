@@ -411,6 +411,11 @@ class BaseStorage:
         """
         raise NotImplementedError
 
+    @types.contextmanager
+    def fsync_batch(self) -> Iterator[None]:
+        """Context manager for grouping many writes before syncing storage."""
+        yield
+
     def verify(self) -> bool:
         """Check the storage for errors."""
         raise NotImplementedError

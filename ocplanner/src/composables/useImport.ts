@@ -153,8 +153,8 @@ export function useImport(): {
   const { $gettext, $ngettext } = useGettext()
   const { showMessage, showErrorMessage } = useMessages()
   const { ensureReady, getState } = useDAVClient()
-  const { fetchCalendars, importEventIcs } = useCalendarService()
-  const { fetchAddressBooks, importContactVcard } = useContactsService()
+  const { fetchCalendars, importEventIcs, importEventsBulk } = useCalendarService()
+  const { fetchAddressBooks, importContactVcard, importContactsBulk } = useContactsService()
 
   const importBusy = ref(false)
 
@@ -254,6 +254,24 @@ export function useImport(): {
         exists: 0,
         failed: 0,
         targetUrl
+      }
+
+      const contents =
+        prepared.kind === 'calendar'
+          ? prepared.items.map((item) => (item as IcsImportItem).ics)
+          : prepared.items.map((item) => (item as VcardImportItem).vcard)
+      const bulk =
+        prepared.kind === 'calendar'
+          ? await importEventsBulk(targetUrl, contents)
+          : await importContactsBulk(targetUrl, contents)
+      if (bulk) {
+        return {
+          kind: prepared.kind,
+          created: bulk.created,
+          exists: bulk.exists,
+          failed: bulk.failed,
+          targetUrl
+        }
       }
 
       for (const item of prepared.items) {

@@ -155,6 +155,22 @@ class StorageBase(storage.BaseStorage):
                 raise RuntimeError("Fsync'ing directory %r failed: %s" %
                                    (path, e)) from e
 
+    @types.contextmanager
+    def fsync_batch(self) -> Iterator[None]:
+        """Defer filesystem syncs for the duration of a batch of writes."""
+        previous = self._filesystem_fsync
+        self._filesystem_fsync = False
+        try:
+            yield
+        finally:
+            self._filesystem_fsync = previous
+            if previous:
+                sync = getattr(os, "sync", None)
+                if sync is not None:
+                    sync()
+                else:
+                    self._sync_directory(self._filesystem_folder)
+
     def _makedirs_synced(self, filesystem_path: str) -> None:
         """Recursively create a directory and its parents in a sync'ed way.
 

@@ -13,7 +13,9 @@ const messages = vi.hoisted(() => ({
 
 const services = vi.hoisted(() => ({
   importEventIcs: vi.fn(),
+  importEventsBulk: vi.fn(),
   importContactVcard: vi.fn(),
+  importContactsBulk: vi.fn(),
   fetchCalendars: vi.fn(),
   fetchAddressBooks: vi.fn(),
   createCollection: vi.fn(),
@@ -46,7 +48,8 @@ vi.mock('../../src/composables/useDAVClient', () => ({
 vi.mock('../../src/composables/useCalendarService', () => ({
   useCalendarService: () => ({
     fetchCalendars: services.fetchCalendars,
-    importEventIcs: services.importEventIcs
+    importEventIcs: services.importEventIcs,
+    importEventsBulk: services.importEventsBulk
   }),
   createCollection: services.createCollection
 }))
@@ -54,7 +57,8 @@ vi.mock('../../src/composables/useCalendarService', () => ({
 vi.mock('../../src/composables/useContactsService', () => ({
   useContactsService: () => ({
     fetchAddressBooks: services.fetchAddressBooks,
-    importContactVcard: services.importContactVcard
+    importContactVcard: services.importContactVcard,
+    importContactsBulk: services.importContactsBulk
   })
 }))
 
@@ -228,6 +232,58 @@ describe('loadTargets', () => {
 })
 
 describe('runImport into an existing target', () => {
+  it('imports all events in one bulk request and uses server counts', async () => {
+    services.importEventsBulk.mockResolvedValue({ created: 2, exists: 1, failed: 0 })
+
+    const prepared: PreparedImport = {
+      kind: 'calendar',
+      items: [
+        { uid: 'u1', ics: 'ICS-1', summary: 'One' },
+        { uid: 'u2', ics: 'ICS-2', summary: 'Two' },
+        { uid: 'u3', ics: 'ICS-3', summary: 'Three' }
+      ],
+      suggestedName: 'Imported'
+    }
+
+    const counts = await useImport().runImport(prepared, {
+      mode: 'existing',
+      targetUrl: `${PRINCIPAL}personal/`
+    })
+
+    expect(counts).toEqual({
+      kind: 'calendar',
+      created: 2,
+      exists: 1,
+      failed: 0,
+      targetUrl: `${PRINCIPAL}personal/`
+    })
+    expect(services.importEventsBulk).toHaveBeenCalledWith(`${PRINCIPAL}personal/`, [
+      'ICS-1',
+      'ICS-2',
+      'ICS-3'
+    ])
+    expect(services.importEventIcs).not.toHaveBeenCalled()
+  })
+
+  it('imports all contacts in one bulk request', async () => {
+    services.importContactsBulk.mockResolvedValue({ created: 1, exists: 0, failed: 0 })
+
+    const counts = await useImport().runImport(
+      {
+        kind: 'contacts',
+        items: [{ uid: 'c1', vcard: 'CARD-1', displayName: 'Ada' }],
+        suggestedName: 'Team'
+      },
+      { mode: 'existing', targetUrl: `${PRINCIPAL}contacts/` }
+    )
+
+    expect(counts?.created).toBe(1)
+    expect(services.importContactsBulk).toHaveBeenCalledWith(`${PRINCIPAL}contacts/`, [
+      'CARD-1'
+    ])
+    expect(services.importContactVcard).not.toHaveBeenCalled()
+  })
+
   it('PUTs every event verbatim and aggregates the counts', async () => {
     services.importEventIcs
       .mockResolvedValueOnce('created')

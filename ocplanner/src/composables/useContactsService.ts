@@ -7,6 +7,7 @@
 
 import { ref, computed, type Ref } from 'vue'
 import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
+import { postBulkImport, type BulkImportCounts } from './importBulk'
 import { createCollection, formatIfMatch } from './useCalendarService'
 import { davPropData, davPropText, parseMultistatus } from './davXml'
 import { discoverCollections } from './davCollections'
@@ -226,6 +227,11 @@ export function useContactsService() {
     }
   }
 
+  async function importContactsBulk(addressBookUrl: string, items: string[]): Promise<BulkImportCounts | null> {
+    if (!(await ensureReady('contacts'))) return null
+    return postBulkImport(addressBookUrl, items)
+  }
+
   async function updateContact(contact: Contact): Promise<boolean> {
     try {
       if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
@@ -295,6 +301,7 @@ export function useContactsService() {
     fetchContacts,
     createContact,
     importContactVcard,
+    importContactsBulk,
     updateContact,
     deleteContact
   }
