@@ -2193,3 +2193,9 @@ msgstr "Calendrier, contacts et tâches"
 
 msgid "Load more"
 msgstr "Charger plus"
+
+msgid "Links"
+msgstr "Liens"
+
+msgid "Ctrl+click to open in a new tab"
+msgstr "Ctrl+clic pour ouvrir dans un nouvel onglet"

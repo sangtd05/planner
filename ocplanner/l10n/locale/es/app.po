@@ -2187,3 +2187,9 @@ msgstr "Calendario, contactos y tareas"
 
 msgid "Load more"
 msgstr "Cargar más"
+
+msgid "Links"
+msgstr "Enlaces"
+
+msgid "Ctrl+click to open in a new tab"
+msgstr "Ctrl+clic para abrir en una nueva pestaña"

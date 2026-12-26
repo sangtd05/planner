@@ -207,7 +207,22 @@
                 <button type="button" class="kanban-card-title" @click.stop="openEditDialog(task)">
                   {{ task.title }}
                 </button>
-                <p v-if="task.description" class="kanban-card-desc">{{ task.description }}</p>
+                <p v-if="task.description" class="kanban-card-desc">
+                  <template
+                    v-for="(part, partIndex) in splitTaskLinks(task.description)"
+                    :key="partIndex"
+                  >
+                    <a
+                      v-if="part.href"
+                      :href="part.href"
+                      class="task-inline-link"
+                      draggable="false"
+                      @click.stop="onCardLinkClick(task, part.href, $event)"
+                      >{{ part.text }}</a
+                    >
+                    <template v-else>{{ part.text }}</template>
+                  </template>
+                </p>
                 <div class="task-meta">
                   <span v-if="task.due" class="task-due" :class="{ 'is-overdue': isOverdue(task) }">
                     <oc-icon name="calendar-event" size="small" />
@@ -283,6 +298,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useTasksView } from '../composables/useTasksView'
+import { openTaskLink, splitTaskLinks } from '../composables/taskLinks'
 import ConnectionGate from '../components/ConnectionGate.vue'
 import PageHeaderActions from '../components/PageHeaderActions.vue'
 import TaskDialog from '../components/tasks/TaskDialog.vue'
@@ -356,6 +372,10 @@ function calendarColor(url: string): string {
     calendars.value.find((calendar) => calendar.url === url)?.color ||
     'var(--oc-role-outline-variant, #bfc8cc)'
   )
+}
+
+function onCardLinkClick(task: Task, href: string, event: MouseEvent) {
+  if (!openTaskLink(href, event)) openEditDialog(task)
 }
 
 function onCardClick(task: Task) {
@@ -693,6 +713,20 @@ onMounted(loadInitial)
   font-size: 0.78rem;
   line-height: 1.4;
   color: var(--oc-role-on-surface-variant, #40484c);
+}
+.task-inline-link {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 14%, transparent);
+  color: var(--oc-role-secondary, #20434f);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.task-inline-link:hover {
+  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 22%, transparent);
 }
 .kanban-calendar {
   display: inline-flex;

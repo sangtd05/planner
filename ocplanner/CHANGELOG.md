@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-26
+
+### Added
+
+- Task descriptions detect http(s) and www links: the task panel lists them highlighted below the description, and Kanban card descriptions highlight them inline. Ctrl/Cmd+click opens a link in a new tab.
+
 ## [1.7.1] - 2026-12-26
 
 ### Fixed
