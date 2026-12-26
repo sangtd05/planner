@@ -5,6 +5,28 @@ services:
     build: .
     ports:
       - 5232:5232
+    environment:
+      PLANNER_ADDR: ":5232"
+      PLANNER_DSN: "planner:planner@tcp(mysql:3306)/planner?parseTime=true&charset=utf8mb4&loc=UTC"
+      PLANNER_HTPASSWD: /etc/planner/users
     volumes:
-      - ./config:/etc/planner/config:ro
-      - ./data:/var/lib/planner
+      - ./users:/etc/planner/users:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: plannerroot
+      MYSQL_DATABASE: planner
+      MYSQL_USER: planner
+      MYSQL_PASSWORD: planner
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  mysql-data:

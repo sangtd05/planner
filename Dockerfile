@@ -1,29 +1,19 @@
-FROM python:3-alpine AS builder
+FROM golang:1.27-alpine AS build
 
-ARG DEPENDENCIES=bcrypt,h2,oauth2,rabbitmq,cheroot
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY *.go ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/planner .
 
-WORKDIR /app
-
-COPY pyproject.toml README.md COPYING.md ./
-COPY planner ./planner
-
-RUN apk add --no-cache --virtual .build-deps gcc libffi-dev musl-dev rust cargo \
-    && python -m venv /app/venv \
-    && /app/venv/bin/pip install --no-cache-dir ".[${DEPENDENCIES}]"
-
-FROM python:3-alpine
-
-WORKDIR /app
+FROM alpine:3.22
 
 RUN addgroup -g 1000 planner \
-    && adduser planner --home /var/lib/planner --system --uid 1000 --disabled-password -G planner \
-    && apk add --no-cache ca-certificates openssl curl git openssh-client apache2-utils
+    && adduser -u 1000 -D -H -h /var/lib/planner -G planner planner \
+    && apk add --no-cache ca-certificates
 
-COPY --chown=planner:planner --from=builder /app/venv /app
-
-VOLUME /var/lib/planner
-EXPOSE 5232
-ENTRYPOINT ["/app/bin/python", "/app/bin/planner"]
-CMD ["--hosts", "0.0.0.0:5232,[::]:5232"]
+COPY --from=build /out/planner /usr/local/bin/planner
 
 USER planner
+EXPOSE 5232
+ENTRYPOINT ["/usr/local/bin/planner"]

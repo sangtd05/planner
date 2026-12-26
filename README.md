@@ -1,49 +1,64 @@
 # Planner
 
-Planner is a personal calendar and contacts stack: a CalDAV/CardDAV server forked from Radicale, plus the OpenCloud web extension that talks to it.
+Planner is a personal calendar and contacts stack: a CalDAV/CardDAV server written in Go backed by MySQL, plus the OpenCloud web extension that talks to it.
 
 ## Repository layout
 
-- planner/ — Python CalDAV/CardDAV server (fork of Radicale, GPLv3)
-- ocplanner/ — OpenCloud web extension (Calendar, Contacts, Tasks; Apache-2.0)
-- Dockerfile — server image
-- compose.yaml — local server deployment
-- config, rights — example server configuration
+- Go server at the repository root (`main.go`, `caldav.go`, `carddav.go`, `db.go`, `props.go`, `sync.go`, `bulk.go`, `query.go`, `auth.go`)
+- `ocplanner/` — OpenCloud web extension (Calendar, Contacts, Tasks; Apache-2.0)
+- `Dockerfile` — server image
+- `compose.yaml` — local server deployment with MySQL
 
 ## Server
 
-Run locally:
+Configuration is through environment variables:
 
-sh
-python3 -m venv .venv
-.venv/bin/pip install -e ".[test]"
-.venv/bin/planner --config config
+- `PLANNER_DSN` (required) — MySQL DSN, for example `planner:planner@tcp(127.0.0.1:3306)/planner?parseTime=true&charset=utf8mb4&loc=UTC`
+- `PLANNER_ADDR` — listen address, default `:5232`
+- `PLANNER_TRUSTED_HEADER` — optional header carrying the authenticated user, for example `X-Remote-User` set by a reverse proxy; leave empty when clients authenticate directly
+- `PLANNER_HTPASSWD` — optional htpasswd file with bcrypt hashes (generate with `htpasswd -Bc users alice`)
 
+The server creates its tables on startup. Endpoints:
 
-Run tests:
+- `/caldav/` and `/carddav/` — CalDAV/CardDAV (events, tasks, contacts)
+- `/.well-known/caldav` and `/.well-known/carddav` — service discovery
+- `GET /ping` — health check
+- `POST` on a collection with `Content-Type: application/vnd.planner.bulk-import+json` — batched import; body is `{"items": ["<iCalendar or vCard text>", ...]}` and the reply is `{"created": N, "exists": N, "failed": N}`
 
-sh
-.venv/bin/pytest
+Supported DAV features: calendar-query and addressbook-query filters with time ranges, multiget, sync-collection (RFC 6578) with tombstones, getctag/sync-token change markers, PROPPATCH/PROPFIND for collection metadata and dead properties, MKCALENDAR, MOVE/COPY for resources, conditional requests with ETag/If-Match/If-None-Match, and UID conflict checks.
 
+Run locally with MySQL:
+
+```
+podman compose up -d
+```
+
+`compose.yaml` mounts `./users` into the container; create an htpasswd file there before starting, for example `htpasswd -Bc users alice`. Without `PLANNER_HTPASSWD` or `PLANNER_TRUSTED_HEADER` every request is rejected with 401.
+
+Run tests (needs a reachable MySQL database):
+
+```
+PLANNER_TEST_DSN='root:root@tcp(127.0.0.1:3306)/planner?parseTime=true&charset=utf8mb4&loc=UTC' go test ./...
+```
 
 Build the container image:
 
-sh
+```
 podman build -t ghcr.io/sangtd05/planner:latest .
-
+```
 
 ## OpenCloud extension
 
 The extension source is in `ocplanner/`. Its app id and OpenCloud routes stay `planner`.
 
-sh
+```
 cd ocplanner
 pnpm install --frozen-lockfile
 pnpm lint
 pnpm check:types
 pnpm test:unit --run
 pnpm build
-
+```
 
 ## Releases
 
