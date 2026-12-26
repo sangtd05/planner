@@ -82,6 +82,18 @@ cp -a "$ROOT_DIR/dist/manifest.json" "$STAGING/planner/"
 cp -a "$ROOT_DIR/dist/js" "$ROOT_DIR/dist/assets" "$STAGING/planner/"
 cp -a "$ROOT_DIR/LICENSE" "$ROOT_DIR/THIRD-PARTY-LICENSES" "$STAGING/planner/"
 
+# The module federation build output moved from dist/js/ to dist/ with newer
+# SDK/Vite releases, so copy the entrypoint named by manifest.json wherever it is.
+ENTRYPOINT="$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('dist/manifest.json','utf8')).entrypoint || '')")"
+[ -n "$ENTRYPOINT" ] || fail "dist/manifest.json has no entrypoint"
+case "$ENTRYPOINT" in
+  /*|../*|*/../*|*/..) fail "unsafe manifest entrypoint: $ENTRYPOINT" ;;
+esac
+[ -f "$ROOT_DIR/dist/$ENTRYPOINT" ] || fail "manifest entrypoint dist/$ENTRYPOINT is missing"
+mkdir -p "$STAGING/planner/$(dirname "$ENTRYPOINT")"
+cp -a "$ROOT_DIR/dist/$ENTRYPOINT" "$STAGING/planner/$ENTRYPOINT"
+[ -f "$STAGING/planner/$ENTRYPOINT" ] || fail "manifest entrypoint $ENTRYPOINT is missing from staging bundle"
+
 (cd "$STAGING" && zip -q -X -r "$ZIP_PATH" planner)
 rm -rf "$STAGING"
 

@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-26
+
+### Fixed
+
+- Release zip now includes the `manifest.json` entrypoint (`remoteEntry-*.mjs`) when newer Vite/module-federation builds emit it at the dist root instead of under `js/`; without it OpenCloud could not load the extension.
+
 ## [1.0.4] - 2026-12-26
 
 ### Changed
