@@ -7,7 +7,7 @@ services:
       - 5232:5232
     environment:
       PLANNER_ADDR: ":5232"
-      PLANNER_DSN: "planner:planner@tcp(mysql:3306)/planner?parseTime=true&charset=utf8mb4&loc=UTC"
+      PLANNER_DB: "mysql://planner:planner@mysql:3306/planner"
       PLANNER_HTPASSWD: /etc/planner/users
     volumes:
       - ./users:/etc/planner/users:ro

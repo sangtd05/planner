@@ -16,7 +16,6 @@ import (
 
 type config struct {
 	Addr          string
-	DSN           string
 	TrustedHeader string
 	HtpasswdPath  string
 }
@@ -24,7 +23,6 @@ type config struct {
 func loadConfig() config {
 	cfg := config{
 		Addr:          envOr("PLANNER_ADDR", ":5232"),
-		DSN:           os.Getenv("PLANNER_DSN"),
 		TrustedHeader: os.Getenv("PLANNER_TRUSTED_HEADER"),
 		HtpasswdPath:  os.Getenv("PLANNER_HTPASSWD"),
 	}
@@ -40,14 +38,15 @@ func envOr(key, def string) string {
 
 func main() {
 	cfg := loadConfig()
-	if cfg.DSN == "" {
-		log.Fatal("PLANNER_DSN is required")
+	dsn, err := resolveDSN()
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	store, err := openStore(ctx, cfg.DSN)
+	store, err := openStore(ctx, dsn)
 	if err != nil {
 		log.Fatalf("open store: %v", err)
 	}

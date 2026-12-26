@@ -13,7 +13,8 @@ Planner is a personal calendar and contacts stack: a CalDAV/CardDAV server writt
 
 Configuration is through environment variables:
 
-- `PLANNER_DSN` (required) — MySQL DSN, for example `planner:planner@tcp(127.0.0.1:3306)/planner?parseTime=true&charset=utf8mb4&loc=UTC`
+- `PLANNER_DB` (required) — MySQL URL in the same `mysql://user:password@host:3306/database` form used by the other deployment services, for example `mysql://planner:planner@127.0.0.1:3306/planner`
+- `PLANNER_DSN` — optional raw Go MySQL driver DSN, used when `PLANNER_DB` is not set
 - `PLANNER_ADDR` — listen address, default `:5232`
 - `PLANNER_TRUSTED_HEADER` — optional header carrying the authenticated user, for example `X-Remote-User` set by a reverse proxy; leave empty when clients authenticate directly
 - `PLANNER_HTPASSWD` — optional htpasswd file with bcrypt hashes (generate with `htpasswd -Bc users alice`)
@@ -35,7 +36,7 @@ podman compose up -d
 
 `compose.yaml` mounts `./users` into the container; create an htpasswd file there before starting, for example `htpasswd -Bc users alice`. Without `PLANNER_HTPASSWD` or `PLANNER_TRUSTED_HEADER` every request is rejected with 401.
 
-Run tests (needs a reachable MySQL database):
+Run tests (needs a reachable MySQL database; the test DSN stays in driver format):
 
 ```
 PLANNER_TEST_DSN='root:root@tcp(127.0.0.1:3306)/planner?parseTime=true&charset=utf8mb4&loc=UTC' go test ./...
