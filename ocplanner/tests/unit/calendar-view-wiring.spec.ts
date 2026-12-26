@@ -499,7 +499,32 @@ describe('Calendar toolbar structure', () => {
     expect(actions.exists()).toBe(true)
     // Stable order at every width: search, date, New event.
     const tags = Array.from(actions.element.children).map((c) => c.tagName.toLowerCase())
-    expect(tags).toEqual(['page-header-actions-stub', 'event-search-stub', 'input', 'oc-button-stub'])
+    expect(tags).toEqual([
+      'page-header-actions-stub',
+      'event-search-stub',
+      'input',
+      'oc-button-stub'
+    ])
+  })
+
+  it('remembers hidden calendars after remounting', async () => {
+    stubFetch()
+    const first = await mountCalendar()
+    const personal = first.findAll('.calendar-chip')[0]
+    expect(personal.classes()).not.toContain('calendar-chip--hidden')
+    await personal.trigger('click')
+    expect(first.findAll('.calendar-chip')[0].classes()).toContain('calendar-chip--hidden')
+    expect(JSON.parse(localStorage.getItem('planner.calendar.hidden.user-1') || '[]')).toEqual([
+      CAL_PERSONAL
+    ])
+    const before = ec.created.length
+    first.unmount()
+    wrapper = null
+
+    const second = await mountCalendar()
+    await vi.waitFor(() => expect(ec.created.length).toBeGreaterThan(before), { timeout: 10_000 })
+    expect(second.findAll('.calendar-chip')[0].classes()).toContain('calendar-chip--hidden')
+    localStorage.removeItem('planner.calendar.hidden.user-1')
   })
 
   it('date field is a single native input with label and the current date as value', async () => {

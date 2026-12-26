@@ -21,6 +21,8 @@ Configuration is through environment variables:
 
 The server creates its tables on startup. Endpoints:
 
+- `GET /caldav/_tasks/query?status=COMPLETED&limit=25&offset=0` — paged VTODO list across the user's task calendars, sorted like the UI, returning `{"items": [{"href", "calendar", "etag", "ics"}], "total", "hasMore"}`
+- `X-Planner-Task-Exclude: COMPLETED` on a `/caldav/` REPORT — omit completed tasks from the response
 - `/caldav/` and `/carddav/` — CalDAV/CardDAV (events, tasks, contacts)
 - `/.well-known/caldav` and `/.well-known/carddav` — service discovery
 - `GET /ping` — health check

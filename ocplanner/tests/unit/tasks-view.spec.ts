@@ -126,7 +126,7 @@ interface Call {
   body: string
 }
 
-function stubFetch() {
+function stubFetch(taskPageHandler?: (url: string) => unknown) {
   const calls: Call[] = []
   vi.stubGlobal(
     'fetch',
@@ -144,6 +144,17 @@ function stubFetch() {
 
       if (method === 'PROPFIND') {
         return respond(207, body.includes('current-user-principal') ? principalXml : calendarsXml)
+      }
+      if (String(url).includes('/_tasks/query')) {
+        if (!taskPageHandler) return respond(404)
+        const payload = taskPageHandler(String(url))
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify(payload),
+          json: async () => payload,
+          headers: new Headers({ 'Content-Type': 'application/json' })
+        }
       }
       if (method === 'REPORT') return respond(207, reportXml)
       if (method === 'PUT') {
@@ -326,8 +337,8 @@ describe('Tasks view', () => {
     expect(view.findAll('.kanban-column-title').map((c) => c.text())).toEqual([
       'To do',
       'In progress',
-      'Completed',
-      'Cancelled'
+      'Cancelled',
+      'Completed'
     ])
     const todo = view.find('.kanban-column[data-status="NEEDS-ACTION"]')
     const done = view.find('.kanban-column[data-status="COMPLETED"]')
@@ -407,6 +418,69 @@ describe('Tasks view', () => {
         .find((c) => c.find('.kanban-card-title').text() === 'Someday maybe')!
       expect(moved.classes()).toContain('is-just-moved')
     })
+  })
+
+  it('shows 25 completed cards and loads more on demand', async () => {
+    const completedIcs = (n: number): string =>
+      [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Test//EN',
+        'BEGIN:VTODO',
+        `UID:completed-${n}`,
+        'DTSTAMP:20260101T000000Z',
+        `SUMMARY:Done task ${n}`,
+        'STATUS:COMPLETED',
+        'DUE;VALUE=DATE:20260101',
+        'END:VTODO',
+        'END:VCALENDAR'
+      ].join('\r\n')
+    const calls = stubFetch((url) => {
+      const offset = Number(new URL(url).searchParams.get('offset') || 0)
+      const total = 30
+      const count = Math.min(25, total - offset)
+      return {
+        items: Array.from({ length: count }, (_, index) => {
+          const n = offset + index + 1
+          return {
+            href: `/caldav/user-1/tasks/completed-${n}.ics`,
+            calendar: '/caldav/user-1/tasks/',
+            etag: `"etag-c${n}"`,
+            ics: completedIcs(n)
+          }
+        }),
+        total,
+        hasMore: offset + count < total
+      }
+    })
+    const view = await mountLoaded()
+    const kanbanButton = view
+      .findAll('.view-switch .filter-chip')
+      .find((b) => b.text() === 'Kanban')!
+    await kanbanButton.trigger('click')
+    await vi.waitFor(
+      () =>
+        expect(view.findAll('.kanban-column[data-status="COMPLETED"] .kanban-card')).toHaveLength(
+          25
+        ),
+      { timeout: 10_000 }
+    )
+    const loadMore = view.find('.kanban-load-more')
+    expect(loadMore.exists()).toBe(true)
+
+    await loadMore.find('oc-button-stub').trigger('click')
+
+    await vi.waitFor(
+      () =>
+        expect(view.findAll('.kanban-column[data-status="COMPLETED"] .kanban-card')).toHaveLength(
+          30
+        ),
+      { timeout: 10_000 }
+    )
+    expect(view.find('.kanban-load-more').exists()).toBe(false)
+    expect(
+      calls.some((c) => c.url.includes('/_tasks/query?status=COMPLETED&limit=25&offset=25'))
+    ).toBe(true)
   })
 
   it('changes task status from the edit panel', async () => {

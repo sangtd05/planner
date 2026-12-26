@@ -14,7 +14,10 @@ import (
 
 type ctxKey int
 
-const userKey ctxKey = 0
+const (
+	userKey        ctxKey = 0
+	taskExcludeKey ctxKey = 1
+)
 
 var safeUserRE = regexp.MustCompile(`^[A-Za-z0-9._@-]{1,190}$`)
 

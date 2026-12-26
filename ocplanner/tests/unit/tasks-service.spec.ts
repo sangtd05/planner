@@ -726,7 +726,8 @@ function stubFetch(options: FetchStubOptions = {}) {
     /** Calendars whose VTODO REPORT answers 500. */
     reportFailUrls: new Set<string>(),
     /** Optional gate every VTODO REPORT waits for. */
-    reportGate: null as null | (() => Promise<void>)
+    reportGate: null as null | (() => Promise<void>),
+    taskPageHandler: null as null | ((url: string) => unknown)
   }
 
   const fetchMock = vi.fn(async (url: any, init: any = {}) => {
@@ -746,6 +747,17 @@ function stubFetch(options: FetchStubOptions = {}) {
         207,
         body.includes('current-user-principal') ? principalXml : stub.calendarsXmlText
       )
+    }
+    if (String(url).includes('/_tasks/query')) {
+      if (!stub.taskPageHandler) return respond(404)
+      const payload = stub.taskPageHandler(String(url))
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify(payload),
+        json: async () => payload,
+        headers: new Headers({ 'Content-Type': 'application/json' })
+      }
     }
     if (method === 'REPORT') {
       if (stub.reportGate) await stub.reportGate()
@@ -796,7 +808,7 @@ describe('useTasksService discovery', () => {
       setItem: (key: string, value: string) => map.set(key, value)
     } as Storage)
     const cachedTask = (await parseVtodoToTask(APPLE_ICS, CAL_TASKS))!
-    cacheWrite('tasks', {
+    cacheWrite('tasks.v2', {
       calendars: [
         {
           url: CAL_TASKS,
@@ -865,6 +877,62 @@ describe('useTasksService fetch', () => {
     expect(service.calendars.value.map((c) => c.url)).toContain(`${ORIGIN}/caldav/user-1/later/`)
     expect(
       calls.some((c) => c.method === 'REPORT' && c.url === `${ORIGIN}/caldav/user-1/later/`)
+    ).toBe(true)
+  })
+
+  it('loads only the first 25 completed tasks and pages more on demand', async () => {
+    const { calls, stub } = stubFetch()
+    const completedIcs = (n: number): string =>
+      [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Test//EN',
+        'BEGIN:VTODO',
+        `UID:completed-${n}`,
+        'DTSTAMP:20260101T000000Z',
+        `SUMMARY:Done task ${n}`,
+        'STATUS:COMPLETED',
+        'DUE;VALUE=DATE:20260101',
+        'END:VTODO',
+        'END:VCALENDAR'
+      ].join('\r\n')
+    stub.taskPageHandler = (url) => {
+      const offset = Number(new URL(url).searchParams.get('offset') || 0)
+      const total = 30
+      const count = Math.min(25, total - offset)
+      return {
+        items: Array.from({ length: count }, (_, index) => {
+          const n = offset + index + 1
+          return {
+            href: `/caldav/user-1/tasks/completed-${n}.ics`,
+            calendar: '/caldav/user-1/tasks/',
+            etag: `"etag-c${n}"`,
+            ics: completedIcs(n)
+          }
+        }),
+        total,
+        hasMore: offset + count < total
+      }
+    }
+
+    const service = useTasksService()
+    await service.fetchTasks()
+
+    const reports = calls.filter((c) => c.method === 'REPORT')
+    expect(reports.every((r) => r.headers.get('X-Planner-Task-Exclude') === 'COMPLETED')).toBe(true)
+    expect(service.tasks.value.filter((t) => t.status === 'COMPLETED')).toHaveLength(25)
+    expect(service.tasks.value.filter((t) => t.status !== 'COMPLETED')).toHaveLength(3)
+    expect(service.completedHasMore.value).toBe(true)
+    expect(
+      calls.some((c) => c.url.includes('/_tasks/query?status=COMPLETED&limit=25&offset=0'))
+    ).toBe(true)
+
+    await service.loadMoreCompleted()
+
+    expect(service.tasks.value.filter((t) => t.status === 'COMPLETED')).toHaveLength(30)
+    expect(service.completedHasMore.value).toBe(false)
+    expect(
+      calls.some((c) => c.url.includes('/_tasks/query?status=COMPLETED&limit=25&offset=25'))
     ).toBe(true)
   })
 

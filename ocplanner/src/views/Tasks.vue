@@ -157,6 +157,20 @@
                 </li>
               </ul>
             </section>
+
+            <div
+              v-if="completedHasMore && (filter === 'completed' || filter === 'all')"
+              class="task-load-more"
+            >
+              <oc-button
+                appearance="outline"
+                :disabled="loadingMoreCompleted"
+                @click="loadMoreCompleted"
+              >
+                <oc-spinner v-if="loadingMoreCompleted" size="small" />
+                <span>{{ $gettext('Load more') }}</span>
+              </oc-button>
+            </div>
           </template>
         </template>
 
@@ -226,6 +240,19 @@
                   </button>
                 </div>
               </article>
+              <div
+                v-if="column.status === 'COMPLETED' && completedHasMore"
+                class="kanban-load-more"
+              >
+                <oc-button
+                  appearance="outline"
+                  :disabled="loadingMoreCompleted"
+                  @click="loadMoreCompleted"
+                >
+                  <oc-spinner v-if="loadingMoreCompleted" size="small" />
+                  <span>{{ $gettext('Load more') }}</span>
+                </oc-button>
+              </div>
             </div>
           </section>
         </div>
@@ -274,6 +301,9 @@ const {
   filterOptions,
   viewMode,
   kanbanColumns,
+  completedHasMore,
+  loadingMoreCompleted,
+  loadMoreCompleted,
   initialized,
   showDialog,
   editMode,
@@ -683,6 +713,12 @@ onMounted(loadInitial)
   justify-content: space-between;
   gap: 8px;
   margin-top: 2px;
+}
+.kanban-load-more,
+.task-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
 }
 
 .task-group {

@@ -80,6 +80,8 @@ export interface TasksViewState {
   viewMode: Ref<TaskViewMode>
   statusOptions: Ref<Array<{ value: TaskStatus; label: string }>>
   kanbanColumns: Ref<KanbanColumn[]>
+  completedHasMore: Ref<boolean>
+  loadingMoreCompleted: Ref<boolean>
   selectedCalendarUrl: Ref<string>
   initialized: Ref<boolean>
   showDialog: Ref<boolean>
@@ -98,6 +100,7 @@ export interface TasksViewState {
   priorityLabel: (priority: number) => string
   toggleComplete: (task: Task) => Promise<void>
   moveTask: (task: Task, status: TaskStatus) => Promise<boolean>
+  loadMoreCompleted: () => Promise<void>
   openCreateDialog: () => void
   openEditDialog: (task: Task) => void
   closeDialog: () => void
@@ -141,8 +144,11 @@ export function useTasksView(): TasksViewState {
     hydratedFromCache,
     loading,
     error,
+    completedHasMore,
+    loadingMoreCompleted,
     fetchCalendars,
     fetchTasks,
+    loadMoreCompleted: loadMoreCompletedTasks,
     createTask,
     updateTask,
     setTaskStatus,
@@ -289,6 +295,10 @@ export function useTasksView(): TasksViewState {
   /** The 412 conflict identifier on the service `error` ref. */
   function isConflictError(): boolean {
     return isConflictErrorMessage(error.value)
+  }
+
+  async function loadMoreCompleted() {
+    await loadMoreCompletedTasks()
   }
 
   async function refresh() {
@@ -500,6 +510,8 @@ export function useTasksView(): TasksViewState {
     viewMode,
     statusOptions,
     kanbanColumns,
+    completedHasMore,
+    loadingMoreCompleted,
     selectedCalendarUrl,
     initialized,
     showDialog,
@@ -518,6 +530,7 @@ export function useTasksView(): TasksViewState {
     priorityLabel,
     toggleComplete,
     moveTask,
+    loadMoreCompleted,
     openCreateDialog,
     openEditDialog,
     closeDialog,

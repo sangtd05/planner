@@ -116,6 +116,7 @@ import { useCalendarGrid, type EventDragRequest } from '../composables/useCalend
 import { useEventActions } from '../composables/useEventActions'
 import { mapDavError } from '../composables/davErrorMessages'
 import { isBirthdayEvent } from '../composables/calendarViewUtils'
+import { davUserId } from '../composables/useDAVClient'
 import { formatDate } from '../ics/datetime'
 import type { EventFormDefaults } from '../composables/useEventForm'
 import { useSettings } from '../settings/settingsStore'
@@ -146,6 +147,38 @@ const route = useRoute()
 const { settings } = useSettings()
 
 const visibleCalendars = ref<Set<string>>(new Set())
+
+function hiddenCalendarKey(): string {
+  return `planner.calendar.hidden.${davUserId()}`
+}
+
+function loadHiddenCalendars(): Set<string> {
+  try {
+    const raw = localStorage.getItem(hiddenCalendarKey())
+    if (!raw) return new Set()
+    const parsed = JSON.parse(raw)
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string') : []
+    )
+  } catch {
+    return new Set()
+  }
+}
+
+function saveHiddenCalendars(hidden: Set<string>): void {
+  try {
+    localStorage.setItem(hiddenCalendarKey(), JSON.stringify([...hidden]))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function applyStoredVisibility(): void {
+  const hidden = loadHiddenCalendars()
+  visibleCalendars.value = new Set(
+    calendars.value.filter((calendar) => !hidden.has(calendar.url)).map((calendar) => calendar.url)
+  )
+}
 
 /** Value of the "jump to date" field — always the grid's current date, so the
  *  native date input never shows an empty `mm/dd/yyyy` placeholder. */
@@ -247,11 +280,23 @@ const eventDefaults = computed<EventFormDefaults>(() => ({
   reminders: settings.value.calendar.defaultReminders
 }))
 
-onMounted(async () => {
-  await data.loadInitial()
-  visibleCalendars.value = new Set(calendars.value.map((c) => c.url))
+function initCalendarView() {
+  applyStoredVisibility()
   grid.initCalendar(events.value)
   openItemFromQuery()
+}
+
+onMounted(async () => {
+  if (initialized.value) {
+    initCalendarView()
+    await data.loadInitial()
+    applyStoredVisibility()
+    grid.setEvents(events.value)
+    openItemFromQuery()
+    return
+  }
+  await data.loadInitial()
+  initCalendarView()
 })
 
 function toggleCalendarVisibility(url: string) {
@@ -259,6 +304,9 @@ function toggleCalendarVisibility(url: string) {
   if (s.has(url)) s.delete(url)
   else s.add(url)
   visibleCalendars.value = s
+  saveHiddenCalendars(
+    new Set(calendars.value.filter((cal) => !s.has(cal.url)).map((cal) => cal.url))
+  )
   grid.setEvents(events.value)
 }
 

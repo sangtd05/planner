@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-26
+
+### Added
+
+- Completed Kanban column loads only its first 25 tasks from the server, with a Load more button that fetches the next 25 on demand; the paged state is cached in localStorage. Other columns load all tasks.
+- Calendar remembers hidden calendars per user across visits.
+- Calendar renders cached events immediately on open and refreshes in the background.
+
+### Changed
+
+- Kanban column order is now To do, In progress, Cancelled, Completed.
+- The server adds a paged task query endpoint (`/caldav/_tasks/query`) and lets task REPORT requests skip completed tasks.
+
 ## [1.5.0] - 2026-12-26
 
 ### Added

@@ -225,11 +225,16 @@ func (b *calBackend) QueryCalendarObjects(ctx context.Context, path string, quer
 	if query == nil {
 		return all, nil
 	}
+	exclude, _ := ctx.Value(taskExcludeKey).(string)
 	out := make([]caldav.CalendarObject, 0, len(all))
 	for i := range all {
-		if matchCalendarQuery(all[i].Data, &query.CompFilter) {
-			out = append(out, all[i])
+		if !matchCalendarQuery(all[i].Data, &query.CompFilter) {
+			continue
 		}
+		if exclude != "" && taskStatusOf(all[i].Data) == exclude {
+			continue
+		}
+		out = append(out, all[i])
 	}
 	return out, nil
 }

@@ -14,7 +14,7 @@ export const TASK_COMPONENT = 'VTODO'
 
 export type TaskFilter = 'open' | 'completed' | 'all'
 
-export const TASK_STATUSES: TaskStatus[] = ['NEEDS-ACTION', 'IN-PROCESS', 'COMPLETED', 'CANCELLED']
+export const TASK_STATUSES: TaskStatus[] = ['NEEDS-ACTION', 'IN-PROCESS', 'CANCELLED', 'COMPLETED']
 
 /** Tasks the user is done with — completed or cancelled. */
 export function isTaskDone(task: Task): boolean {
@@ -39,7 +39,9 @@ export function sortTasks(tasks: Task[]): Task[] {
     if (byDue !== 0) return byDue
     const byPriority = priorityRank(a.priority) - priorityRank(b.priority)
     if (byPriority !== 0) return byPriority
-    return a.title.localeCompare(b.title)
+    const byTitle = a.title.localeCompare(b.title)
+    if (byTitle !== 0) return byTitle
+    return a.id.localeCompare(b.id)
   })
 }
 

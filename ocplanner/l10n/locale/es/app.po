@@ -2178,3 +2178,12 @@ msgstr "Lista"
 #: src/views/Tasks.vue:163
 msgid "Kanban"
 msgstr "Kanban"
+
+msgid "Planner navigation"
+msgstr "Navegación de Planner"
+
+msgid "Calendar, contacts and tasks"
+msgstr "Calendario, contactos y tareas"
+
+msgid "Load more"
+msgstr "Cargar más"

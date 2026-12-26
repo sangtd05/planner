@@ -16,7 +16,7 @@ import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
 import { davPropData, davPropText, parseMultistatus } from './davXml'
 import { discoverCollections, supportsComponent } from './davCollections'
 import { formatIfMatch } from './useCalendarService'
-import { cacheRead, cacheWrite } from './offlineCache'
+import { cacheRead, cacheRemove, cacheWrite } from './offlineCache'
 import { DEFAULT_CALENDAR_COLOR } from './colorUtils'
 import {
   TASK_COMPONENT,
@@ -43,13 +43,21 @@ export {
 } from '../ics/vtodo'
 export type { TaskFilter } from '../ics/vtodo'
 
-async function taskQuery(calendarUrl: string): Promise<string> {
+export const TASKS_PAGE_SIZE = 25
+
+const TASKS_CACHE_NAME = 'tasks.v2'
+const LEGACY_TASKS_CACHE_NAME = 'tasks'
+const COMPLETED_STATUS: TaskStatus = 'COMPLETED'
+
+async function taskQuery(calendarUrl: string, excludeStatus?: TaskStatus): Promise<string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/xml; charset=utf-8',
+    Depth: '1'
+  }
+  if (excludeStatus) headers['X-Planner-Task-Exclude'] = excludeStatus
   const resp = await davFetch(calendarUrl, {
     method: 'REPORT',
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      Depth: '1'
-    },
+    headers,
     body: buildTaskQueryBody()
   })
   if (!resp.ok && resp.status !== 207) {
@@ -68,17 +76,35 @@ export function useTasksService() {
   interface TasksCache {
     calendars: CalendarCollection[]
     tasks: Task[]
+    completedHasMore?: boolean
+    completedTotal?: number
+    completedOffset?: number
   }
 
-  const cached = cacheRead<TasksCache>('tasks')
+  const cached = cacheRead<TasksCache>(TASKS_CACHE_NAME)
   if (cached) {
     if (Array.isArray(cached.calendars)) calendars.value = cached.calendars
     if (Array.isArray(cached.tasks)) tasks.value = cached.tasks
   }
+  removeLegacyCache()
+  const completedHasMore = ref(cached?.completedHasMore === true)
+  const completedTotal = ref(Number(cached?.completedTotal) || 0)
+  const completedOffset = ref(Number(cached?.completedOffset) || 0)
+  const loadingMoreCompleted = ref(false)
   const hydratedFromCache = ref(calendars.value.length > 0)
 
+  function removeLegacyCache(): void {
+    if (import.meta.env.MODE !== 'test') cacheRemove(LEGACY_TASKS_CACHE_NAME)
+  }
+
   function persistCache(): void {
-    cacheWrite<TasksCache>('tasks', { calendars: calendars.value, tasks: tasks.value })
+    cacheWrite<TasksCache>(TASKS_CACHE_NAME, {
+      calendars: calendars.value,
+      tasks: tasks.value,
+      completedHasMore: completedHasMore.value,
+      completedTotal: completedTotal.value,
+      completedOffset: completedOffset.value
+    })
   }
 
   // Counter-backed `loading`: fetchTasks and fetchCalendars can
@@ -177,9 +203,10 @@ export function useTasksService() {
       await fetchCalendars()
 
       const parsed: Task[] = []
+      const reportCompleted: Task[] = []
       for (const calendar of calendars.value) {
         try {
-          const xml = await taskQuery(calendar.url)
+          const xml = await taskQuery(calendar.url, COMPLETED_STATUS)
           for (const resp of parseMultistatus(xml)) {
             if (resp.href.endsWith('/')) continue
             if (!resp.href.endsWith('.ics')) continue
@@ -190,7 +217,9 @@ export function useTasksService() {
             if (!icsData) continue
 
             const task = await parseVtodoToTask(icsData, calendar.url, objUrl, etag)
-            if (task) parsed.push(task)
+            if (!task) continue
+            if (task.status === COMPLETED_STATUS) reportCompleted.push(task)
+            else parsed.push(task)
           }
         } catch (err) {
           // One unavailable/deleted collection must not abort the loop.
@@ -199,8 +228,36 @@ export function useTasksService() {
           }`
           console.warn('[planner] fetchTasks: skipping calendar', calendar.url, err)
           // Keep what this list showed before: a transient failure must not blank it.
-          parsed.push(...tasks.value.filter((t) => t.calendarId === calendar.url))
+          parsed.push(
+            ...tasks.value.filter(
+              (t) => t.calendarId === calendar.url && t.status !== COMPLETED_STATUS
+            )
+          )
         }
+      }
+
+      const previousCompleted = tasks.value.filter((t) => t.status === COMPLETED_STATUS)
+      let completedPage: CompletedTaskPage | null = null
+      try {
+        completedPage = await fetchCompletedPage(
+          0,
+          Math.max(TASKS_PAGE_SIZE, previousCompleted.length)
+        )
+      } catch (err) {
+        console.warn('[planner] fetchCompletedPage failed:', err)
+      }
+      if (completedPage) {
+        parsed.push(...completedPage.items)
+        completedHasMore.value = completedPage.hasMore
+        completedTotal.value = completedPage.total
+        completedOffset.value = completedPage.nextOffset
+      } else {
+        const completedById = new Map<string, Task>()
+        for (const task of [...reportCompleted, ...previousCompleted]) {
+          completedById.set(task.id, task)
+        }
+        parsed.push(...completedById.values())
+        completedHasMore.value = false
       }
 
       tasks.value = applyLocalWrites(parsed)
@@ -213,6 +270,77 @@ export function useTasksService() {
     } finally {
       fetchesInFlight--
       if (fetchesInFlight === 0) writesDuringFetch.clear()
+      endOperation()
+    }
+  }
+
+  interface CompletedTaskPage {
+    items: Task[]
+    total: number
+    hasMore: boolean
+    nextOffset: number
+  }
+
+  async function fetchCompletedPage(
+    offset: number,
+    limit: number
+  ): Promise<CompletedTaskPage | null> {
+    if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
+    const state = getState('calendar')!
+    const origin = new URL(state.baseUrl).origin
+    const base = state.baseUrl.replace(/\/$/, '')
+    const url = `${base}/_tasks/query?status=${COMPLETED_STATUS}&limit=${limit}&offset=${offset}`
+    const resp = await davFetch(url, { headers: { Accept: 'application/json' } })
+    if (resp.status === 404 || resp.status === 405) return null
+    if (!resp.ok) throw new Error(`completed task page failed: ${resp.status}`)
+    const data = (await resp.json()) as {
+      items?: Array<{ href?: string; calendar?: string; etag?: string; ics?: string }>
+      total?: number
+      hasMore?: boolean
+    }
+    const rawItems = Array.isArray(data.items) ? data.items : []
+    const items: Task[] = []
+    for (const raw of rawItems) {
+      if (!raw.ics || !raw.href || !raw.calendar) continue
+      const calendarUrl = raw.calendar.startsWith('http')
+        ? raw.calendar
+        : `${origin}${raw.calendar}`
+      const href = raw.href.startsWith('http') ? raw.href : `${origin}${raw.href}`
+      const task = await parseVtodoToTask(raw.ics, calendarUrl, href, raw.etag)
+      if (task) items.push(task)
+    }
+    return {
+      items,
+      total: Number(data.total) || rawItems.length,
+      hasMore: data.hasMore === true,
+      nextOffset: offset + rawItems.length
+    }
+  }
+
+  async function loadMoreCompleted(): Promise<Task[]> {
+    if (!completedHasMore.value || loadingMoreCompleted.value) return []
+    loadingMoreCompleted.value = true
+    beginOperation()
+    try {
+      const page = await fetchCompletedPage(completedOffset.value, TASKS_PAGE_SIZE)
+      if (!page) {
+        completedHasMore.value = false
+        return []
+      }
+      const existingIds = new Set(tasks.value.map((task) => task.id))
+      const fresh = page.items.filter((task) => !existingIds.has(task.id))
+      tasks.value = [...tasks.value, ...fresh]
+      completedHasMore.value = page.hasMore
+      completedTotal.value = page.total
+      completedOffset.value = page.nextOffset
+      persistCache()
+      return fresh
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : String(err)
+      console.warn('[planner] loadMoreCompleted error:', err)
+      return []
+    } finally {
+      loadingMoreCompleted.value = false
       endOperation()
     }
   }
@@ -377,8 +505,12 @@ export function useTasksService() {
     hydratedFromCache,
     loading,
     error,
+    completedHasMore,
+    completedTotal,
+    loadingMoreCompleted,
     fetchCalendars,
     fetchTasks,
+    loadMoreCompleted,
     createTask,
     updateTask,
     setTaskStatus,

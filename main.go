@@ -102,6 +102,9 @@ func newMux(store *Store, auth *Authenticator) http.Handler {
 	mux.HandleFunc("/.well-known/carddav", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, cardPrefix+"/", http.StatusMovedPermanently)
 	})
+	mux.Handle(calPrefix+"/_tasks/query", auth.middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		handleTaskQuery(store, w, r)
+	})))
 	mux.Handle(calPrefix+"/", auth.middleware(calHandler))
 	mux.Handle(cardPrefix+"/", auth.middleware(cardHandler))
 	return mux

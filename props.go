@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/xml"
 	"errors"
 	"io"
@@ -48,6 +49,11 @@ func (d *davServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		d.handlePropfind(w, r)
 		return
 	case "REPORT":
+		if d.kind == kindCalendar {
+			if exclude := strings.ToUpper(strings.TrimSpace(r.Header.Get("X-Planner-Task-Exclude"))); exclude != "" {
+				r = r.WithContext(context.WithValue(r.Context(), taskExcludeKey, exclude))
+			}
+		}
 		if d.handleSyncReport(w, r) {
 			return
 		}
