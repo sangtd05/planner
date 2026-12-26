@@ -44,24 +44,7 @@
         <form class="modal-form task-drawer-form" @submit.prevent="onSubmit">
           <div class="task-drawer-body">
             <oc-text-input v-model="taskForm.title" :label="$gettext('Title')" />
-            <div ref="descriptionWrapRef" class="task-description" @input="resizeDescription">
-              <oc-textarea v-model="taskForm.description" :label="$gettext('Description')" />
-            </div>
-            <div v-if="descriptionLinks.length" class="task-description-links">
-              <span class="task-description-links-label">{{ $gettext('Links') }}</span>
-              <div class="task-description-links-list">
-                <a
-                  v-for="link in descriptionLinks"
-                  :key="link.href"
-                  :href="link.href"
-                  class="task-description-link"
-                  :title="$gettext('Ctrl+click to open in a new tab')"
-                  @click="onDescriptionLinkClick(link.href, $event)"
-                >
-                  {{ link.label }}
-                </a>
-              </div>
-            </div>
+            <TaskDescriptionEditor v-model="taskForm.description" />
 
             <div class="form-row">
               <div class="form-group">
@@ -148,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useModalA11y } from '../../composables/useModalA11y'
 import {
@@ -156,7 +139,7 @@ import {
   priorityLevelOf,
   type PriorityLevel
 } from '../../composables/useTasksView'
-import { extractTaskLinks, openTaskLink } from '../../composables/taskLinks'
+import TaskDescriptionEditor from './TaskDescriptionEditor.vue'
 import type { CalendarCollection, Task, TaskStatus } from '../../types'
 import '../../styles/modal.css'
 
@@ -188,7 +171,6 @@ const emit = defineEmits<{
 const { $gettext } = useGettext()
 
 const taskPanelRef = ref<HTMLElement | null>(null)
-const descriptionWrapRef = ref<HTMLElement | null>(null)
 useModalA11y(
   taskPanelRef,
   computed(() => props.open),
@@ -267,16 +249,9 @@ watch(
       resetForm()
     }
     initialSnapshot.value = JSON.stringify(currentFields())
-    nextTick(resizeDescription)
   },
   { immediate: true }
 )
-
-const descriptionLinks = computed(() => extractTaskLinks(taskForm.value.description))
-
-function onDescriptionLinkClick(href: string, event: MouseEvent) {
-  openTaskLink(href, event)
-}
 
 function onDueDateChange() {
   if (!taskForm.value.dueDate) taskForm.value.dueTime = ''
@@ -286,13 +261,6 @@ function formDue(): string | undefined {
   const { dueDate, dueTime } = taskForm.value
   if (!dueDate) return undefined
   return dueTime ? `${dueDate} ${dueTime}` : dueDate
-}
-
-function resizeDescription() {
-  const textarea = descriptionWrapRef.value?.querySelector('textarea')
-  if (!textarea) return
-  textarea.style.height = 'auto'
-  textarea.style.height = `${Math.max(160, textarea.scrollHeight + 2)}px`
 }
 
 function onSubmit() {
@@ -427,15 +395,6 @@ function saveAndClose() {
   background: var(--oc-role-surface-container-lowest, #ffffff);
   box-shadow: 0 0 0 3px rgba(32, 67, 79, 0.16);
 }
-.task-description :deep(textarea) {
-  display: block;
-  min-height: 160px;
-  resize: none;
-  overflow-y: hidden;
-  field-sizing: content;
-  line-height: 1.55;
-  font-family: inherit;
-}
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -530,44 +489,5 @@ function saveAndClose() {
     max-height: 100%;
     border-radius: 0;
   }
-}
-
-.task-description-links {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--oc-role-secondary, #20434f) 30%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 6%, transparent);
-}
-.task-description-links-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--oc-role-on-surface-variant, #40484c);
-}
-.task-description-links-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.task-description-link {
-  display: inline-flex;
-  max-width: 100%;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 14%, transparent);
-  color: var(--oc-role-secondary, #20434f);
-  font-size: 0.8rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.task-description-link:hover {
-  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 22%, transparent);
 }
 </style>

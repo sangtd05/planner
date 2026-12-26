@@ -24,7 +24,7 @@ msgstr ""
 
 #: src/components/calendar/EventDialog.vue:38
 #: src/components/ImportDialog.vue:52
-#: src/components/tasks/TaskDialog.vue:113
+#: src/components/tasks/TaskDialog.vue:96
 #: src/components/tools/BackupCard.vue:182
 #: src/components/tools/CalendarToolsCard.vue:10
 #: src/components/tools/DuplicateEventsCard.vue:21
@@ -139,7 +139,8 @@ msgstr ""
 
 #: src/components/calendar/EventDialog.vue:155
 #: src/components/calendar/EventDialog.vue:158
-#: src/components/tasks/TaskDialog.vue:48
+#: src/components/tasks/TaskDescriptionEditor.vue:4
+#: src/components/tasks/TaskDescriptionEditor.vue:12
 msgid "Description"
 msgstr ""
 
@@ -167,7 +168,7 @@ msgstr ""
 #: src/components/CollectionsCard.vue:99
 #: src/components/CollectionsCard.vue:348
 #: src/components/ContactDetail.vue:33
-#: src/components/tasks/TaskDialog.vue:130
+#: src/components/tasks/TaskDialog.vue:113
 #: src/composables/useContactsView.ts:284
 #: src/composables/useEventActions.ts:336
 #: src/composables/useTasksView.ts:477
@@ -185,7 +186,7 @@ msgstr ""
 #: src/components/CollectionsCard.vue:152
 #: src/components/contacts/ContactDialog.vue:216
 #: src/components/ImportDialog.vue:81
-#: src/components/tasks/TaskDialog.vue:134
+#: src/components/tasks/TaskDialog.vue:117
 #: src/components/tools/BackupCard.vue:110
 #: src/components/tools/ContactsToolsCard.vue:133
 #: src/components/tools/CsvDialog.vue:115
@@ -197,7 +198,7 @@ msgstr ""
 #: src/components/calendar/EventDialog.vue:237
 #: src/components/CollectionsCard.vue:159
 #: src/components/contacts/ContactDialog.vue:218
-#: src/components/tasks/TaskDialog.vue:141
+#: src/components/tasks/TaskDialog.vue:124
 msgid "Save"
 msgstr ""
 
@@ -1416,66 +1417,58 @@ msgid "New task"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:51
-msgid "Links"
-msgstr ""
-
-#: src/components/tasks/TaskDialog.vue:58
-msgid "Ctrl+click to open in a new tab"
-msgstr ""
-
-#: src/components/tasks/TaskDialog.vue:68
 msgid "Due date"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:78
+#: src/components/tasks/TaskDialog.vue:61
 msgid "Due time"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:91
+#: src/components/tasks/TaskDialog.vue:74
 msgid "Priority"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:103
+#: src/components/tasks/TaskDialog.vue:86
 #: src/views/Settings.vue:55
 msgid "Status"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:209
+#: src/components/tasks/TaskDialog.vue:191
 msgid "None"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:210
+#: src/components/tasks/TaskDialog.vue:192
 #: src/composables/useTasksView.ts:242
 msgid "Low"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:211
+#: src/components/tasks/TaskDialog.vue:193
 #: src/composables/useTasksView.ts:240
 msgid "Medium"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:212
+#: src/components/tasks/TaskDialog.vue:194
 #: src/composables/useTasksView.ts:238
 msgid "High"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:216
+#: src/components/tasks/TaskDialog.vue:198
 #: src/composables/useTasksView.ts:196
 msgid "To do"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:217
+#: src/components/tasks/TaskDialog.vue:199
 #: src/composables/useTasksView.ts:190
 msgid "In progress"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:218
+#: src/components/tasks/TaskDialog.vue:200
 #: src/composables/useTasksView.ts:192
 #: src/composables/useTasksView.ts:206
 msgid "Completed"
 msgstr ""
 
-#: src/components/tasks/TaskDialog.vue:219
+#: src/components/tasks/TaskDialog.vue:201
 #: src/composables/useTasksView.ts:194
 msgid "Cancelled"
 msgstr ""

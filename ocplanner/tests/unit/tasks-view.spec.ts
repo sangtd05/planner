@@ -483,6 +483,33 @@ describe('Tasks view', () => {
     ).toBe(true)
   })
 
+  it('highlights links inline in the description and opens them with Ctrl-click', async () => {
+    stubFetch()
+    const view = await mountLoaded()
+
+    await view.findAll('.task-main')[0].trigger('click')
+    await vi.waitFor(() => expect(view.find('.task-description-field').exists()).toBe(true), {
+      timeout: 10_000
+    })
+    expect(view.find('.task-description-links').exists()).toBe(false)
+    const field = view.find('.task-description-field')
+    ;(field.element as HTMLElement).textContent = 'xem https://example.com/a xong'
+    await field.trigger('input')
+    await vi.waitFor(() => expect(view.find('.task-description-link').exists()).toBe(true))
+
+    const link = view.find('.task-description-link')
+    expect(link.text()).toBe('https://example.com/a')
+    expect(link.attributes('data-href')).toBe('https://example.com/a')
+    expect(field.text()).toBe('xem https://example.com/a xong')
+
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    await link.trigger('click')
+    expect(open).not.toHaveBeenCalled()
+    await link.trigger('click', { ctrlKey: true })
+    expect(open).toHaveBeenCalledWith('https://example.com/a', '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
+
   it('changes task status from the edit panel', async () => {
     const calls = stubFetch()
     const view = await mountLoaded()

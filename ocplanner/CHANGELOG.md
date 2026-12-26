@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-26
+
+### Changed
+
+- Task description is now an inline editable field that detects http(s)/www links directly in the text, underlines and highlights only the link itself (no background blocks), and opens a link with Ctrl/Cmd+click. The separate Links section on the task panel was removed; Kanban card links follow the same underline-only style.
+
 ## [1.8.0] - 2026-12-26
 
 ### Added

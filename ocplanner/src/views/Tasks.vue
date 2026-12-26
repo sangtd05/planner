@@ -715,18 +715,13 @@ onMounted(loadInitial)
   color: var(--oc-role-on-surface-variant, #40484c);
 }
 .task-inline-link {
-  padding: 0 2px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 14%, transparent);
   color: var(--oc-role-secondary, #20434f);
   font-weight: 500;
   text-decoration: underline;
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 2px;
   cursor: pointer;
   overflow-wrap: anywhere;
-}
-.task-inline-link:hover {
-  background: color-mix(in srgb, var(--oc-role-secondary, #20434f) 22%, transparent);
 }
 .kanban-calendar {
   display: inline-flex;
