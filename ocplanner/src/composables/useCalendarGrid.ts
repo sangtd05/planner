@@ -41,6 +41,7 @@ import {
   type CalendarSettingsOptions
 } from '../settings/calendarViewOptions'
 import { formatDate, formatDateTime } from '../ics/datetime'
+import { lunarDateLabel } from '../ics/lunar'
 import type { CalendarCollection, CalendarEvent } from '../types'
 
 // ---------------------------------------------------------------------------
@@ -92,6 +93,7 @@ interface EcDragStartInfo {
 interface EcDatesSetInfo {
   start: Date
   end: Date
+  view?: { type?: string }
 }
 
 /** A drag/resize handed to the page, normalised to the model's wall clock. */
@@ -185,6 +187,41 @@ export function useCalendarGrid(cb: CalendarGridCallbacks): CalendarGrid {
     return mapped
   }
 
+  function clearWeekLunarHeader(root: HTMLElement) {
+    for (const span of root.querySelectorAll<HTMLElement>('.ec-lunar-date')) {
+      const time = span.closest<HTMLTimeElement>('time[datetime]')
+      if (time) delete time.dataset.lunarFor
+      const previous = span.previousSibling
+      if (previous?.nodeType === Node.TEXT_NODE && previous.textContent === ' ') previous.remove()
+      span.remove()
+    }
+  }
+
+  function applyWeekLunarHeader(view: { type?: string } | null | undefined) {
+    const root = calendarEl.value
+    if (!root) return
+    if (view?.type !== 'timeGridWeek') {
+      clearWeekLunarHeader(root)
+      return
+    }
+    for (const time of root.querySelectorAll<HTMLTimeElement>('.ec-col-head time[datetime]')) {
+      const iso = time.getAttribute('datetime')?.slice(0, 10)
+      if (!iso) continue
+      let span = time.querySelector<HTMLElement>('.ec-lunar-date')
+      if (span && time.dataset.lunarFor === iso) continue
+      const label = lunarDateLabel(iso)
+      if (!label) continue
+      if (!span) {
+        time.append(document.createTextNode(' '))
+        span = document.createElement('span')
+        span.className = 'ec-lunar-date'
+        time.append(span)
+      }
+      span.textContent = label
+      time.dataset.lunarFor = iso
+    }
+  }
+
   function applyEventDensity(view: { type?: string } | null | undefined) {
     lastView = view ?? lastView
     const root = calendarEl.value
@@ -194,6 +231,7 @@ export function useCalendarGrid(cb: CalendarGridCallbacks): CalendarGrid {
     for (const el of root.querySelectorAll<HTMLElement>('.ec-event')) {
       tagEventElement(el, timeGrid)
     }
+    applyWeekLunarHeader(view)
   }
 
   /** Calendar display name for the tooltip line. */
@@ -297,10 +335,13 @@ export function useCalendarGrid(cb: CalendarGridCallbacks): CalendarGrid {
       },
       datesSet: (info: EcDatesSetInfo) => {
         cb.onDatesSet({ start: info.start, end: info.end })
+        requestAnimationFrame(() => applyEventDensity(info.view ?? lastView))
       },
       headerToolbar: desktopToolbar
     })
     applyHeaderToolbar()
+    lastView = { type: cb.getViewOptions().view }
+    requestAnimationFrame(() => applyEventDensity(lastView))
     toolbarMq.addEventListener('change', applyHeaderToolbar)
     // One observer on the grid root: a container resize (or a font/zoom change)
     // can change the blocks' pixel height, so re-measure the density modes.

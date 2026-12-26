@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
+### Added
+
+- Week view day headers now show the Vietnamese lunar date in parentheses, e.g. `MON 21/12 (13/11)`; month, day and agenda views stay unchanged.
+
 ## [1.6.0] - 2026-12-26
 
 ### Added

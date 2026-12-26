@@ -541,6 +541,27 @@ describe('Calendar toolbar structure', () => {
   })
 })
 
+describe('Calendar week lunar dates', () => {
+  it('adds lunar dates to week headers only', async () => {
+    stubFetch()
+    const view = await mountCalendar()
+    const root = view.find('.ec-calendar').element as HTMLElement
+    root.innerHTML =
+      '<div class="ec-col-head"><time datetime="2026-12-21">MON 21/12</time></div>' +
+      '<div class="ec-col-head"><time datetime="2026-12-27">SUN 27/12</time></div>'
+    const options = createdOptions() as {
+      eventAllUpdated: (info: { view: { type: string } }) => void
+    }
+    options.eventAllUpdated({ view: { type: 'timeGridWeek' } })
+    expect(
+      Array.from(root.querySelectorAll('.ec-col-head time')).map((t) => t.textContent)
+    ).toEqual(['MON 21/12 (13/11)', 'SUN 27/12 (19/11)'])
+
+    options.eventAllUpdated({ view: { type: 'dayGridMonth' } })
+    expect(root.querySelectorAll('.ec-lunar-date')).toHaveLength(0)
+  })
+})
+
 describe('Calendar ?open deep link', () => {
   it('?open= opens the event and jumps to its date', async () => {
     stubFetch()
