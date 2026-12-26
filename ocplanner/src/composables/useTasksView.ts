@@ -97,7 +97,7 @@ export interface TasksViewState {
   formatDue: (due: string) => string
   priorityLabel: (priority: number) => string
   toggleComplete: (task: Task) => Promise<void>
-  moveTask: (task: Task, status: TaskStatus) => Promise<void>
+  moveTask: (task: Task, status: TaskStatus) => Promise<boolean>
   openCreateDialog: () => void
   openEditDialog: (task: Task) => void
   closeDialog: () => void
@@ -138,6 +138,7 @@ export function useTasksView(): TasksViewState {
   const {
     calendars,
     tasks,
+    hydratedFromCache,
     loading,
     error,
     fetchCalendars,
@@ -157,6 +158,13 @@ export function useTasksView(): TasksViewState {
   const viewMode = ref<TaskViewMode>(readViewMode())
   const selectedCalendarUrl = ref('')
   const initialized = ref(false)
+  if (hydratedFromCache.value && calendars.value.length > 0) {
+    selectedCalendarUrl.value = preferredCollectionUrl(
+      settings.value.tasks.defaultCalendar,
+      calendars.value
+    )
+    initialized.value = true
+  }
   const showDialog = ref(false)
   const editMode = ref(false)
   const editingTask = ref<Task | null>(null)
@@ -331,15 +339,16 @@ export function useTasksView(): TasksViewState {
     showTaskUpdateError()
   }
 
-  async function moveTask(task: Task, status: TaskStatus) {
-    if (task.status === status) return
+  async function moveTask(task: Task, status: TaskStatus): Promise<boolean> {
+    if (task.status === status) return true
     const ok = await setTaskStatus(task, status)
     if (ok) {
       showMessage({ title: $gettext('Task updated') })
       refreshReminders()
-      return
+      return true
     }
     showTaskUpdateError()
+    return false
   }
 
   function openCreateDialog() {

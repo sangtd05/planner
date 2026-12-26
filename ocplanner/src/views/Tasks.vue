@@ -165,10 +165,8 @@
             v-for="column in kanbanColumns"
             :key="column.status"
             class="kanban-column"
-            :class="{ 'is-drag-over': dragOverStatus === column.status }"
             :data-status="column.status"
-            @dragover.prevent="onDragOver(column.status)"
-            @dragleave="onDragLeave(column.status)"
+            @dragover.prevent="onDragOver($event)"
             @drop.prevent="onDrop(column.status, $event)"
           >
             <header class="kanban-column-header">
@@ -181,7 +179,7 @@
                 v-for="task in column.tasks"
                 :key="task.id"
                 class="kanban-card"
-                :class="{ 'is-completed': isDone(task), 'is-dragging': dragTaskId === task.id }"
+                :class="{ 'is-completed': isDone(task) }"
                 draggable="true"
                 @dragstart="onDragStart(task, $event)"
                 @dragend="onDragEnd"
@@ -262,7 +260,7 @@
  * `useTasksView`, the task form dialog in `components/tasks/TaskDialog.vue`.
  * The rendered DOM, classes and e2e selectors are unchanged.
  */
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useTasksView } from '../composables/useTasksView'
 import ConnectionGate from '../components/ConnectionGate.vue'
@@ -308,8 +306,7 @@ const {
   onDeleteFromDialog
 } = useTasksView()
 
-const dragTaskId = ref<string | null>(null)
-const dragOverStatus = ref<TaskStatus | null>(null)
+let dragTaskId: string | null = null
 
 function calendarName(url: string): string {
   return (
@@ -325,7 +322,7 @@ function calendarColor(url: string): string {
 }
 
 function onDragStart(task: Task, event: DragEvent) {
-  dragTaskId.value = task.id
+  dragTaskId = task.id
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', task.id)
@@ -333,22 +330,16 @@ function onDragStart(task: Task, event: DragEvent) {
 }
 
 function onDragEnd() {
-  dragTaskId.value = null
-  dragOverStatus.value = null
+  dragTaskId = null
 }
 
-function onDragOver(status: TaskStatus) {
-  dragOverStatus.value = status
-}
-
-function onDragLeave(status: TaskStatus) {
-  if (dragOverStatus.value === status) dragOverStatus.value = null
+function onDragOver(event: DragEvent) {
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
 }
 
 async function onDrop(status: TaskStatus, event: DragEvent) {
-  const id = dragTaskId.value || event.dataTransfer?.getData('text/plain')
-  dragTaskId.value = null
-  dragOverStatus.value = null
+  const id = dragTaskId || event.dataTransfer?.getData('text/plain')
+  dragTaskId = null
   if (!id) return
   const task = tasks.value.find((entry) => entry.id === id)
   if (task) await moveTask(task, status)
@@ -358,9 +349,8 @@ async function onStatusSelect(task: Task, event: Event) {
   const select = event.target as HTMLSelectElement
   const status = select.value as TaskStatus
   if (status === task.status) return
-  const previous = task.status
-  await moveTask(task, status)
-  if (task.status === previous) select.value = previous
+  const ok = await moveTask(task, status)
+  if (!ok) select.value = task.status
 }
 
 onMounted(loadInitial)
@@ -535,10 +525,6 @@ onMounted(loadInitial)
   background: var(--oc-role-surface-container-low, #f2f4f5);
   overflow: hidden;
 }
-.kanban-column.is-drag-over {
-  outline: 2px dashed var(--oc-role-secondary, #20434f);
-  outline-offset: -2px;
-}
 .kanban-column-header {
   display: flex;
   align-items: center;
@@ -572,9 +558,10 @@ onMounted(loadInitial)
   border-radius: 8px;
   background: var(--oc-role-surface-container-lowest, #ffffff);
   cursor: grab;
+  user-select: none;
 }
-.kanban-card.is-dragging {
-  opacity: 0.5;
+.kanban-card:active {
+  cursor: grabbing;
 }
 .kanban-card.is-completed .kanban-card-title {
   text-decoration: line-through;

@@ -64,6 +64,7 @@ export function useContactsView(): ContactsViewState {
   const {
     addressBooks,
     contacts,
+    hydratedBookUrl,
     filteredContacts,
     loading,
     error,
@@ -92,6 +93,16 @@ export function useContactsView(): ContactsViewState {
   const selectedAddressBook = ref<AddressBook | null>(null)
   const selectedContact = ref<Contact | null>(null)
   const initialized = ref(false)
+  if (hydratedBookUrl.value && addressBooks.value.length > 0) {
+    const preferred =
+      existingCollectionUrl(settings.value.contacts.defaultAddressBook, addressBooks.value) ||
+      addressBooks.value[0].url
+    if (preferred === hydratedBookUrl.value) {
+      selectedAddressBook.value =
+        addressBooks.value.find((book) => book.url === preferred) || addressBooks.value[0]
+      initialized.value = true
+    }
+  }
   const showDialog = ref(false)
   const editMode = ref(false)
   const editingContact = ref<Contact | null>(null)

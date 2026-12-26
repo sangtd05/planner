@@ -6,6 +6,7 @@ vi.mock('@opencloud-eu/web-pkg', () => ({
 }))
 
 import { resetDAVClient } from '../../src/composables/useDAVClient'
+import { cacheWrite, setCacheStorageForTests } from '../../src/composables/offlineCache'
 import {
   buildTaskQueryBody,
   buildTodoIcs,
@@ -24,6 +25,7 @@ import type { Task } from '../../src/types'
 afterEach(() => {
   vi.unstubAllGlobals()
   resetDAVClient()
+  setCacheStorageForTests(undefined)
 })
 
 // ── Fixtures authored the way other clients write them ──────────────────────
@@ -779,6 +781,42 @@ describe('useTasksService discovery', () => {
     expect(found[0].color).toBe('#FF0000FF')
     // Colour from the Apple namespace wins over the empty CalDAV 404 propstat.
     expect(found[1].color).toBe('#00FF00FF')
+  })
+
+  it('hydrates cached calendars and tasks before any network request', async () => {
+    const map = new Map<string, string>()
+    setCacheStorageForTests({
+      get length() {
+        return map.size
+      },
+      clear: () => map.clear(),
+      getItem: (key: string) => map.get(key) ?? null,
+      key: (index: number) => [...map.keys()][index] ?? null,
+      removeItem: (key: string) => map.delete(key),
+      setItem: (key: string, value: string) => map.set(key, value)
+    } as Storage)
+    const cachedTask = (await parseVtodoToTask(APPLE_ICS, CAL_TASKS))!
+    cacheWrite('tasks', {
+      calendars: [
+        {
+          url: CAL_TASKS,
+          displayName: 'Tasks',
+          color: '#FF0000FF',
+          description: '',
+          ctag: '1'
+        }
+      ],
+      tasks: [cachedTask]
+    })
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const service = useTasksService()
+
+    expect(service.hydratedFromCache.value).toBe(true)
+    expect(service.calendars.value.map((c) => c.url)).toEqual([CAL_TASKS])
+    expect(service.tasks.value.map((t) => t.id)).toEqual(['apple-reminder-1'])
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
 

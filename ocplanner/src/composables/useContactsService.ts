@@ -9,6 +9,7 @@ import { ref, computed, type Ref } from 'vue'
 import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
 import { postBulkImport, type BulkImportCounts } from './importBulk'
 import { createCollection, formatIfMatch } from './useCalendarService'
+import { cacheRead, cacheWrite } from './offlineCache'
 import { davPropData, davPropText, parseMultistatus } from './davXml'
 import { discoverCollections } from './davCollections'
 import { parseVcard, buildVcard, patchVcard } from '../vcard/vcard'
@@ -53,6 +54,29 @@ export function useContactsService() {
   const contacts: Ref<Contact[]> = ref([])
   const error: Ref<string | null> = ref(null)
   const searchQuery = ref('')
+
+  interface ContactsCache {
+    books: AddressBook[]
+    bookUrl: string
+    contacts: Contact[]
+  }
+
+  const cached = cacheRead<ContactsCache>('contacts')
+  let activeBookUrl = ''
+  if (cached) {
+    if (Array.isArray(cached.books)) addressBooks.value = cached.books
+    if (Array.isArray(cached.contacts)) contacts.value = cached.contacts
+    activeBookUrl = typeof cached.bookUrl === 'string' ? cached.bookUrl : ''
+  }
+  const hydratedBookUrl = ref(activeBookUrl)
+
+  function persistCache(): void {
+    cacheWrite<ContactsCache>('contacts', {
+      books: addressBooks.value,
+      bookUrl: activeBookUrl,
+      contacts: contacts.value
+    })
+  }
 
   // Counter-backed like useCalendarService: several address books can be
   // fetched at once, so a boolean would report "done" after the first one.
@@ -102,7 +126,7 @@ export function useContactsService() {
       // Shared discovery (`davCollections`): resourcetype + displayname, one
       // PROPFIND per home set, only <addressbook/> collections come back.
       const books: AddressBook[] = (
-        await discoverCollections('addressbook', (state.homeUrl || state.principalUrl), { origin })
+        await discoverCollections('addressbook', state.homeUrl || state.principalUrl, { origin })
       ).map((collection) => ({
         url: collection.url,
         displayName: collection.displayName || 'Contacts',
@@ -118,6 +142,7 @@ export function useContactsService() {
       }
 
       addressBooks.value = books
+      persistCache()
       return books
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -159,6 +184,9 @@ export function useContactsService() {
       }
 
       contacts.value = parsed
+      activeBookUrl = addressBookUrl
+      hydratedBookUrl.value = addressBookUrl
+      persistCache()
       return parsed
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -191,6 +219,9 @@ export function useContactsService() {
       const etag = resp.headers.get('ETag') || undefined
       const created: Contact = { ...(contact as Contact), rawVcard: vcard, href: url, etag }
       contacts.value.push(created)
+      activeBookUrl = addressBookUrl
+      hydratedBookUrl.value = addressBookUrl
+      persistCache()
       return created
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -227,7 +258,10 @@ export function useContactsService() {
     }
   }
 
-  async function importContactsBulk(addressBookUrl: string, items: string[]): Promise<BulkImportCounts | null> {
+  async function importContactsBulk(
+    addressBookUrl: string,
+    items: string[]
+  ): Promise<BulkImportCounts | null> {
     if (!(await ensureReady('contacts'))) return null
     return postBulkImport(addressBookUrl, items)
   }
@@ -261,6 +295,7 @@ export function useContactsService() {
           rawVcard: vcard,
           etag: resp.headers.get('ETag') || contact.etag
         }
+      persistCache()
       return true
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -283,6 +318,7 @@ export function useContactsService() {
       }
       if (!resp.ok) throw new Error(`DELETE failed: ${resp.status}`)
       contacts.value = contacts.value.filter((c) => c.id !== contact.id)
+      persistCache()
       return true
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -293,6 +329,7 @@ export function useContactsService() {
   return {
     addressBooks,
     contacts,
+    hydratedBookUrl,
     filteredContacts,
     loading,
     error,

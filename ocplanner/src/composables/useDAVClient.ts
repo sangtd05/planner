@@ -99,6 +99,11 @@ export function resetDAVClient(): void {
   }
   isReady.value = false
   error.value = null
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(DAV_USER_STORAGE_KEY)
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 /**
@@ -325,6 +330,27 @@ export function davResourceName(uid: string | undefined | null): Promise<string>
  * principal URL beyond the DAV base path. Falls back to `'shared'` before
  * discovery has run (two accounts then share only the very first batch).
  */
+const DAV_USER_STORAGE_KEY = 'planner.davUserId'
+
+function loadStoredDavUserId(): string {
+  try {
+    return typeof localStorage === 'undefined'
+      ? ''
+      : localStorage.getItem(DAV_USER_STORAGE_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+function rememberDavUserId(userId: string): void {
+  if (import.meta.env.MODE === 'test' || !userId || userId === 'shared') return
+  try {
+    localStorage.setItem(DAV_USER_STORAGE_KEY, userId)
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function davUserId(): string {
   for (const service of ['calendar', 'contacts'] as const) {
     const state = states[service].value
@@ -339,7 +365,7 @@ export function davUserId(): string {
       // ignore and try the next service
     }
   }
-  return 'shared'
+  return loadStoredDavUserId() || 'shared'
 }
 
 export function useDAVClient() {
@@ -368,8 +394,7 @@ export function useDAVClient() {
         service === 'calendar'
           ? '<c:calendar-home-set xmlns:c="urn:ietf:params:xml:ns:caldav"/>'
           : '<card:addressbook-home-set xmlns:card="urn:ietf:params:xml:ns:carddav"/>'
-      const homeLocalName =
-        service === 'calendar' ? 'calendar-home-set' : 'addressbook-home-set'
+      const homeLocalName = service === 'calendar' ? 'calendar-home-set' : 'addressbook-home-set'
       try {
         const homeXml = await propfind(principalUrl, homeProp, '0')
         const homeHref = parseHomeSet(homeXml, homeLocalName)
@@ -388,6 +413,7 @@ export function useDAVClient() {
       ready[service].value = true
       isReady.value = ready.calendar.value || ready.contacts.value
       error.value = null
+      rememberDavUserId(davUserId())
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       console.error(`[planner] ${service} DAV init failed:`, message, err)

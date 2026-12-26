@@ -7,6 +7,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- Browser cache in localStorage for tasks, calendar events and contacts: the previous data renders immediately on open while a background refresh updates it. Writing, moving and deleting items updates the cache too.
+
+### Fixed
+
+- Dragging a newly created Kanban card to another column no longer freezes the page: drag handlers no longer trigger reactive DOM updates while the native drag is active.
+- A Kanban status select now reverts to the previous status when the server update fails.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added

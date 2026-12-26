@@ -18,6 +18,7 @@ import { useCollectionSync } from './useCollectionSync'
 import { useBirthdaySync } from './useBirthdaySync'
 import { discoverCollections, supportsComponent } from './davCollections'
 import { computeLoadedRange, mergeRefreshedEvents } from './calendarViewUtils'
+import { cacheRead, cacheWrite } from './offlineCache'
 import type { CalendarCollection, CalendarEvent } from '../types'
 
 /** Component a calendar must accept to be listed in the Calendar app. */
@@ -50,6 +51,38 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
   // Window of event data currently loaded from the server (time-bounded REPORT).
   const loadedRange = ref<{ start: Date; end: Date } | null>(null)
 
+  interface CalendarEventsCache {
+    calendars: CalendarCollection[]
+    rawEvents: CalendarEvent[]
+    events: CalendarEvent[]
+    range: { start: string; end: string } | null
+  }
+
+  const cached = cacheRead<CalendarEventsCache>('calendarEvents')
+  if (cached) {
+    if (Array.isArray(cached.calendars)) calendars.value = cached.calendars
+    if (Array.isArray(cached.rawEvents)) rawEvents.value = cached.rawEvents
+    if (Array.isArray(cached.events)) events.value = cached.events
+    if (cached.range) {
+      loadedRange.value = {
+        start: new Date(cached.range.start),
+        end: new Date(cached.range.end)
+      }
+    }
+    if (calendars.value.length > 0) initialized.value = true
+  }
+
+  function persistCache(): void {
+    cacheWrite<CalendarEventsCache>('calendarEvents', {
+      calendars: calendars.value,
+      rawEvents: rawEvents.value,
+      events: events.value,
+      range: loadedRange.value
+        ? { start: loadedRange.value.start.toISOString(), end: loadedRange.value.end.toISOString() }
+        : null
+    })
+  }
+
   /**
    * fetchCalendars lists every calendar collection; keep only those whose
    * supported-calendar-component-set accepts VEVENT (an absent set means the
@@ -61,7 +94,11 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
     if (!state || cals.length === 0) return calendars.value
     try {
       const origin = new URL(state.baseUrl).origin
-      const discovered = await discoverCollections('calendar', (state.homeUrl || state.principalUrl), { origin })
+      const discovered = await discoverCollections(
+        'calendar',
+        state.homeUrl || state.principalUrl,
+        { origin }
+      )
       const eventUrls = new Set(
         discovered
           .filter((collection) => supportsComponent(collection, EVENT_COMPONENT))
@@ -97,6 +134,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
     const { start: rangeStart, end: rangeEnd } = getExpansionRange()
     events.value = await expandRecurringEvents(allEvents, rangeStart, rangeEnd)
     initialized.value = true
+    persistCache()
 
     // Baseline the change markers after the initial load, so the poll (and the
     // first focus check) compares against what is actually on screen.
@@ -142,6 +180,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
     rawEvents.value = allEvents
     const { start: rangeStart, end: rangeEnd } = getExpansionRange()
     events.value = await expandRecurringEvents(allEvents, rangeStart, rangeEnd)
+    persistCache()
   }
 
   // Refetch when the user navigates outside the loaded window.

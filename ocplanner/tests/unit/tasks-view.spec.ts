@@ -393,8 +393,7 @@ describe('Tasks view', () => {
     await card.trigger('dragstart', { dataTransfer: transfer })
 
     const column = view.find('.kanban-column[data-status="IN-PROCESS"]')
-    await column.trigger('dragover')
-    expect(column.classes()).toContain('is-drag-over')
+    await column.trigger('dragover', { dataTransfer: transfer })
     await column.trigger('drop', { dataTransfer: transfer })
 
     await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1), {

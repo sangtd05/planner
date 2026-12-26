@@ -16,6 +16,7 @@ import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
 import { davPropData, davPropText, parseMultistatus } from './davXml'
 import { discoverCollections, supportsComponent } from './davCollections'
 import { formatIfMatch } from './useCalendarService'
+import { cacheRead, cacheWrite } from './offlineCache'
 import { DEFAULT_CALENDAR_COLOR } from './colorUtils'
 import {
   TASK_COMPONENT,
@@ -64,6 +65,22 @@ export function useTasksService() {
   const tasks: Ref<Task[]> = ref([])
   const error: Ref<string | null> = ref(null)
 
+  interface TasksCache {
+    calendars: CalendarCollection[]
+    tasks: Task[]
+  }
+
+  const cached = cacheRead<TasksCache>('tasks')
+  if (cached) {
+    if (Array.isArray(cached.calendars)) calendars.value = cached.calendars
+    if (Array.isArray(cached.tasks)) tasks.value = cached.tasks
+  }
+  const hydratedFromCache = ref(calendars.value.length > 0)
+
+  function persistCache(): void {
+    cacheWrite<TasksCache>('tasks', { calendars: calendars.value, tasks: tasks.value })
+  }
+
   // Counter-backed `loading`: fetchTasks and fetchCalendars can
   // overlap (views and the reminder loop), so a plain boolean would report
   // "done" the moment the *first* call finished.
@@ -110,6 +127,7 @@ export function useTasksService() {
       }
 
       calendars.value = found
+      persistCache()
       return found
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -186,6 +204,7 @@ export function useTasksService() {
       }
 
       tasks.value = applyLocalWrites(parsed)
+      persistCache()
       return tasks.value
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -227,6 +246,7 @@ export function useTasksService() {
       }
       tasks.value.push(created)
       recordLocalWrite(created.id, created)
+      persistCache()
       return created
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -242,6 +262,7 @@ export function useTasksService() {
     const idx = tasks.value.findIndex((t) => t.id === task.id)
     if (idx !== -1) tasks.value[idx] = next
     recordLocalWrite(next.id, next)
+    persistCache()
     return next
   }
 
@@ -341,6 +362,7 @@ export function useTasksService() {
 
       tasks.value = tasks.value.filter((t) => t.id !== task.id)
       recordLocalWrite(task.id, null)
+      persistCache()
       return true
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -352,6 +374,7 @@ export function useTasksService() {
   return {
     calendars,
     tasks,
+    hydratedFromCache,
     loading,
     error,
     fetchCalendars,
