@@ -26,7 +26,7 @@ const COMPOSE_FILE_LINE = 'COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml
  * opencloud-compose so a missing file can be recreated exactly.
  */
 const PROXY_ROUTES_YAML = `- type: regex
-  endpoint: '^/dav/(cal|card)/'
+  endpoint: '^/dav/(cal|card|pal)/'
   backend: https://mail.sangtd.net
   unprotected: true
 - endpoint: /.well-known/caldav

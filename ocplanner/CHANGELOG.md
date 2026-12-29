@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.9] - 2026-12-29
+
+### Fixed
+
+- Route Stalwart's `/dav/pal/` principal path through the proxy as well, so calendar-home-set discovery and settings work.
+
 ## [1.11.8] - 2026-12-29
 
 ### Fixed
