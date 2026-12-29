@@ -73,15 +73,15 @@ function mountSection(component: unknown): VueWrapper {
 }
 
 const ORIGIN = 'http://localhost:3000'
-const CALENDAR_URL = `${ORIGIN}/caldav/user-1/personal/`
-const ADDRESS_BOOK_URL = `${ORIGIN}/carddav/user-1/personal/`
+const CALENDAR_URL = `${ORIGIN}/dav/cal/user-1/personal/`
+const ADDRESS_BOOK_URL = `${ORIGIN}/dav/card/user-1/personal/`
 
 const principalXml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/caldav/</d:href>
+    <d:href>/dav/cal/</d:href>
     <d:propstat>
-      <d:prop><d:current-user-principal><d:href>/caldav/user-1/</d:href></d:current-user-principal></d:prop>
+      <d:prop><d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal></d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>

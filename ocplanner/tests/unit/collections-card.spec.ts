@@ -6,15 +6,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 const mockState = vi.hoisted(() => ({
   calendarsRef: null as any,
   addressBooksRef: null as any,
-  principal: 'https://cloud.example/caldav/user-1/'
+  principal: 'https://cloud.example/dav/cal/user-1/'
 }))
 
 const fns = vi.hoisted(() => ({
   renameCollection: vi.fn(async () => undefined),
   setCollectionColor: vi.fn(async () => undefined),
   deleteCollection: vi.fn(async () => undefined),
-  createCalendar: vi.fn(async () => 'https://cloud.example/caldav/user-1/new/'),
-  createAddressBook: vi.fn(async () => 'https://cloud.example/carddav/user-1/new/'),
+  createCalendar: vi.fn(async () => 'https://cloud.example/dav/cal/user-1/new/'),
+  createAddressBook: vi.fn(async () => 'https://cloud.example/dav/card/user-1/new/'),
   isBirthdaySyncEnabled: vi.fn(() => true),
   setBirthdaySyncEnabled: vi.fn(),
   dispatchModal: vi.fn(),
@@ -109,21 +109,21 @@ const OcButtonStub = defineComponent({
 })
 
 const CALENDAR = {
-  url: 'https://cloud.example/caldav/user-1/personal/',
+  url: 'https://cloud.example/dav/cal/user-1/personal/',
   displayName: 'Personal',
   color: '#00677FFF',
   description: '',
   ctag: ''
 }
 const BIRTHDAYS = {
-  url: 'https://cloud.example/caldav/user-1/birthdays/',
+  url: 'https://cloud.example/dav/cal/user-1/birthdays/',
   displayName: 'Birthdays',
   color: '#C41E3AFF',
   description: '',
   ctag: ''
 }
 const BOOK = {
-  url: 'https://cloud.example/carddav/user-1/contacts/',
+  url: 'https://cloud.example/dav/card/user-1/contacts/',
   displayName: 'Contacts',
   description: '',
   ctag: ''

@@ -58,20 +58,20 @@ describe('DAV client helpers', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:">
         <d:response>
-          <d:href>/caldav/</d:href>
+          <d:href>/dav/cal/</d:href>
           <d:propstat>
             <d:prop>
               <d:current-user-principal>
-                <d:href>/caldav/user-1/</d:href>
+                <d:href>/dav/cal/user-1/</d:href>
               </d:current-user-principal>
             </d:prop>
           </d:propstat>
         </d:response>
       </d:multistatus>`
 
-    expect(parseCurrentUserPrincipal(xml)).toBe('/caldav/user-1/')
-    expect(resolveDavUrl('https://cloud.example/caldav', '/caldav/user-1/')).toBe(
-      'https://cloud.example/caldav/user-1/'
+    expect(parseCurrentUserPrincipal(xml)).toBe('/dav/cal/user-1/')
+    expect(resolveDavUrl('https://cloud.example/dav/cal', '/dav/cal/user-1/')).toBe(
+      'https://cloud.example/dav/cal/user-1/'
     )
   })
 })
@@ -81,7 +81,7 @@ describe('Calendar DAV service helpers', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:cs="urn:ietf:params:xml:ns:caldav">
         <d:response>
-          <d:href>/caldav/user/default/</d:href>
+          <d:href>/dav/cal/user/default/</d:href>
           <d:propstat>
             <d:prop>
               <d:displayname>Default Calendar</d:displayname>
@@ -95,13 +95,13 @@ describe('Calendar DAV service helpers', () => {
     const responses = parseMultistatus(xml)
 
     expect(responses).toHaveLength(1)
-    expect(responses[0].href).toBe('/caldav/user/default/')
+    expect(responses[0].href).toBe('/dav/cal/user/default/')
     expect(davPropText(responses[0].el, 'displayname')).toBe('Default Calendar')
   })
 
   it('preserves DAV ETags for If-Match headers', () => {
     const xml = `<d:multistatus xmlns:d="DAV:"><d:response>
-      <d:href>/caldav/user/default/e.ics</d:href>
+      <d:href>/dav/cal/user/default/e.ics</d:href>
       <d:propstat><d:prop><d:getetag>"radicale-etag"</d:getetag></d:prop></d:propstat>
     </d:response></d:multistatus>`
 
@@ -123,7 +123,7 @@ describe('Calendar DAV service helpers', () => {
     expect(ics).toMatch(/DTSTART;TZID=[^:]+:20260607T100000/)
     expect(ics).toMatch(/DTEND;TZID=[^:]+:20260607T110000/)
 
-    const event = await parseIcsToEvent(ics, 'https://cloud.example/caldav/user/default/')
+    const event = await parseIcsToEvent(ics, 'https://cloud.example/dav/cal/user/default/')
 
     expect(event).toMatchObject({
       id: 'event-1',
@@ -140,7 +140,7 @@ describe('Contacts DAV service helpers', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
         <d:response>
-          <d:href>/carddav/user/default/</d:href>
+          <d:href>/dav/card/user/default/</d:href>
           <d:propstat>
             <d:prop>
               <d:displayname>Contacts</d:displayname>
@@ -153,7 +153,7 @@ describe('Contacts DAV service helpers', () => {
     const responses = parseMultistatus(xml)
 
     expect(responses).toHaveLength(1)
-    expect(responses[0].href).toBe('/carddav/user/default/')
+    expect(responses[0].href).toBe('/dav/card/user/default/')
     expect(davPropText(responses[0].el, 'displayname')).toBe('Contacts')
   })
 
@@ -243,15 +243,15 @@ describe('first-run collection creation', () => {
       const requestUrl = String(url)
       const method = init?.method ?? 'GET'
 
-      if (method === 'PROPFIND' && requestUrl.endsWith('/caldav/')) {
+      if (method === 'PROPFIND' && requestUrl.endsWith('/dav/cal/')) {
         return xmlResponse(`<?xml version="1.0"?>
           <d:multistatus xmlns:d="DAV:">
             <d:response>
-              <d:href>/caldav/</d:href>
+              <d:href>/dav/cal/</d:href>
               <d:propstat>
                 <d:prop>
                   <d:current-user-principal>
-                    <d:href>/caldav/user-1/</d:href>
+                    <d:href>/dav/cal/user-1/</d:href>
                   </d:current-user-principal>
                 </d:prop>
               </d:propstat>
@@ -259,17 +259,17 @@ describe('first-run collection creation', () => {
           </d:multistatus>`)
       }
 
-      if (method === 'PROPFIND' && requestUrl.endsWith('/caldav/user-1/')) {
+      if (method === 'PROPFIND' && requestUrl.endsWith('/dav/cal/user-1/')) {
         return xmlResponse(`<?xml version="1.0"?>
           <d:multistatus xmlns:d="DAV:">
             <d:response>
-              <d:href>/caldav/user-1/</d:href>
+              <d:href>/dav/cal/user-1/</d:href>
               <d:propstat><d:prop><d:displayname>User</d:displayname></d:prop></d:propstat>
             </d:response>
           </d:multistatus>`)
       }
 
-      if (method === 'MKCOL' && requestUrl.endsWith('/caldav/user-1/default-calendar/')) {
+      if (method === 'MKCOL' && requestUrl.endsWith('/dav/cal/user-1/default-calendar/')) {
         return new Response('', { status: 201 })
       }
 
@@ -282,7 +282,7 @@ describe('first-run collection creation', () => {
 
     expect(calendars).toEqual([
       {
-        url: 'http://localhost:3000/caldav/user-1/default-calendar/',
+        url: 'http://localhost:3000/dav/cal/user-1/default-calendar/',
         displayName: 'Calendar',
         color: '#00677F',
         description: '',
@@ -290,7 +290,7 @@ describe('first-run collection creation', () => {
       }
     ])
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3000/caldav/user-1/default-calendar/',
+      'http://localhost:3000/dav/cal/user-1/default-calendar/',
       expect.objectContaining({ method: 'MKCOL' })
     )
   })
@@ -300,15 +300,15 @@ describe('first-run collection creation', () => {
       const requestUrl = String(url)
       const method = init?.method ?? 'GET'
 
-      if (method === 'PROPFIND' && requestUrl.endsWith('/carddav/')) {
+      if (method === 'PROPFIND' && requestUrl.endsWith('/dav/card/')) {
         return xmlResponse(`<?xml version="1.0"?>
           <d:multistatus xmlns:d="DAV:">
             <d:response>
-              <d:href>/carddav/</d:href>
+              <d:href>/dav/card/</d:href>
               <d:propstat>
                 <d:prop>
                   <d:current-user-principal>
-                    <d:href>/carddav/user-1/</d:href>
+                    <d:href>/dav/card/user-1/</d:href>
                   </d:current-user-principal>
                 </d:prop>
               </d:propstat>
@@ -316,17 +316,17 @@ describe('first-run collection creation', () => {
           </d:multistatus>`)
       }
 
-      if (method === 'PROPFIND' && requestUrl.endsWith('/carddav/user-1/')) {
+      if (method === 'PROPFIND' && requestUrl.endsWith('/dav/card/user-1/')) {
         return xmlResponse(`<?xml version="1.0"?>
           <d:multistatus xmlns:d="DAV:">
             <d:response>
-              <d:href>/carddav/user-1/</d:href>
+              <d:href>/dav/card/user-1/</d:href>
               <d:propstat><d:prop><d:displayname>User</d:displayname></d:prop></d:propstat>
             </d:response>
           </d:multistatus>`)
       }
 
-      if (method === 'MKCOL' && requestUrl.endsWith('/carddav/user-1/default-contacts/')) {
+      if (method === 'MKCOL' && requestUrl.endsWith('/dav/card/user-1/default-contacts/')) {
         return new Response('', { status: 201 })
       }
 
@@ -339,14 +339,14 @@ describe('first-run collection creation', () => {
 
     expect(addressBooks).toEqual([
       {
-        url: 'http://localhost:3000/carddav/user-1/default-contacts/',
+        url: 'http://localhost:3000/dav/card/user-1/default-contacts/',
         displayName: 'Contacts',
         description: '',
         ctag: ''
       }
     ])
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3000/carddav/user-1/default-contacts/',
+      'http://localhost:3000/dav/card/user-1/default-contacts/',
       expect.objectContaining({ method: 'MKCOL' })
     )
   })

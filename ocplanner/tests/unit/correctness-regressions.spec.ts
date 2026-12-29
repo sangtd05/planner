@@ -34,7 +34,7 @@ function ics(...lines: string[]): string {
 }
 
 async function parsedEvent(...lines: string[]) {
-  const event = await parseIcsToEvent(ics(...lines), 'https://cloud.example/caldav/user/cal/')
+  const event = await parseIcsToEvent(ics(...lines), 'https://cloud.example/dav/cal/user/cal/')
   expect(event).not.toBeNull()
   return event!
 }
@@ -179,7 +179,7 @@ function veventBlocks(icsText: string): string[] {
 
 describe('patchIcs – RECURRENCE-ID override listed before the master', () => {
   it('renames and re-rules the master, leaving the override untouched', async () => {
-    const read = await parseIcsToEvent(OVERRIDE_FIRST_ICS, 'https://cloud.example/caldav/user/cal/')
+    const read = await parseIcsToEvent(OVERRIDE_FIRST_ICS, 'https://cloud.example/dav/cal/user/cal/')
     expect(read).not.toBeNull()
 
     const patched = await patchIcs(OVERRIDE_FIRST_ICS, {
@@ -207,7 +207,7 @@ describe('patchIcs – RECURRENCE-ID override listed before the master', () => {
   })
 
   it('replaces an existing override instead of appending a second one', async () => {
-    const read = await parseIcsToEvent(OVERRIDE_FIRST_ICS, 'https://cloud.example/caldav/user/cal/')
+    const read = await parseIcsToEvent(OVERRIDE_FIRST_ICS, 'https://cloud.example/dav/cal/user/cal/')
     expect(read).not.toBeNull()
 
     const patched = await upsertRecurrenceOverrideIcs(OVERRIDE_FIRST_ICS, '2026-11-25T09:00:00Z', {

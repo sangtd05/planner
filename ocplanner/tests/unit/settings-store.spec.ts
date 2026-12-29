@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setAdminConfig } from '../../src/config/appConfig'
 
-const PRINCIPAL = 'https://cloud.example/caldav/user-1/'
+const PRINCIPAL = 'https://cloud.example/dav/cal/user-1/'
 
 const dav = vi.hoisted(() => {
   const state = {
@@ -28,12 +28,12 @@ const dav = vi.hoisted(() => {
 
   function multistatus(withProperty: boolean): string {
     const prop = withProperty ? `<x:settings>${state.stored ?? ''}</x:settings>` : '<x:settings/>'
-    return `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:x="urn:x-planner"><d:response><d:href>/caldav/user-1/</d:href><d:propstat><d:prop>${prop}</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>`
+    return `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:x="urn:x-planner"><d:response><d:href>/dav/cal/user-1/</d:href><d:propstat><d:prop>${prop}</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>`
   }
 
   /** A 207 whose propstat reports `state.patchPropstat` for the `x:settings` prop. */
   function patchMultistatus(): string {
-    return `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:x="urn:x-planner"><d:response><d:href>/caldav/user-1/</d:href><d:propstat><d:prop><x:settings/></d:prop><d:status>HTTP/1.1 ${state.patchPropstat} ${state.patchPropstat === 200 ? 'OK' : 'Forbidden'}</d:status></d:propstat></d:response></d:multistatus>`
+    return `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:x="urn:x-planner"><d:response><d:href>/dav/cal/user-1/</d:href><d:propstat><d:prop><x:settings/></d:prop><d:status>HTTP/1.1 ${state.patchPropstat} ${state.patchPropstat === 200 ? 'OK' : 'Forbidden'}</d:status></d:propstat></d:response></d:multistatus>`
   }
 
   async function fetchMock(url: string, init: any = {}): Promise<any> {
@@ -102,7 +102,7 @@ vi.mock('../../src/composables/useDAVClient', () => ({
   },
   useDAVClient: () => ({
     ensureReady: async () => dav.state.ready,
-    getState: () => ({ principalUrl: PRINCIPAL, baseUrl: 'https://cloud.example/caldav' })
+    getState: () => ({ principalUrl: PRINCIPAL, baseUrl: 'https://cloud.example/dav/cal' })
   })
 }))
 

@@ -42,7 +42,7 @@ import type { DueAlarm } from '../../src/reminders/alarmIndex'
 import { notifyAlarm } from '../../src/reminders/notify'
 import { startReminders } from '../../src/reminders'
 
-const HREF = 'https://cloud.example/caldav/user-1/personal/meeting-1.ics'
+const HREF = 'https://cloud.example/dav/cal/user-1/personal/meeting-1.ics'
 
 function alarm(key: string, fireAt: Date): DueAlarm {
   return { key, fireAt, title: 'Team sync', start: fireAt, kind: 'event', href: HREF }
@@ -353,7 +353,7 @@ describe('startReminders', () => {
     const now = new Date()
     const start = new Date(now.getTime() + 60 * 60 * 1000)
     services.fetchCalendars.mockResolvedValue([
-      { url: 'https://cloud.example/caldav/user-1/personal/', displayName: 'Personal' }
+      { url: 'https://cloud.example/dav/cal/user-1/personal/', displayName: 'Personal' }
     ])
     services.fetchEvents.mockResolvedValue([
       {
@@ -361,7 +361,7 @@ describe('startReminders', () => {
         title: 'Planning',
         start: wallClock(start),
         end: wallClock(new Date(start.getTime() + 30 * 60 * 1000)),
-        calendarId: 'https://cloud.example/caldav/user-1/personal/',
+        calendarId: 'https://cloud.example/dav/cal/user-1/personal/',
         reminders: [15]
       }
     ])
@@ -387,7 +387,7 @@ describe('startReminders', () => {
   it('task default reminder: off unless configured', async () => {
     vi.stubGlobal('Notification', { permission: 'denied' })
     services.fetchCalendars.mockResolvedValue([
-      { url: 'https://cloud.example/caldav/user-1/personal/', displayName: 'Personal' }
+      { url: 'https://cloud.example/dav/cal/user-1/personal/', displayName: 'Personal' }
     ])
     services.fetchTasks.mockResolvedValue([
       {
@@ -397,7 +397,7 @@ describe('startReminders', () => {
         priority: 0,
         status: 'NEEDS-ACTION',
         percentComplete: 0,
-        calendarId: 'https://cloud.example/caldav/user-1/personal/'
+        calendarId: 'https://cloud.example/dav/cal/user-1/personal/'
       }
     ])
 
@@ -414,7 +414,7 @@ describe('startReminders', () => {
   it('task default reminder: N minutes before DUE when configured', async () => {
     vi.stubGlobal('Notification', { permission: 'denied' })
     services.fetchCalendars.mockResolvedValue([
-      { url: 'https://cloud.example/caldav/user-1/personal/', displayName: 'Personal' }
+      { url: 'https://cloud.example/dav/cal/user-1/personal/', displayName: 'Personal' }
     ])
     services.fetchTasks.mockResolvedValue([
       {
@@ -424,7 +424,7 @@ describe('startReminders', () => {
         priority: 0,
         status: 'NEEDS-ACTION',
         percentComplete: 0,
-        calendarId: 'https://cloud.example/caldav/user-1/personal/'
+        calendarId: 'https://cloud.example/dav/cal/user-1/personal/'
       }
     ])
 
@@ -466,7 +466,7 @@ describe('startReminders', () => {
     const now = new Date()
     const fireAt = new Date(now.getTime() + 2 * 60 * 1000)
     services.fetchCalendars.mockResolvedValue([
-      { url: 'https://cloud.example/caldav/user-1/personal/', displayName: 'Personal' }
+      { url: 'https://cloud.example/dav/cal/user-1/personal/', displayName: 'Personal' }
     ])
     services.fetchEvents.mockResolvedValue([
       {
@@ -474,7 +474,7 @@ describe('startReminders', () => {
         title: 'Retro',
         start: wallClock(new Date(fireAt.getTime() + 15 * 60 * 1000)),
         end: wallClock(new Date(fireAt.getTime() + 45 * 60 * 1000)),
-        calendarId: 'https://cloud.example/caldav/user-1/personal/',
+        calendarId: 'https://cloud.example/dav/cal/user-1/personal/',
         reminders: [15]
       }
     ])
@@ -511,7 +511,7 @@ describe('startReminders', () => {
     const now = new Date()
     const fireAt = new Date(now.getTime() + 2 * 60 * 1000)
     services.fetchCalendars.mockResolvedValue([
-      { url: 'https://cloud.example/caldav/user-1/personal/', displayName: 'Personal' }
+      { url: 'https://cloud.example/dav/cal/user-1/personal/', displayName: 'Personal' }
     ])
     services.fetchEvents.mockResolvedValue([
       {
@@ -519,7 +519,7 @@ describe('startReminders', () => {
         title: 'Kept alarm',
         start: wallClock(new Date(fireAt.getTime() + 15 * 60 * 1000)),
         end: wallClock(new Date(fireAt.getTime() + 45 * 60 * 1000)),
-        calendarId: 'https://cloud.example/caldav/user-1/personal/',
+        calendarId: 'https://cloud.example/dav/cal/user-1/personal/',
         reminders: [15]
       }
     ])

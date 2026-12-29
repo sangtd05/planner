@@ -18,8 +18,8 @@ beforeEach(() => {
 describe('setAdminConfig', () => {
   it('accepts documented keys', () => {
     setAdminConfig({
-      caldavUrl: 'https://cloud.example/caldav',
-      carddavUrl: 'https://cloud.example/carddav',
+      caldavUrl: 'https://cloud.example/dav/cal',
+      carddavUrl: 'https://cloud.example/dav/card',
       enabledApps: ['calendar', 'tasks'],
       filesSidebar: ['calendar', 'tasks'],
       defaults: { calendar: { defaultView: 'month' }, reminders: { enabled: false } },
@@ -28,8 +28,8 @@ describe('setAdminConfig', () => {
 
     const config = getAdminConfig()
 
-    expect(config.caldavUrl).toBe('https://cloud.example/caldav')
-    expect(config.carddavUrl).toBe('https://cloud.example/carddav')
+    expect(config.caldavUrl).toBe('https://cloud.example/dav/cal')
+    expect(config.carddavUrl).toBe('https://cloud.example/dav/card')
     expect(config.enabledApps).toEqual(['calendar', 'tasks'])
     expect(config.filesSidebar).toEqual(['calendar', 'tasks'])
     expect(config.locked).toEqual(['general.filesSidebar', 'reminders.enabled'])
@@ -88,11 +88,11 @@ describe('setAdminConfig', () => {
 
   it('keeps a valid default-calendar URL and drops a non-string one', () => {
     setAdminConfig({
-      defaults: { calendar: { defaultCalendar: 'https://cloud.example/caldav/u/p/' } }
+      defaults: { calendar: { defaultCalendar: 'https://cloud.example/dav/cal/u/p/' } }
     })
 
     expect(getAdminConfig().defaults?.calendar?.defaultCalendar).toBe(
-      'https://cloud.example/caldav/u/p/'
+      'https://cloud.example/dav/cal/u/p/'
     )
 
     setAdminConfig({ defaults: { calendar: { defaultCalendar: 5 } } })
@@ -100,7 +100,7 @@ describe('setAdminConfig', () => {
   })
 
   it('resets when called without a configuration', () => {
-    setAdminConfig({ caldavUrl: 'https://cloud.example/caldav' })
+    setAdminConfig({ caldavUrl: 'https://cloud.example/dav/cal' })
     setAdminConfig(undefined)
 
     expect(getAdminConfig()).toEqual({})
@@ -133,13 +133,13 @@ describe('setAdminConfig', () => {
 describe('davConfig', () => {
   it('legacy caldavUrl still read by getDAVConfig', () => {
     setAdminConfig({
-      caldavUrl: 'https://cloud.example/caldav',
-      carddavUrl: 'https://cloud.example/carddav'
+      caldavUrl: 'https://cloud.example/dav/cal',
+      carddavUrl: 'https://cloud.example/dav/card'
     })
 
     expect(getDAVConfig()).toEqual({
-      caldavUrl: 'https://cloud.example/caldav',
-      carddavUrl: 'https://cloud.example/carddav'
+      caldavUrl: 'https://cloud.example/dav/cal',
+      carddavUrl: 'https://cloud.example/dav/card'
     })
   })
 

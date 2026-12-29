@@ -24,8 +24,8 @@ import {
 } from '../../src/composables/useCollectionSync'
 import { setAdminConfig } from '../../src/config/appConfig'
 
-const CAL_A = 'http://dav.test/caldav/user/alice/'
-const CAL_B = 'http://dav.test/caldav/user/work/'
+const CAL_A = 'http://dav.test/dav/cal/user/alice/'
+const CAL_B = 'http://dav.test/dav/cal/user/work/'
 
 interface DavRequest {
   url: string
@@ -118,7 +118,7 @@ function startSync(collections: () => string[] = () => [CAL_A, CAL_B]): Harness 
 beforeEach(() => {
   // The fake Radicale of this suite lives on dav.test — announce it as the
   // DAV origin so the token boundary lets the requests through.
-  setAdminConfig({ caldavUrl: 'http://dav.test/caldav', carddavUrl: 'http://dav.test/carddav' })
+  setAdminConfig({ caldavUrl: 'http://dav.test/dav/cal', carddavUrl: 'http://dav.test/dav/card' })
   server.ctags.clear()
   server.syncTokens.clear()
   server.failing.clear()
@@ -159,9 +159,9 @@ describe('parseChangeMarker', () => {
   it('picks the response of the requested collection among several', () => {
     const xml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:" xmlns:cs="http://calendarserver.org/ns/">
-  <d:response><d:href>/caldav/user/other/</d:href><d:propstat><d:prop>
+  <d:response><d:href>/dav/cal/user/other/</d:href><d:propstat><d:prop>
     <cs:getctag>other</cs:getctag></d:prop></d:propstat></d:response>
-  <d:response><d:href>/caldav/user/alice/</d:href><d:propstat><d:prop>
+  <d:response><d:href>/dav/cal/user/alice/</d:href><d:propstat><d:prop>
     <cs:getctag>wanted</cs:getctag></d:prop></d:propstat></d:response>
 </d:multistatus>`
     expect(parseChangeMarker(xml, CAL_A)).toBe('ctag:wanted')

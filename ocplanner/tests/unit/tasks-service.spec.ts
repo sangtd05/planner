@@ -123,7 +123,7 @@ const baseTask = {
   priority: 0,
   status: 'NEEDS-ACTION' as const,
   percentComplete: 0,
-  calendarId: 'http://localhost:3000/caldav/user-1/tasks/'
+  calendarId: 'http://localhost:3000/dav/cal/user-1/tasks/'
 }
 
 describe('parseVtodoToTask', () => {
@@ -559,7 +559,7 @@ describe('supportsTasks', () => {
     const doc = new DOMParser().parseFromString(
       `<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
         <d:response>
-          <d:href>/caldav/user-1/cal/</d:href>
+          <d:href>/dav/cal/user-1/cal/</d:href>
           <d:propstat><d:prop>${propXml}</d:prop></d:propstat>
         </d:response>
       </d:multistatus>`,
@@ -606,17 +606,17 @@ describe('buildTaskQueryBody', () => {
 // ── Service CRUD against a stubbed Radicale ─────────────────────────────────
 
 const ORIGIN = 'http://localhost:3000'
-const CAL_TASKS = `${ORIGIN}/caldav/user-1/tasks/`
-const CAL_EVENTS = `${ORIGIN}/caldav/user-1/events/`
-const CAL_APPLE = `${ORIGIN}/caldav/user-1/reminders/`
+const CAL_TASKS = `${ORIGIN}/dav/cal/user-1/tasks/`
+const CAL_EVENTS = `${ORIGIN}/dav/cal/user-1/events/`
+const CAL_APPLE = `${ORIGIN}/dav/cal/user-1/reminders/`
 
 const principalXml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/caldav/</d:href>
+    <d:href>/dav/cal/</d:href>
     <d:propstat>
       <d:prop>
-        <d:current-user-principal><d:href>/caldav/user-1/</d:href></d:current-user-principal>
+        <d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal>
       </d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
@@ -852,14 +852,14 @@ describe('useTasksService fetch', () => {
     const { calls, stub } = stubFetch()
     const service = await loadedService()
     expect(service.calendars.value.map((c) => c.url)).not.toContain(
-      `${ORIGIN}/caldav/user-1/later/`
+      `${ORIGIN}/dav/cal/user-1/later/`
     )
 
     // Insert the new list before the closing tag — discovery returns valid XML.
     stub.calendarsXmlText = calendarsXml.replace(
       '</d:multistatus>',
       `  <d:response>
-    <d:href>${ORIGIN}/caldav/user-1/later/</d:href>
+    <d:href>${ORIGIN}/dav/cal/user-1/later/</d:href>
     <d:propstat>
       <d:prop>
         <d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
@@ -874,9 +874,9 @@ describe('useTasksService fetch', () => {
     await service.fetchTasks()
 
     // The long-lived service (e.g. the reminder loop) sees the new list and its tasks.
-    expect(service.calendars.value.map((c) => c.url)).toContain(`${ORIGIN}/caldav/user-1/later/`)
+    expect(service.calendars.value.map((c) => c.url)).toContain(`${ORIGIN}/dav/cal/user-1/later/`)
     expect(
-      calls.some((c) => c.method === 'REPORT' && c.url === `${ORIGIN}/caldav/user-1/later/`)
+      calls.some((c) => c.method === 'REPORT' && c.url === `${ORIGIN}/dav/cal/user-1/later/`)
     ).toBe(true)
   })
 
@@ -904,8 +904,8 @@ describe('useTasksService fetch', () => {
         items: Array.from({ length: count }, (_, index) => {
           const n = offset + index + 1
           return {
-            href: `/caldav/user-1/tasks/completed-${n}.ics`,
-            calendar: '/caldav/user-1/tasks/',
+            href: `/dav/cal/user-1/tasks/completed-${n}.ics`,
+            calendar: '/dav/cal/user-1/tasks/',
             etag: `"etag-c${n}"`,
             ics: completedIcs(n)
           }

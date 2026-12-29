@@ -54,15 +54,15 @@ vi.mock('../../src/composables/useConnectionProbe', async () => {
 import ContactsView from '../../src/views/Contacts.vue'
 
 const ORIGIN = 'http://localhost:3000'
-const BOOK_PERSONAL = `${ORIGIN}/carddav/user-1/personal/`
-const BOOK_WORK = `${ORIGIN}/carddav/user-1/work/`
+const BOOK_PERSONAL = `${ORIGIN}/dav/card/user-1/personal/`
+const BOOK_WORK = `${ORIGIN}/dav/card/user-1/work/`
 
 const principalXml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/carddav/</d:href>
+    <d:href>/dav/card/</d:href>
     <d:propstat>
-      <d:prop><d:current-user-principal><d:href>/carddav/user-1/</d:href></d:current-user-principal></d:prop>
+      <d:prop><d:current-user-principal><d:href>/dav/card/user-1/</d:href></d:current-user-principal></d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>

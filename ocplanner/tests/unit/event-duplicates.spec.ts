@@ -6,7 +6,7 @@ import {
 } from '../../src/tools/eventDuplicates'
 import type { CalendarEvent } from '../../src/types'
 
-const CAL = 'https://cloud.example/caldav/user-1/personal/'
+const CAL = 'https://cloud.example/dav/cal/user-1/personal/'
 
 function ics(lines: string[]): string {
   return [

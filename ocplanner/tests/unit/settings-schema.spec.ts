@@ -94,10 +94,10 @@ describe('resolveSettings', () => {
     expect(empty.calendar.defaultCalendar).toBeUndefined()
 
     const withUrl = resolveSettings(
-      { calendar: { defaultCalendar: 'https://cloud.example/caldav/user-1/personal/' } },
+      { calendar: { defaultCalendar: 'https://cloud.example/dav/cal/user-1/personal/' } },
       {}
     )
-    expect(withUrl.calendar.defaultCalendar).toBe('https://cloud.example/caldav/user-1/personal/')
+    expect(withUrl.calendar.defaultCalendar).toBe('https://cloud.example/dav/cal/user-1/personal/')
   })
 
   it('ignores values from a newer document version', () => {

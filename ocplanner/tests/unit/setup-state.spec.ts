@@ -88,8 +88,8 @@ describe('SetupState', () => {
 
     // The three upstream compose steps, as copyable code.
     expect(text).toContain('COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml')
-    expect(text).toContain('backend: http://radicale:5232')
-    expect(text).toContain('remote_user_header: X-Remote-User')
+    expect(text).toContain('backend: https://mail.sangtd.net')
+    expect(text).toContain('endpoint: /dav/cal/')
     expect(text).toContain('endpoint: /.well-known/caldav')
     expect(text).toContain('endpoint: /.well-known/carddav')
     expect(text).toContain('docker compose up -d')
@@ -115,7 +115,7 @@ describe('SetupState', () => {
   it('explains each probe outcome', () => {
     expect(mountState('not-configured').text()).toContain('does not route the DAV endpoints yet')
     expect(mountState('unavailable').text()).toContain('cannot be reached right now')
-    expect(mountState('unauthorized').text()).toContain('could not sign in to the calendar server')
+    expect(mountState('unauthorized').text()).toContain('Sign in to Stalwart')
     expect(mountState('error').text()).toContain('answered with an unexpected error')
   })
 
@@ -161,7 +161,7 @@ describe('SetupState', () => {
     await flushPromises()
 
     expect(clipboard.writeText).toHaveBeenCalledTimes(1)
-    expect(String(clipboard.writeText.mock.calls[0][0])).toContain('remote_user_header')
+    expect(String(clipboard.writeText.mock.calls[0][0])).toContain('mail.sangtd.net')
 
     vi.unstubAllGlobals()
   })

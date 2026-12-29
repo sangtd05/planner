@@ -43,7 +43,7 @@ import { resetDAVClient } from '../../src/composables/useDAVClient'
 import TasksView from '../../src/views/Tasks.vue'
 
 const ORIGIN = 'http://localhost:3000'
-const CAL_TASKS = `${ORIGIN}/caldav/user-1/tasks/`
+const CAL_TASKS = `${ORIGIN}/dav/cal/user-1/tasks/`
 
 /** Pinned "now": the overdue fixture is dated 2020-01-01, so it must stay in the past. */
 const NOW = new Date('2026-06-01T10:00:00Z')
@@ -51,9 +51,9 @@ const NOW = new Date('2026-06-01T10:00:00Z')
 const principalXml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/caldav/</d:href>
+    <d:href>/dav/cal/</d:href>
     <d:propstat>
-      <d:prop><d:current-user-principal><d:href>/caldav/user-1/</d:href></d:current-user-principal></d:prop>
+      <d:prop><d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal></d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
@@ -593,8 +593,8 @@ describe('Tasks view', () => {
         items: Array.from({ length: count }, (_, index) => {
           const n = offset + index + 1
           return {
-            href: `/caldav/user-1/tasks/completed-${n}.ics`,
-            calendar: '/caldav/user-1/tasks/',
+            href: `/dav/cal/user-1/tasks/completed-${n}.ics`,
+            calendar: '/dav/cal/user-1/tasks/',
             etag: `"etag-c${n}"`,
             ics: completedIcs(n)
           }

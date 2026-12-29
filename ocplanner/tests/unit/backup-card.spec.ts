@@ -81,8 +81,8 @@ const OcButtonStub = defineComponent({
   }
 })
 
-const PERSONAL = { url: 'https://cloud.example/caldav/user-1/personal/', displayName: 'Personal' }
-const CONTACTS = { url: 'https://cloud.example/carddav/user-1/contacts/', displayName: 'Contacts' }
+const PERSONAL = { url: 'https://cloud.example/dav/cal/user-1/personal/', displayName: 'Personal' }
+const CONTACTS = { url: 'https://cloud.example/dav/card/user-1/contacts/', displayName: 'Contacts' }
 
 const ICS_TEXT = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n'
 

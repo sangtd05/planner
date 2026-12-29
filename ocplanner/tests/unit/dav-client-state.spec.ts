@@ -10,16 +10,16 @@ import { setAdminConfig } from '../../src/config/appConfig'
 // The fake Radicale of this suite lives on dav.test — announce it as the DAV
 // origin so the token boundary lets the requests through.
 beforeEach(() => {
-  setAdminConfig({ caldavUrl: 'http://dav.test/caldav', carddavUrl: 'http://dav.test/carddav' })
+  setAdminConfig({ caldavUrl: 'http://dav.test/dav/cal', carddavUrl: 'http://dav.test/dav/card' })
 })
 
 const principalXml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:">
   <d:response>
-    <d:href>/caldav/</d:href>
+    <d:href>/dav/cal/</d:href>
     <d:propstat>
       <d:prop>
-        <d:current-user-principal><d:href>/caldav/user-1/</d:href></d:current-user-principal>
+        <d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal>
       </d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
@@ -47,29 +47,29 @@ describe('DAV client state lifecycle', () => {
   it('discovers once and caches across init calls', async () => {
     const fetchMock = stubDavFetch()
     const { init, getState } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
-    expect(getState('calendar')?.principalUrl).toBe('http://dav.test/caldav/user-1/')
+    await init('calendar', 'http://dav.test/dav/cal')
+    expect(getState('calendar')?.principalUrl).toBe('http://dav.test/dav/cal/user-1/')
     const callsAfterFirst = fetchMock.mock.calls.length
-    await init('calendar', 'http://dav.test/caldav')
+    await init('calendar', 'http://dav.test/dav/cal')
     expect(fetchMock.mock.calls.length).toBe(callsAfterFirst)
   })
 
   it('re-runs discovery after resetDAVClient()', async () => {
     const fetchMock = stubDavFetch()
     const { init } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
+    await init('calendar', 'http://dav.test/dav/cal')
     const callsAfterFirst = fetchMock.mock.calls.length
     resetDAVClient()
     const client = useDAVClient()
     expect(client.getState('calendar')).toBeNull()
-    await client.init('calendar', 'http://dav.test/caldav')
+    await client.init('calendar', 'http://dav.test/dav/cal')
     expect(fetchMock.mock.calls.length).toBeGreaterThan(callsAfterFirst)
   })
 
   it('reset keeps previously handed-out refs reactive', async () => {
     stubDavFetch()
     const { init, isReady, error } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
+    await init('calendar', 'http://dav.test/dav/cal')
     expect(isReady.value).toBe(true)
     resetDAVClient()
     // same ref objects must reflect the cleared state (views stay wired)
@@ -88,7 +88,7 @@ describe('DAV client state lifecycle', () => {
       }))
     )
     const { init, error } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
+    await init('calendar', 'http://dav.test/dav/cal')
     expect(error.value).toContain('calendar DAV connection failed')
     resetDAVClient()
     expect(error.value).toBeNull()
@@ -99,7 +99,7 @@ describe('davUserId (per-user browser storage keys)', () => {
   it("returns the principal path segment behind the DAV base — the user's Radicale UUID", async () => {
     stubDavFetch()
     const { init } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
+    await init('calendar', 'http://dav.test/dav/cal')
     expect(davUserId()).toBe('user-1')
   })
 
@@ -112,10 +112,10 @@ describe('home set discovery', () => {
   const homeSetXml = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
   <d:response>
-    <d:href>/caldav/user-1/</d:href>
+    <d:href>/dav/cal/user-1/</d:href>
     <d:propstat>
       <d:prop>
-        <c:calendar-home-set><d:href>/caldav/user-1/calendars/</d:href></c:calendar-home-set>
+        <c:calendar-home-set><d:href>/dav/cal/user-1/calendars/</d:href></c:calendar-home-set>
       </d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
@@ -132,16 +132,16 @@ describe('home set discovery', () => {
     }))
     vi.stubGlobal('fetch', fetchMock)
     const { init, getState } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
+    await init('calendar', 'http://dav.test/dav/cal')
     const state = getState('calendar')
-    expect(state?.principalUrl).toBe('http://dav.test/caldav/user-1/')
-    expect(state?.homeUrl).toBe('http://dav.test/caldav/user-1/calendars/')
+    expect(state?.principalUrl).toBe('http://dav.test/dav/cal/user-1/')
+    expect(state?.homeUrl).toBe('http://dav.test/dav/cal/user-1/calendars/')
   })
 
   it('keeps the principal as home when the server has no home-set property', async () => {
     stubDavFetch()
     const { init, getState } = useDAVClient()
-    await init('calendar', 'http://dav.test/caldav')
-    expect(getState('calendar')?.homeUrl).toBe('http://dav.test/caldav/user-1/')
+    await init('calendar', 'http://dav.test/dav/cal')
+    expect(getState('calendar')?.homeUrl).toBe('http://dav.test/dav/cal/user-1/')
   })
 })

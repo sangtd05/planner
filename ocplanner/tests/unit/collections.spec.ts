@@ -19,8 +19,8 @@ import {
 import { resetDAVClient } from '../../src/composables/useDAVClient'
 import { setAdminConfig } from '../../src/config/appConfig'
 
-const CAL_URL = 'https://cloud.example/caldav/user-1/personal/'
-const BOOK_URL = 'https://cloud.example/carddav/user-1/contacts/'
+const CAL_URL = 'https://cloud.example/dav/cal/user-1/personal/'
+const BOOK_URL = 'https://cloud.example/dav/card/user-1/contacts/'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -42,7 +42,7 @@ function propstatBody(entries: Array<{ prop: string; status: number }>): string 
     .join('')
   return `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:" xmlns:a="http://apple.com/ns/ical/" xmlns:c="urn:ietf:params:xml:ns:caldav">
-  <d:response><d:href>/caldav/user-1/personal/</d:href>${propstats}</d:response>
+  <d:response><d:href>/dav/cal/user-1/personal/</d:href>${propstats}</d:response>
 </d:multistatus>`
 }
 
@@ -140,8 +140,8 @@ describe('collection DAV writes', () => {
   // cloud.example as the DAV host for this section.
   beforeEach(() => {
     setAdminConfig({
-      caldavUrl: 'https://cloud.example/caldav/',
-      carddavUrl: 'https://cloud.example/carddav/'
+      caldavUrl: 'https://cloud.example/dav/cal/',
+      carddavUrl: 'https://cloud.example/dav/card/'
     })
   })
 
@@ -240,12 +240,12 @@ describe('collection creation', () => {
       const method = (init?.method ?? 'GET').toUpperCase()
       calls.push({ url: requestUrl, method, body: init?.body ? String(init.body) : undefined })
 
-      if (method === 'PROPFIND' && requestUrl === 'http://localhost:3000/caldav/') {
+      if (method === 'PROPFIND' && requestUrl === 'http://localhost:3000/dav/cal/') {
         return multistatus(`<?xml version="1.0"?>
           <d:multistatus xmlns:d="DAV:">
             <d:response>
-              <d:href>/caldav/</d:href>
-              <d:propstat><d:prop><d:current-user-principal><d:href>/caldav/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
+              <d:href>/dav/cal/</d:href>
+              <d:propstat><d:prop><d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
             </d:response>
           </d:multistatus>`)
       }
@@ -260,7 +260,7 @@ describe('collection creation', () => {
     const url = await createCalendar('Team & Co', '#00AA55')
 
     expect(url).toMatch(
-      /^http:\/\/localhost:3000\/caldav\/user-1\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/$/
+      /^http:\/\/localhost:3000\/dav\/cal\/user-1\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/$/
     )
 
     const mkcol = calls.find((c) => c.method === 'MKCOL')!
@@ -279,12 +279,12 @@ describe('collection creation', () => {
       const method = (init?.method ?? 'GET').toUpperCase()
       calls.push({ url: requestUrl, method, body: init?.body ? String(init.body) : undefined })
 
-      if (method === 'PROPFIND' && requestUrl === 'http://localhost:3000/carddav/') {
+      if (method === 'PROPFIND' && requestUrl === 'http://localhost:3000/dav/card/') {
         return multistatus(`<?xml version="1.0"?>
           <d:multistatus xmlns:d="DAV:">
             <d:response>
-              <d:href>/carddav/</d:href>
-              <d:propstat><d:prop><d:current-user-principal><d:href>/carddav/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
+              <d:href>/dav/card/</d:href>
+              <d:propstat><d:prop><d:current-user-principal><d:href>/dav/card/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
             </d:response>
           </d:multistatus>`)
       }
@@ -295,7 +295,7 @@ describe('collection creation', () => {
 
     const url = await createAddressBook('Family')
 
-    expect(url).toMatch(/^http:\/\/localhost:3000\/carddav\/user-1\/[0-9a-f-]{36}\/$/)
+    expect(url).toMatch(/^http:\/\/localhost:3000\/dav\/card\/user-1\/[0-9a-f-]{36}\/$/)
     const mkcol = calls.find((c) => c.method === 'MKCOL')!
     expect(mkcol.body).toContain('addressbook')
     expect(mkcol.body).toContain('<d:displayname>Family</d:displayname>')
@@ -310,11 +310,11 @@ describe('collection creation', () => {
         const method = (init?.method ?? 'GET').toUpperCase()
         if (method === 'PROPFIND') {
           return multistatus(`<?xml version="1.0"?>
-            <d:multistatus xmlns:d="DAV:"><d:response><d:href>/caldav/</d:href>
-            <d:propstat><d:prop><d:current-user-principal><d:href>/caldav/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
+            <d:multistatus xmlns:d="DAV:"><d:response><d:href>/dav/cal/</d:href>
+            <d:propstat><d:prop><d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
             </d:response></d:multistatus>`)
         }
-        if (method === 'MKCOL' && requestUrl.startsWith('http://localhost:3000/caldav/user-1/')) {
+        if (method === 'MKCOL' && requestUrl.startsWith('http://localhost:3000/dav/cal/user-1/')) {
           return new Response('', { status: 507 })
         }
         return new Response('', { status: 500 })

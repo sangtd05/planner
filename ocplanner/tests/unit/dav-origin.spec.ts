@@ -39,10 +39,10 @@ describe('allowedDavOrigins', () => {
     expect(allowedDavOrigins()).toEqual([window.location.origin])
   })
 
-  it('includes the origins of the configured caldav/carddav base URLs', () => {
+  it('includes the origins of the configured caldav/dav/card base URLs', () => {
     setAdminConfig({
-      caldavUrl: 'https://dav.private/caldav/',
-      carddavUrl: 'https://dav.private/carddav/'
+      caldavUrl: 'https://dav.private/dav/cal/',
+      carddavUrl: 'https://dav.private/dav/card/'
     })
     expect(allowedDavOrigins()).toContain('https://dav.private')
     expect(allowedDavOrigins()).toContain(window.location.origin)
@@ -56,27 +56,27 @@ describe('davFetch token boundary', () => {
   })
 
   it('rejects an admin-configured origin only when it is not a DAV base URL', async () => {
-    setAdminConfig({ caldavUrl: 'https://dav.private/caldav/' })
+    setAdminConfig({ caldavUrl: 'https://dav.private/dav/cal/' })
     // Same host as the DAV endpoint, different scheme → not the same origin.
-    await expect(davFetch('http://dav.private/caldav/x')).rejects.toThrow(/origin/i)
+    await expect(davFetch('http://dav.private/dav/cal/x')).rejects.toThrow(/origin/i)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('allows the page origin and the configured DAV origins', async () => {
     setAdminConfig({
-      caldavUrl: 'https://dav.private/caldav/',
-      carddavUrl: 'https://cards.private/carddav/'
+      caldavUrl: 'https://dav.private/dav/cal/',
+      carddavUrl: 'https://cards.private/dav/card/'
     })
 
-    await davFetch('/caldav/user-1/')
-    await davFetch('https://dav.private/caldav/user-1/cal/x.ics')
-    await davFetch('https://cards.private/carddav/user-1/')
+    await davFetch('/dav/cal/user-1/')
+    await davFetch('https://dav.private/dav/cal/user-1/cal/x.ics')
+    await davFetch('https://cards.private/dav/card/user-1/')
 
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('propfind refuses foreign origins as well (it shares the wrapper)', async () => {
-    await expect(propfind('https://evil.example/caldav/', '<d:prop/>')).rejects.toThrow(/origin/i)
+    await expect(propfind('https://evil.example/dav/cal/', '<d:prop/>')).rejects.toThrow(/origin/i)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

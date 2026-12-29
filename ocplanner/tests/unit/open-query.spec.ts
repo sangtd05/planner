@@ -34,8 +34,8 @@ function contact(partial: Partial<Contact>): Contact {
 
 describe('open query', () => {
   it('reads the open href from the route query', () => {
-    expect(openQueryHref({ open: 'https://cloud.example/caldav/u/cal/a.ics' })).toBe(
-      'https://cloud.example/caldav/u/cal/a.ics'
+    expect(openQueryHref({ open: 'https://cloud.example/dav/cal/u/cal/a.ics' })).toBe(
+      'https://cloud.example/dav/cal/u/cal/a.ics'
     )
     expect(openQueryHref({ open: '  ' })).toBeNull()
     expect(openQueryHref({})).toBeNull()
@@ -45,12 +45,12 @@ describe('open query', () => {
   })
 
   it('matches the same resource across hosts and path prefixes', () => {
-    const stored = 'https://cloud.example/caldav/user-1/personal/meeting-1.ics'
+    const stored = 'https://cloud.example/dav/cal/user-1/personal/meeting-1.ics'
 
     expect(sameResourceHref(stored, stored)).toBe(true)
     // Different origin (proxy rename) — the path and file name still identify it.
     expect(
-      sameResourceHref(stored, 'https://other.example/caldav/user-1/personal/meeting-1.ics')
+      sameResourceHref(stored, 'https://other.example/dav/cal/user-1/personal/meeting-1.ics')
     ).toBe(true)
     // Only the file name (root-relative href from a notification payload).
     expect(sameResourceHref(stored, 'meeting-1.ics')).toBe(true)
@@ -59,8 +59,8 @@ describe('open query', () => {
   })
 
   it('does not match another resource', () => {
-    const stored = 'https://cloud.example/caldav/user-1/personal/meeting-1.ics'
-    expect(sameResourceHref(stored, 'https://cloud.example/caldav/user-1/personal/other.ics')).toBe(
+    const stored = 'https://cloud.example/dav/cal/user-1/personal/meeting-1.ics'
+    expect(sameResourceHref(stored, 'https://cloud.example/dav/cal/user-1/personal/other.ics')).toBe(
       false
     )
     expect(sameResourceHref(undefined, stored)).toBe(false)
@@ -150,15 +150,15 @@ describe('contact list from settings', () => {
   })
 
   it('prefers the configured collection only while it still exists', () => {
-    const collections = [{ url: '/caldav/u/a/' }, { url: '/caldav/u/b/' }]
+    const collections = [{ url: '/dav/cal/u/a/' }, { url: '/dav/cal/u/b/' }]
 
-    expect(preferredCollectionUrl('/caldav/u/b/', collections)).toBe('/caldav/u/b/')
+    expect(preferredCollectionUrl('/dav/cal/u/b/', collections)).toBe('/dav/cal/u/b/')
     // Deleted/shared-away collection → first one, never a dead URL.
-    expect(preferredCollectionUrl('/caldav/u/gone/', collections)).toBe('/caldav/u/a/')
-    expect(preferredCollectionUrl(undefined, collections)).toBe('/caldav/u/a/')
-    expect(existingCollectionUrl('/caldav/u/gone/', collections)).toBe('')
+    expect(preferredCollectionUrl('/dav/cal/u/gone/', collections)).toBe('/dav/cal/u/a/')
+    expect(preferredCollectionUrl(undefined, collections)).toBe('/dav/cal/u/a/')
+    expect(existingCollectionUrl('/dav/cal/u/gone/', collections)).toBe('')
     // Trailing slashes are not significant.
-    expect(existingCollectionUrl('/caldav/u/a', collections)).toBe('/caldav/u/a/')
+    expect(existingCollectionUrl('/dav/cal/u/a', collections)).toBe('/dav/cal/u/a/')
     expect(preferredCollectionUrl(undefined, [])).toBe('')
   })
 })

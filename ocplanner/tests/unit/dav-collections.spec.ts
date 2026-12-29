@@ -22,14 +22,14 @@ const ORIGIN = 'http://localhost:3000'
 const RADICALE_XML = `<?xml version="1.0"?>
 <d:multistatus xmlns:d="DAV:" xmlns:cs="urn:ietf:params:xml:ns:caldav">
   <d:response>
-    <d:href>/caldav/user-1/</d:href>
+    <d:href>/dav/cal/user-1/</d:href>
     <d:propstat>
       <d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/caldav/user-1/personal/</d:href>
+    <d:href>/dav/cal/user-1/personal/</d:href>
     <d:propstat>
       <d:prop>
         <d:resourcetype><d:collection/><cs:calendar/></d:resourcetype>
@@ -44,7 +44,7 @@ const RADICALE_XML = `<?xml version="1.0"?>
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/caldav/user-1/unnamed/</d:href>
+    <d:href>/dav/cal/user-1/unnamed/</d:href>
     <d:propstat>
       <d:prop>
         <d:resourcetype><d:collection/><cs:calendar/></d:resourcetype>
@@ -56,7 +56,7 @@ const RADICALE_XML = `<?xml version="1.0"?>
     </d:propstat>
   </d:response>
   <d:response>
-    <d:href>/caldav/user-1/personal/event.ics</d:href>
+    <d:href>/dav/cal/user-1/personal/event.ics</d:href>
     <d:propstat>
       <d:prop><d:resourcetype/><d:displayname>event.ics</d:displayname></d:prop>
       <d:status>HTTP/1.1 200 OK</d:status>
@@ -68,7 +68,7 @@ const RADICALE_XML = `<?xml version="1.0"?>
 const APPLE_XML = `<?xml version="1.0" encoding="utf-8"?>
 <D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:ICAL="http://apple.com/ns/ical/" xmlns:CS="http://calendarserver.org/ns/">
   <D:response>
-    <D:href>${ORIGIN}/caldav/user-1/work/</D:href>
+    <D:href>${ORIGIN}/dav/cal/user-1/work/</D:href>
     <D:propstat>
       <D:prop>
         <D:resourcetype><D:collection/><C:calendar/></D:resourcetype>
@@ -103,8 +103,8 @@ describe('parseDiscoveredCollections (calendars)', () => {
     expect(found.map((c) => c.displayName)).toEqual(['Personal', 'unnamed'])
 
     const personal = byName(found, 'Personal')
-    expect(personal.href).toBe('/caldav/user-1/personal/')
-    expect(personal.url).toBe(`${ORIGIN}/caldav/user-1/personal/`)
+    expect(personal.href).toBe('/dav/cal/user-1/personal/')
+    expect(personal.url).toBe(`${ORIGIN}/dav/cal/user-1/personal/`)
     expect(personal.colorRaw).toBe('#0082c9FF')
     expect(personal.color).toBe('#0082c9')
     expect(personal.supportedComponents).toEqual(['VEVENT', 'VTODO'])
@@ -123,7 +123,7 @@ describe('parseDiscoveredCollections (calendars)', () => {
   it('reads the Apple iCal namespace, the ctag and absolute hrefs', () => {
     const [work] = parseDiscoveredCollections('calendar', APPLE_XML)
 
-    expect(work.url).toBe(`${ORIGIN}/caldav/user-1/work/`)
+    expect(work.url).toBe(`${ORIGIN}/dav/cal/user-1/work/`)
     expect(work.displayName).toBe('Work')
     // The empty CalDAV `calendar-color` of the 404 propstat must not win.
     expect(work.colorRaw).toBe('#E5484D')
@@ -137,7 +137,7 @@ describe('parseDiscoveredCollections (calendars)', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/">
         <d:response>
-          <d:href>/caldav/user-1/both/</d:href>
+          <d:href>/dav/cal/user-1/both/</d:href>
           <d:propstat>
             <d:prop>
               <d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
@@ -157,7 +157,7 @@ describe('parseDiscoveredCollections (calendars)', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
         <d:response>
-          <d:href>/caldav/user-1/no-color/</d:href>
+          <d:href>/dav/cal/user-1/no-color/</d:href>
           <d:propstat>
             <d:prop>
               <d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
@@ -176,7 +176,7 @@ describe('parseDiscoveredCollections (calendars)', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
         <d:response>
-          <d:href>/caldav/user-1/quirky/</d:href>
+          <d:href>/dav/cal/user-1/quirky/</d:href>
           <d:propstat>
             <d:prop>
               <d:resourcetype><c:calendar/></d:resourcetype>
@@ -197,7 +197,7 @@ describe('parseDiscoveredCollections (calendars)', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
         <d:response>
-          <d:href>/carddav/user-1/contacts/</d:href>
+          <d:href>/dav/card/user-1/contacts/</d:href>
           <d:propstat>
             <d:prop>
               <d:resourcetype><d:collection/><card:addressbook/></d:resourcetype>
@@ -219,14 +219,14 @@ describe('parseDiscoveredCollections (address books)', () => {
     const xml = `<?xml version="1.0"?>
       <d:multistatus xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
         <d:response>
-          <d:href>/carddav/user-1/</d:href>
+          <d:href>/dav/card/user-1/</d:href>
           <d:propstat>
             <d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>
             <d:status>HTTP/1.1 200 OK</d:status>
           </d:propstat>
         </d:response>
         <d:response>
-          <d:href>/carddav/user-1/contacts/</d:href>
+          <d:href>/dav/card/user-1/contacts/</d:href>
           <d:propstat>
             <d:prop>
               <d:resourcetype><d:collection/><card:addressbook/></d:resourcetype>
@@ -240,7 +240,7 @@ describe('parseDiscoveredCollections (address books)', () => {
 
     const found = parseDiscoveredCollections('addressbook', xml, { origin: ORIGIN })
     expect(found).toHaveLength(1)
-    expect(found[0].url).toBe(`${ORIGIN}/carddav/user-1/contacts/`)
+    expect(found[0].url).toBe(`${ORIGIN}/dav/card/user-1/contacts/`)
     expect(found[0].isAddressbook).toBe(true)
     expect(found[0].isCalendar).toBe(false)
     expect(found[0].description).toBe('Family and friends')
@@ -252,7 +252,7 @@ describe('supported-calendar-component-set', () => {
   function responseElement(inner: string): Element {
     const doc = new DOMParser().parseFromString(
       `<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-        <d:response><d:href>/caldav/user-1/cal/</d:href>
+        <d:response><d:href>/dav/cal/user-1/cal/</d:href>
           <d:propstat><d:prop>${inner}</d:prop></d:propstat>
         </d:response>
       </d:multistatus>`,
@@ -272,7 +272,7 @@ describe('supported-calendar-component-set', () => {
     const [absent] = parseDiscoveredCollections(
       'calendar',
       `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-        <d:response><d:href>/caldav/user-1/cal/</d:href>
+        <d:response><d:href>/dav/cal/user-1/cal/</d:href>
           <d:propstat><d:prop><d:resourcetype><d:collection/><c:calendar/></d:resourcetype></d:prop></d:propstat>
         </d:response>
       </d:multistatus>`
@@ -280,7 +280,7 @@ describe('supported-calendar-component-set', () => {
     const [empty] = parseDiscoveredCollections(
       'calendar',
       `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-        <d:response><d:href>/caldav/user-1/cal/</d:href>
+        <d:response><d:href>/dav/cal/user-1/cal/</d:href>
           <d:propstat><d:prop><d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
             <c:supported-calendar-component-set/></d:prop></d:propstat>
         </d:response>
@@ -296,7 +296,7 @@ describe('supported-calendar-component-set', () => {
     const [eventsOnly] = parseDiscoveredCollections(
       'calendar',
       `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-        <d:response><d:href>/caldav/user-1/cal/</d:href>
+        <d:response><d:href>/dav/cal/user-1/cal/</d:href>
           <d:propstat><d:prop><d:resourcetype><d:collection/><c:calendar/></d:resourcetype>
             <c:supported-calendar-component-set><c:comp name="VEVENT"/></c:supported-calendar-component-set>
           </d:prop></d:propstat>

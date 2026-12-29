@@ -96,8 +96,8 @@ const OcButtonStub = defineComponent({
   }
 })
 
-const BOOK_A = { url: 'https://cloud.example/carddav/user-1/contacts/', displayName: 'Contacts' }
-const BOOK_B = { url: 'https://cloud.example/carddav/user-1/work/', displayName: 'Work' }
+const BOOK_A = { url: 'https://cloud.example/dav/card/user-1/contacts/', displayName: 'Contacts' }
+const BOOK_B = { url: 'https://cloud.example/dav/card/user-1/work/', displayName: 'Work' }
 
 const MARIA = {
   id: 'maria-1',

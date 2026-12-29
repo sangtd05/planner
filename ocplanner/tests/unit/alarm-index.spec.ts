@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { collectDueAlarms } from '../../src/reminders/alarmIndex'
 import type { CalendarEvent, Task } from '../../src/types'
 
-const CAL = 'https://cloud.example/caldav/user-1/personal/'
+const CAL = 'https://cloud.example/dav/cal/user-1/personal/'
 
 function vcalendar(body: string[]): string {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Test//EN', ...body, 'END:VCALENDAR'].join(

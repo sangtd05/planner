@@ -60,7 +60,7 @@ const OcButtonStub = defineComponent({
   }
 })
 
-const BOOK = { url: 'https://cloud.example/carddav/user-1/contacts/', displayName: 'Contacts' }
+const BOOK = { url: 'https://cloud.example/dav/card/user-1/contacts/', displayName: 'Contacts' }
 
 function mountDialog(props: Record<string, unknown>) {
   return mount(CsvDialog, {

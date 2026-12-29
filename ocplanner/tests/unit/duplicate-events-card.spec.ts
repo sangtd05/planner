@@ -72,14 +72,14 @@ const OcButtonStub = defineComponent({
 })
 
 const CAL_A = {
-  url: 'https://cloud.example/caldav/user-1/personal/',
+  url: 'https://cloud.example/dav/cal/user-1/personal/',
   displayName: 'Personal',
   color: '#00677F',
   description: '',
   ctag: ''
 }
 const CAL_B = {
-  url: 'https://cloud.example/caldav/user-1/work/',
+  url: 'https://cloud.example/dav/cal/user-1/work/',
   displayName: 'Work',
   color: '#C41E3A',
   description: '',

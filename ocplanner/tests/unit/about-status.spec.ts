@@ -4,7 +4,7 @@ import { defineComponent, h, type PropType } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 
 const USER_ID = '5f0c3b1e-8a2d-4f7b-9c1e-3d2b4a5c6d7e'
-const PRINCIPAL = `http://localhost:3000/caldav/${USER_ID}/`
+const PRINCIPAL = `http://localhost:3000/dav/cal/${USER_ID}/`
 
 const probe = vi.hoisted(() => ({
   state: null as null | { outcome: { value: string }; lastResult: { value: unknown } }
@@ -34,8 +34,8 @@ vi.mock('../../src/composables/useCalendarService', () => ({
   useCalendarService: () => ({
     error: { value: null as string | null },
     fetchCalendars: async (): Promise<Array<{ url: string }>> => [
-      { url: `http://localhost:3000/caldav/${USER_ID}/personal/` },
-      { url: `http://localhost:3000/caldav/${USER_ID}/work/` }
+      { url: `http://localhost:3000/dav/cal/${USER_ID}/personal/` },
+      { url: `http://localhost:3000/dav/cal/${USER_ID}/work/` }
     ],
     fetchEvents: async (): Promise<Array<{ id: string }>> => [{ id: 'a' }, { id: 'b' }]
   })
@@ -45,7 +45,7 @@ vi.mock('../../src/composables/useContactsService', () => ({
   useContactsService: () => ({
     error: { value: null as string | null },
     fetchAddressBooks: async (): Promise<Array<{ url: string }>> => [
-      { url: `http://localhost:3000/carddav/${USER_ID}/contacts/` }
+      { url: `http://localhost:3000/dav/card/${USER_ID}/contacts/` }
     ],
     fetchContacts: async (): Promise<Array<{ id: string }>> => [
       { id: 'c1' },
@@ -120,7 +120,7 @@ describe('diagnostics', () => {
 
     // No user id (Radicale principal and collection URLs contain it) anywhere.
     expect(report).not.toContain(USER_ID)
-    expect(report).toContain('/caldav/<user>/')
+    expect(report).toContain('/dav/cal/<user>/')
     expect(report).toContain('OpenCloud 9.2.0')
     expect(report).toContain('DAV outcome: ok (HTTP 207)')
     expect(report).toContain('Calendars: 2')
@@ -143,9 +143,9 @@ describe('diagnostics', () => {
   })
 
   it('redacts UUIDs in any case and keeps everything else', () => {
-    expect(redactUserIds(`/caldav/${USER_ID.toUpperCase()}/x`)).toBe('/caldav/<user>/x')
+    expect(redactUserIds(`/dav/cal/${USER_ID.toUpperCase()}/x`)).toBe('/dav/cal/<user>/x')
     expect(redactUserIds('no ids here')).toBe('no ids here')
-    expect(redactUserIds('/caldav/a/b/')).toBe('/caldav/a/b/')
+    expect(redactUserIds('/dav/cal/a/b/')).toBe('/dav/cal/a/b/')
   })
 })
 
@@ -178,7 +178,7 @@ describe('AboutStatus', () => {
 
     expect(clipboard.writeText).toHaveBeenCalledTimes(1)
     const report = String(clipboard.writeText.mock.calls[0][0])
-    expect(report).toContain('/caldav/<user>/')
+    expect(report).toContain('/dav/cal/<user>/')
     expect(report).not.toContain(USER_ID)
     expect(report).toContain('OpenCloud 9.2.0')
     expect(wrapper.text()).toContain('Diagnostics copied')
@@ -189,7 +189,7 @@ describe('AboutStatus', () => {
     await flushPromises()
 
     const report = wrapper.find('.status-report-text').text()
-    expect(report).toContain('/caldav/<user>/')
+    expect(report).toContain('/dav/cal/<user>/')
     expect(report).not.toContain(USER_ID)
   })
 })

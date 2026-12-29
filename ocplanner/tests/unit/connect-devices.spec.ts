@@ -53,8 +53,8 @@ describe('ConnectDevices', () => {
     const wrapper = mountCard()
     const text = wrapper.text()
 
-    expect(text).toContain(`${window.location.origin}/caldav/`)
-    expect(text).toContain(`${window.location.origin}/carddav/`)
+    expect(text).toContain(`${window.location.origin}/dav/cal/`)
+    expect(text).toContain(`${window.location.origin}/dav/card/`)
   })
 
   it('lists the server address for apps with auto-discovery first', () => {
@@ -96,7 +96,7 @@ describe('ConnectDevices', () => {
     await copyButtons[1].trigger('click')
     await flushPromises()
 
-    expect(clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/caldav/`)
+    expect(clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/dav/cal/`)
     expect(messages.showMessage).toHaveBeenCalledTimes(1)
   })
 

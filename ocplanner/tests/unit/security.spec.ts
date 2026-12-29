@@ -41,15 +41,15 @@ function makeCalDAVFetchMock(
     const method = init?.method ?? 'GET'
 
     // CalDAV principal discovery
-    if (method === 'PROPFIND' && requestUrl.endsWith('/caldav/')) {
+    if (method === 'PROPFIND' && requestUrl.endsWith('/dav/cal/')) {
       return xmlResponse(`<?xml version="1.0"?>
         <d:multistatus xmlns:d="DAV:">
           <d:response>
-            <d:href>/caldav/</d:href>
+            <d:href>/dav/cal/</d:href>
             <d:propstat>
               <d:prop>
                 <d:current-user-principal>
-                  <d:href>/caldav/user-1/</d:href>
+                  <d:href>/dav/cal/user-1/</d:href>
                 </d:current-user-principal>
               </d:prop>
             </d:propstat>
@@ -57,11 +57,11 @@ function makeCalDAVFetchMock(
         </d:multistatus>`)
     }
 
-    if (method === 'PROPFIND' && requestUrl.endsWith('/caldav/user-1/')) {
+    if (method === 'PROPFIND' && requestUrl.endsWith('/dav/cal/user-1/')) {
       return xmlResponse(`<?xml version="1.0"?>
         <d:multistatus xmlns:d="DAV:">
           <d:response>
-            <d:href>/caldav/user-1/</d:href>
+            <d:href>/dav/cal/user-1/</d:href>
             <d:propstat><d:prop><d:displayname>User</d:displayname></d:prop></d:propstat>
           </d:response>
         </d:multistatus>`)
@@ -79,15 +79,15 @@ function makeCardDAVFetchMock(
     const method = init?.method ?? 'GET'
 
     // CardDAV principal discovery
-    if (method === 'PROPFIND' && requestUrl.endsWith('/carddav/')) {
+    if (method === 'PROPFIND' && requestUrl.endsWith('/dav/card/')) {
       return xmlResponse(`<?xml version="1.0"?>
         <d:multistatus xmlns:d="DAV:">
           <d:response>
-            <d:href>/carddav/</d:href>
+            <d:href>/dav/card/</d:href>
             <d:propstat>
               <d:prop>
                 <d:current-user-principal>
-                  <d:href>/carddav/user-1/</d:href>
+                  <d:href>/dav/card/user-1/</d:href>
                 </d:current-user-principal>
               </d:prop>
             </d:propstat>
@@ -95,11 +95,11 @@ function makeCardDAVFetchMock(
         </d:multistatus>`)
     }
 
-    if (method === 'PROPFIND' && requestUrl.endsWith('/carddav/user-1/')) {
+    if (method === 'PROPFIND' && requestUrl.endsWith('/dav/card/user-1/')) {
       return xmlResponse(`<?xml version="1.0"?>
         <d:multistatus xmlns:d="DAV:">
           <d:response>
-            <d:href>/carddav/user-1/</d:href>
+            <d:href>/dav/card/user-1/</d:href>
             <d:propstat><d:prop><d:displayname>User</d:displayname></d:prop></d:propstat>
           </d:response>
         </d:multistatus>`)
@@ -167,7 +167,7 @@ describe('safePhotoSrc', () => {
 describe('deleteEvent sends If-Match header when etag is present', () => {
   it('passes If-Match: formatIfMatch(etag) on DELETE', async () => {
     const etag = 'abc-etag-123'
-    const eventHref = 'http://localhost:3000/caldav/user-1/default/event-1.ics'
+    const eventHref = 'http://localhost:3000/dav/cal/user-1/default/event-1.ics'
 
     let capturedHeaders: Record<string, string> | Headers | undefined
 
@@ -188,7 +188,7 @@ describe('deleteEvent sends If-Match header when etag is present', () => {
       title: 'Test Event',
       start: '2026-06-01 10:00',
       end: '2026-06-01 11:00',
-      calendarId: 'http://localhost:3000/caldav/user-1/default/',
+      calendarId: 'http://localhost:3000/dav/cal/user-1/default/',
       href: eventHref,
       etag,
       isAllDay: false
@@ -204,7 +204,7 @@ describe('deleteEvent sends If-Match header when etag is present', () => {
 
   it('returns false and sets error on 412 Precondition Failed', async () => {
     const etag = 'stale-etag'
-    const eventHref = 'http://localhost:3000/caldav/user-1/default/event-2.ics'
+    const eventHref = 'http://localhost:3000/dav/cal/user-1/default/event-2.ics'
 
     const fetchMock = makeCalDAVFetchMock((_url, init) => {
       if (init?.method === 'DELETE') {
@@ -221,7 +221,7 @@ describe('deleteEvent sends If-Match header when etag is present', () => {
       title: 'Stale Event',
       start: '2026-06-02 10:00',
       end: '2026-06-02 11:00',
-      calendarId: 'http://localhost:3000/caldav/user-1/default/',
+      calendarId: 'http://localhost:3000/dav/cal/user-1/default/',
       href: eventHref,
       etag,
       isAllDay: false
@@ -237,7 +237,7 @@ describe('deleteEvent sends If-Match header when etag is present', () => {
 
 describe('updateEvent handles If-Match conflicts', () => {
   it('returns false and sets error on 412 Precondition Failed', async () => {
-    const eventHref = 'http://localhost:3000/caldav/user-1/default/event-update.ics'
+    const eventHref = 'http://localhost:3000/dav/cal/user-1/default/event-update.ics'
 
     const fetchMock = makeCalDAVFetchMock((_url, init) => {
       if (init?.method === 'PUT') {
@@ -253,7 +253,7 @@ describe('updateEvent handles If-Match conflicts', () => {
       title: 'Updated Event',
       start: '2026-06-03 10:00',
       end: '2026-06-03 11:00',
-      calendarId: 'http://localhost:3000/caldav/user-1/default/',
+      calendarId: 'http://localhost:3000/dav/cal/user-1/default/',
       href: eventHref,
       etag: 'stale-update-etag',
       isAllDay: false
@@ -271,7 +271,7 @@ describe('updateEvent handles If-Match conflicts', () => {
 describe('deleteContact sends If-Match header when etag is present', () => {
   it('passes If-Match: formatIfMatch(etag) on DELETE', async () => {
     const etag = 'contact-etag-xyz'
-    const contactHref = 'http://localhost:3000/carddav/user-1/default/contact-1.vcf'
+    const contactHref = 'http://localhost:3000/dav/card/user-1/default/contact-1.vcf'
 
     let capturedHeaders: Record<string, string> | Headers | undefined
 
@@ -311,7 +311,7 @@ describe('deleteContact sends If-Match header when etag is present', () => {
 
   it('returns false and sets error on 412 Precondition Failed', async () => {
     const etag = 'stale-contact-etag'
-    const contactHref = 'http://localhost:3000/carddav/user-1/default/contact-2.vcf'
+    const contactHref = 'http://localhost:3000/dav/card/user-1/default/contact-2.vcf'
 
     const fetchMock = makeCardDAVFetchMock((_url, init) => {
       if (init?.method === 'DELETE') {
@@ -348,7 +348,7 @@ describe('deleteContact sends If-Match header when etag is present', () => {
 
 describe('updateContact handles If-Match conflicts', () => {
   it('returns false and sets error on 412 Precondition Failed', async () => {
-    const contactHref = 'http://localhost:3000/carddav/user-1/default/contact-update.vcf'
+    const contactHref = 'http://localhost:3000/dav/card/user-1/default/contact-update.vcf'
 
     const fetchMock = makeCardDAVFetchMock((_url, init) => {
       if (init?.method === 'PUT') {

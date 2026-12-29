@@ -52,21 +52,21 @@ const encoder = new TextEncoder()
 const decoder = new TextDecoder('utf-8')
 
 const PERSONAL = {
-  url: 'https://cloud.example/caldav/user-1/personal/',
+  url: 'https://cloud.example/dav/cal/user-1/personal/',
   displayName: 'Personal',
   color: '#00677F',
   description: '',
   ctag: ''
 }
 const WORK = {
-  url: 'https://cloud.example/caldav/user-1/work/',
+  url: 'https://cloud.example/dav/cal/user-1/work/',
   displayName: 'Work',
   color: '#C41E3A',
   description: '',
   ctag: ''
 }
 const CONTACTS_BOOK = {
-  url: 'https://cloud.example/carddav/user-1/contacts/',
+  url: 'https://cloud.example/dav/card/user-1/contacts/',
   displayName: 'Contacts',
   description: '',
   ctag: ''
@@ -218,7 +218,7 @@ describe('buildBackup', () => {
       {
         ...CONTACTS_BOOK,
         displayName: 'Broken',
-        url: 'https://cloud.example/carddav/user-1/broken/'
+        url: 'https://cloud.example/dav/card/user-1/broken/'
       }
     ])
     fns.fetchContacts.mockImplementation(async (url: string) => {
