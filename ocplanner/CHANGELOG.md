@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.6] - 2026-12-29
+
+### Fixed
+
+- The Stalwart DAV proxy snippet uses a regex route so OpenCloud's default `/dav/` route no longer shadows `/dav/cal/` and `/dav/card/`.
+
 ## [1.11.5] - 2026-12-29
 
 ### Fixed

@@ -89,7 +89,7 @@ describe('SetupState', () => {
     // The three upstream compose steps, as copyable code.
     expect(text).toContain('COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml')
     expect(text).toContain('backend: https://mail.sangtd.net')
-    expect(text).toContain('endpoint: /dav/cal/')
+    expect(text).toContain("endpoint: '^/dav/(cal|card)/'")
     expect(text).toContain('endpoint: /.well-known/caldav')
     expect(text).toContain('endpoint: /.well-known/carddav')
     expect(text).toContain('docker compose up -d')
