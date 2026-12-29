@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.12] - 2026-12-29
+
+### Changed
+
+- Update the remaining OpenCloud dev packages, Fontsource alfa-slab-one and ESLint to the Dependabot versions.
+
+### Fixed
+
+- Use Number.isNaN in the time input component for ESLint 10.
+
 ## [1.11.11] - 2026-12-29
 
 ### Changed

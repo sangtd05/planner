@@ -1,6 +1,6 @@
 {
   "name": "opencloud-planner",
-  "version": "1.11.11",
+  "version": "1.11.12",
   "displayName": "Planner",
   "description": "Planner — calendar, contacts and tasks for OpenCloud, backed by Stalwart CalDAV/CardDAV.",
   "keywords": [
@@ -39,14 +39,14 @@
     "test:unit": "NODE_OPTIONS=--unhandled-rejections=throw vitest"
   },
   "devDependencies": {
-    "@opencloud-eu/eslint-config": "^8.3.0",
+    "@opencloud-eu/eslint-config": "^9.0.0",
     "@opencloud-eu/extension-sdk": "^9.0.0",
     "@opencloud-eu/prettier-config": "^9.0.0",
-    "@opencloud-eu/tsconfig": "^8.3.0",
+    "@opencloud-eu/tsconfig": "^9.0.0",
     "@opencloud-eu/web-pkg": "^9.0.0",
     "@types/node": "^26.6.12",
     "@vue/test-utils": "^2.6.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
@@ -60,7 +60,7 @@
   },
   "dependencies": {
     "@event-calendar/core": "^5.24.2",
-    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/alfa-slab-one": "^6.0.0",
     "@fontsource/fira-sans": "^6.0.0",
     "ical.js": "^2.2.1"
   },

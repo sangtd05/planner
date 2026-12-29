@@ -132,14 +132,14 @@ function onKeyMinute(e: KeyboardEvent) {
 function onInputHour(e: Event) {
   if (disabled.value) return
   const v = parseInt((e.target as HTMLInputElement).value, 10)
-  if (!isNaN(v)) emitTime(Math.min(Math.max(v, 0), 23), minute.value)
+  if (!Number.isNaN(v)) emitTime(Math.min(Math.max(v, 0), 23), minute.value)
   else (e.target as HTMLInputElement).value = hourStr.value
 }
 
 function onInputMinute(e: Event) {
   if (disabled.value) return
   const v = parseInt((e.target as HTMLInputElement).value, 10)
-  if (!isNaN(v)) emitTime(hour.value, Math.min(Math.max(v, 0), 59))
+  if (!Number.isNaN(v)) emitTime(hour.value, Math.min(Math.max(v, 0), 59))
   else (e.target as HTMLInputElement).value = minStr.value
 }
 </script>
