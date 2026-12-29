@@ -69,6 +69,32 @@ export interface UseSettings {
 
 const PROPFIND_SETTINGS = `<x:settings xmlns:x="${SETTINGS_NAMESPACE}"/>`
 
+const LOCAL_SETTINGS_KEY = 'planner.settings.local'
+
+function readLocalSettings(): Record<string, unknown> {
+  try {
+    const raw = typeof localStorage === 'undefined' ? '' : localStorage.getItem(LOCAL_SETTINGS_KEY) || ''
+    return raw ? parseSettingsDocument(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeLocalSettings(doc: Record<string, unknown>): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(LOCAL_SETTINGS_KEY, serializeSettingsDocument(doc))
+    }
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function isUnsupportedSettingsWrite(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err)
+  return /PROPPATCH[^\d]*(404|405|501)|failed: (404|405|501)/.test(message)
+}
+
 function escapeXmlText(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
@@ -116,7 +142,7 @@ async function readStoredSettings(
     const text = davPropText(response.el, 'settings')
     if (text) return parseSettingsDocument(text)
   }
-  return {}
+  return readLocalSettings()
 }
 
 /**
@@ -128,7 +154,7 @@ export async function loadUserSettings(): Promise<Record<string, unknown>> {
     return await readStoredSettings()
   } catch (err) {
     console.warn('[planner] settings PROPFIND failed:', err)
-    return {}
+    return readLocalSettings()
   }
 }
 
@@ -153,12 +179,17 @@ export async function saveUserSettings(
     // unless the request is marked to survive the unload.
     ...(opts.keepalive ? { keepalive: true } : {})
   })
-  if (resp.status !== 207 && resp.status !== 200) {
-    throw new Error(`PROPPATCH of user settings failed: ${resp.status}`)
-  }
-  const { ok, failed } = parseProppatchResponse(await resp.text())
-  if (!ok) {
-    throw new Error(`PROPPATCH of user settings rejected by server: ${failed.join(', ')}`)
+  try {
+    if (resp.status !== 207 && resp.status !== 200) {
+      throw new Error(`PROPPATCH of user settings failed: ${resp.status}`)
+    }
+    const { ok, failed } = parseProppatchResponse(await resp.text())
+    if (!ok) {
+      throw new Error(`PROPPATCH of user settings rejected by server: ${failed.join(', ')}`)
+    }
+  } catch (err) {
+    if (!isUnsupportedSettingsWrite(err)) throw err
+    writeLocalSettings(doc)
   }
 }
 

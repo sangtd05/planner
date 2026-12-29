@@ -113,8 +113,8 @@ const userStore = (() => {
 })()
 const username = computed(() => userStore?.user?.onPremisesSamAccountName || '')
 
-const caldavUrl = `${origin}/caldav/`
-const carddavUrl = `${origin}/carddav/`
+const caldavUrl = `${origin}/dav/cal/`
+const carddavUrl = `${origin}/dav/card/`
 
 interface ConnectRow {
   key: string

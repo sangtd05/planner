@@ -8,6 +8,28 @@
 
     <p class="setup-reason">{{ reason }}</p>
 
+    <form v-if="outcome === 'unauthorized'" class="setup-login" @submit.prevent="signInWithStalwart">
+      <h2 class="setup-subtitle">{{ $gettext('Stalwart account') }}</h2>
+      <p class="setup-step-text">
+        {{ $gettext('Sign in with your Stalwart email and app password. The password stays in this browser.') }}
+      </p>
+      <label class="setup-login-field">
+        <span>{{ $gettext('Email') }}</span>
+        <input v-model="stalwartEmail" type="email" autocomplete="username" required />
+      </label>
+      <label class="setup-login-field">
+        <span>{{ $gettext('App password') }}</span>
+        <input v-model="stalwartPassword" type="password" autocomplete="current-password" required />
+      </label>
+      <p v-if="authError" class="setup-hint" role="alert">{{ authError }}</p>
+      <div class="setup-actions">
+        <oc-button appearance="filled" submit="submit" :disabled="authBusy">
+          <oc-spinner v-if="authBusy" size="small" />
+          <span>{{ authBusy ? $gettext('Signing in…') : $gettext('Sign in') }}</span>
+        </oc-button>
+      </div>
+    </form>
+
     <p v-if="serverStatus" class="setup-detail">
       <span class="setup-detail-label">{{ $gettext('Server response') }}</span>
       <code>{{ serverStatus }}</code>
@@ -62,7 +84,14 @@
 import { computed, ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useAbility } from '@opencloud-eu/web-pkg'
-import { useConnectionProbe, type ProbeOutcome } from '../composables/useConnectionProbe'
+import { useConnectionProbe, resetConnectionProbe, type ProbeOutcome } from '../composables/useConnectionProbe'
+import {
+  clearStalwartCredentials,
+  getStalwartCredentials,
+  resetDAVClient,
+  setStalwartCredentials
+} from '../composables/useDAVClient'
+import { useSettings } from '../settings/settingsStore'
 import {
   ADMIN_SETUP_STEPS,
   INSTALL_GUIDE_URL,
@@ -98,6 +127,39 @@ const isAdmin = (() => {
 
 const steps = ADMIN_SETUP_STEPS
 
+const stalwartEmail = ref(getStalwartCredentials()?.email || '')
+const stalwartPassword = ref('')
+const authBusy = ref(false)
+const authError = ref('')
+
+async function signInWithStalwart(): Promise<void> {
+  if (!stalwartEmail.value.trim() || !stalwartPassword.value) {
+    authError.value = $gettext('Enter your Stalwart email and app password.')
+    return
+  }
+  authBusy.value = true
+  authError.value = ''
+  setStalwartCredentials(stalwartEmail.value, stalwartPassword.value)
+  resetDAVClient()
+  resetConnectionProbe()
+  await retest()
+  if (probeState.value === 'ok') {
+    stalwartPassword.value = ''
+    try {
+      await useSettings().reload()
+    } catch {
+      /* settings reload is retried by the views */
+    }
+  } else {
+    clearStalwartCredentials()
+    resetDAVClient()
+    resetConnectionProbe()
+    await retest()
+    authError.value = $gettext('Stalwart rejected this email or app password.')
+  }
+  authBusy.value = false
+}
+
 /** What went wrong, in plain words. */
 /** Heading per outcome: a stopped server is not a missing setup. */
 const heading = computed(() => {
@@ -105,7 +167,7 @@ const heading = computed(() => {
     case 'unavailable':
       return $gettext('The calendar server is not reachable')
     case 'unauthorized':
-      return $gettext('Signing in to the calendar server failed')
+      return $gettext('Sign in to Stalwart')
     case 'error':
       return $gettext('%{app} cannot connect', { app: APP_NAME })
     default:
@@ -134,7 +196,7 @@ const reason = computed(() => {
       )
     case 'unauthorized':
       return $gettext(
-        'OpenCloud could not sign in to the calendar server. The user mapping of the DAV endpoints is not working.'
+        'Planner needs your Stalwart account to read your calendars, tasks and contacts.'
       )
     default:
       return $gettext(
@@ -154,7 +216,7 @@ function stepLabel(id: AdminSetupStepId): string {
       return $gettext('Add radicale/radicale.yml to COMPOSE_FILE in your .env file:')
     case 'proxy-routes':
       return $gettext(
-        'Check that config/opencloud/proxy.yaml (shipped upstream) contains these routes, which forward the DAV endpoints to Radicale with remote_user_header: X-Remote-User:'
+        'Check that config/opencloud/proxy.yaml routes the DAV endpoints to Stalwart:'
       )
     default:
       return $gettext('Apply the changes:')
@@ -225,6 +287,29 @@ async function testConnection() {
   margin: 0;
   font-size: 0.9375rem;
   color: var(--oc-role-on-surface-variant, #40484c);
+}
+
+.setup-login {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--oc-role-outline-variant, #bfc8cc);
+  border-radius: 10px;
+}
+
+.setup-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.setup-login-field input {
+  padding: 8px 10px;
+  border: 1px solid var(--oc-role-outline, #8a9296);
+  border-radius: 6px;
+  font: inherit;
 }
 
 .setup-detail {

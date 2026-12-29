@@ -57,7 +57,7 @@ describe('probeDav', () => {
 
     expect(result).toEqual({ outcome: 'ok' })
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe(`${window.location.origin}/caldav/`)
+    expect(url).toBe(`${window.location.origin}/dav/cal/`)
     expect(url).toBe(caldavProbeUrl())
     expect(init.method).toBe('PROPFIND')
     expect(new Headers(init.headers).get('Depth')).toBe('0')

@@ -258,6 +258,8 @@ export function useTasksService() {
         }
         parsed.push(...completedById.values())
         completedHasMore.value = false
+        completedTotal.value = completedById.size
+        completedOffset.value = completedById.size
       }
 
       tasks.value = applyLocalWrites(parsed)

@@ -134,9 +134,9 @@ export function hasAuthStore(): boolean {
   }
 }
 
-/** True once the user is signed in (DAV requests need the token). */
+/** True once the user has Stalwart credentials or an OpenCloud session. */
 export function isAuthenticated(): boolean {
-  return accessTokenValue() !== ''
+  return currentAuthorization() !== ''
 }
 
 /**
@@ -159,10 +159,70 @@ export function watchAccessToken(onToken: (token: string) => void): () => void {
   }
 }
 
+const STALWART_AUTH_KEY = 'planner.stalwart.auth'
+
+export interface StalwartCredentials {
+  email: string
+  authorization: string
+}
+
+function encodeBasic(value: string): string {
+  const bytes = new TextEncoder().encode(value)
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return typeof btoa === 'function' ? btoa(binary) : Buffer.from(value, 'utf8').toString('base64')
+}
+
+export function setStalwartCredentials(email: string, password: string): void {
+  const cleanEmail = email.trim()
+  const authorization = `Basic ${encodeBasic(`${cleanEmail}:${password}`)}`
+  try {
+    localStorage.setItem(STALWART_AUTH_KEY, JSON.stringify({ email: cleanEmail, authorization }))
+  } catch {
+    /* storage unavailable */
+  }
+  stalwartCache = { email: cleanEmail, authorization }
+}
+
+export function clearStalwartCredentials(): void {
+  try {
+    localStorage.removeItem(STALWART_AUTH_KEY)
+  } catch {
+    /* storage unavailable */
+  }
+  stalwartCache = null
+}
+
+export function getStalwartCredentials(): StalwartCredentials | null {
+  if (stalwartCache) return stalwartCache
+  try {
+    const raw = typeof localStorage === 'undefined' ? '' : localStorage.getItem(STALWART_AUTH_KEY) || ''
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<StalwartCredentials>
+    if (!parsed.email || !parsed.authorization) return null
+    stalwartCache = { email: parsed.email, authorization: parsed.authorization }
+    return stalwartCache
+  } catch {
+    return null
+  }
+}
+
+export function hasStalwartCredentials(): boolean {
+  return getStalwartCredentials() !== null
+}
+
+let stalwartCache: StalwartCredentials | null = null
+
 function currentBearerToken(): string {
   const token = accessTokenValue()
   if (!token) return ''
   return token.startsWith('Bearer ') ? token : `Bearer ${token}`
+}
+
+function currentAuthorization(): string {
+  const stored = getStalwartCredentials()
+  if (stored) return stored.authorization
+  return currentBearerToken()
 }
 
 export function buildDAVHeaders(headers?: HeadersInit, defaults?: HeadersInit): Headers {
@@ -171,7 +231,7 @@ export function buildDAVHeaders(headers?: HeadersInit, defaults?: HeadersInit): 
     new Headers(headers).forEach((value, key) => result.set(key, value))
   }
 
-  const token = currentBearerToken()
+  const token = currentAuthorization()
   if (token && !result.has('Authorization')) {
     result.set('Authorization', token)
   }
@@ -250,8 +310,8 @@ function serviceBaseUrl(service: DAVService, serverUrl?: string): string {
   if (serverUrl) return serverUrl.replace(/\/$/, '')
   const config = getDAVConfig()
   if (service === 'calendar')
-    return (config.caldavUrl ?? `${window.location.origin}/caldav`).replace(/\/$/, '')
-  return (config.carddavUrl ?? `${window.location.origin}/carddav`).replace(/\/$/, '')
+    return (config.caldavUrl ?? `${window.location.origin}/dav/cal`).replace(/\/$/, '')
+  return (config.carddavUrl ?? `${window.location.origin}/dav/card`).replace(/\/$/, '')
 }
 
 export function parseCurrentUserPrincipal(xml: string): string | null {

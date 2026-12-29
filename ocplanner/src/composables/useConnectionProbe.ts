@@ -55,7 +55,7 @@ export function probeOutcomeForStatus(status?: number | null): ProbeOutcome {
 
 /** CalDAV base URL the probe (and the app) talks to, with one trailing slash. */
 export function caldavProbeUrl(): string {
-  const base = (getDAVConfig().caldavUrl ?? `${window.location.origin}/caldav`).replace(/\/+$/, '')
+  const base = (getDAVConfig().caldavUrl ?? `${window.location.origin}/dav/cal`).replace(/\/+$/, '')
   return `${base}/`
 }
 
