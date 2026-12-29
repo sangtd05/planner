@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.4] - 2026-12-29
+
+### Changed
+
+- Planner now connects directly to Stalwart CalDAV/CardDAV instead of the bundled Go server.
+- Sign in with a Stalwart email and app password; the account stays in the browser.
+- Settings fall back to browser storage when the DAV server rejects the principal property.
+- Completed tasks are read from the calendar REPORT without the custom `/_tasks/query` endpoint.
+
 ## [1.11.1] - 2026-12-29
 
 ### Fixed
