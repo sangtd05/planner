@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.7] - 2026-12-29
+
+### Fixed
+
+- Creating a calendar now uses MKCALENDAR with a supported component set instead of extended MKCOL, which Stalwart rejects.
+- A failed calendar color PROPPATCH no longer makes a successful calendar creation look like it failed.
+
 ## [1.11.6] - 2026-12-29
 
 ### Fixed

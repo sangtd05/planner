@@ -249,7 +249,7 @@ describe('collection creation', () => {
             </d:response>
           </d:multistatus>`)
       }
-      if (method === 'MKCOL') return new Response('', { status: 201 })
+      if (method === 'MKCOL' || method === 'MKCALENDAR') return new Response('', { status: 201 })
       if (method === 'PROPPATCH') {
         return multistatus(propstatBody([{ prop: 'calendar-color', status: 200 }]))
       }
@@ -263,9 +263,10 @@ describe('collection creation', () => {
       /^http:\/\/localhost:3000\/dav\/cal\/user-1\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/$/
     )
 
-    const mkcol = calls.find((c) => c.method === 'MKCOL')!
+    const mkcol = calls.find((c) => c.method === 'MKCALENDAR')!
     expect(mkcol.url).toBe(url)
     expect(mkcol.body).toContain('<d:displayname>Team &amp; Co</d:displayname>')
+    expect(mkcol.body).toContain('<c:comp name="VEVENT"/>')
 
     const proppatch = calls.find((c) => c.method === 'PROPPATCH')!
     expect(proppatch.url).toBe(url)
@@ -288,7 +289,7 @@ describe('collection creation', () => {
             </d:response>
           </d:multistatus>`)
       }
-      if (method === 'MKCOL') return new Response('', { status: 201 })
+      if (method === 'MKCOL' || method === 'MKCALENDAR') return new Response('', { status: 201 })
       return new Response('', { status: 500 })
     })
     vi.stubGlobal('fetch', fetchMock)
@@ -302,7 +303,7 @@ describe('collection creation', () => {
     expect(calls.some((c) => c.method === 'PROPPATCH')).toBe(false)
   })
 
-  it('surfaces a failed MKCOL as an error', async () => {
+  it('surfaces a failed MKCALENDAR as an error', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -314,13 +315,13 @@ describe('collection creation', () => {
             <d:propstat><d:prop><d:current-user-principal><d:href>/dav/cal/user-1/</d:href></d:current-user-principal></d:prop></d:propstat>
             </d:response></d:multistatus>`)
         }
-        if (method === 'MKCOL' && requestUrl.startsWith('http://localhost:3000/dav/cal/user-1/')) {
+        if (method === 'MKCALENDAR' && requestUrl.startsWith('http://localhost:3000/dav/cal/user-1/')) {
           return new Response('', { status: 507 })
         }
         return new Response('', { status: 500 })
       })
     )
 
-    await expect(createCalendar('Too big')).rejects.toThrow(/MKCOL calendar failed: 507/)
+    await expect(createCalendar('Too big')).rejects.toThrow(/MKCALENDAR calendar failed: 507/)
   })
 })

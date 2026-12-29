@@ -269,7 +269,7 @@ describe('first-run collection creation', () => {
           </d:multistatus>`)
       }
 
-      if (method === 'MKCOL' && requestUrl.endsWith('/dav/cal/user-1/default-calendar/')) {
+      if (method === 'MKCALENDAR' && requestUrl.endsWith('/dav/cal/user-1/default-calendar/')) {
         return new Response('', { status: 201 })
       }
 
@@ -291,7 +291,7 @@ describe('first-run collection creation', () => {
     ])
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:3000/dav/cal/user-1/default-calendar/',
-      expect.objectContaining({ method: 'MKCOL' })
+      expect.objectContaining({ method: 'MKCALENDAR' })
     )
   })
 

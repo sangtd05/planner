@@ -492,23 +492,32 @@ export async function createCollection(
   type: 'calendar' | 'addressbook',
   displayName: string
 ): Promise<void> {
-  const typeEl =
-    type === 'calendar'
-      ? '<d:resourcetype><d:collection/><c:calendar xmlns:c="urn:ietf:params:xml:ns:caldav"/></d:resourcetype>'
-      : '<d:resourcetype><d:collection/><card:addressbook xmlns:card="urn:ietf:params:xml:ns:carddav"/></d:resourcetype>'
-
-  const body = `<?xml version="1.0" encoding="utf-8"?>
-<d:mkcol xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:card="urn:ietf:params:xml:ns:carddav">
+  const isCalendar = type === 'calendar'
+  const body = isCalendar
+    ? `<?xml version="1.0" encoding="utf-8"?>
+<c:mkcalendar xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
   <d:set>
     <d:prop>
-      ${typeEl}
+      <d:displayname>${escapeXml(displayName)}</d:displayname>
+      <c:supported-calendar-component-set>
+        <c:comp name="VEVENT"/>
+        <c:comp name="VTODO"/>
+      </c:supported-calendar-component-set>
+    </d:prop>
+  </d:set>
+</c:mkcalendar>`
+    : `<?xml version="1.0" encoding="utf-8"?>
+<d:mkcol xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
+  <d:set>
+    <d:prop>
+      <d:resourcetype><d:collection/><card:addressbook/></d:resourcetype>
       <d:displayname>${escapeXml(displayName)}</d:displayname>
     </d:prop>
   </d:set>
 </d:mkcol>`
 
   const resp = await davFetch(url, {
-    method: 'MKCOL',
+    method: isCalendar ? 'MKCALENDAR' : 'MKCOL',
     headers: {
       'Content-Type': 'application/xml; charset=utf-8'
     },
@@ -516,7 +525,7 @@ export async function createCollection(
   })
 
   if (!resp.ok && resp.status !== 201) {
-    throw new Error(`MKCOL ${type} failed: ${resp.status}`)
+    throw new Error(`${isCalendar ? 'MKCALENDAR' : 'MKCOL'} ${type} failed: ${resp.status}`)
   }
   console.info(`[planner] Created ${type} collection: ${url}`)
 }

@@ -154,7 +154,13 @@ export async function createCalendar(name: string, color?: string): Promise<stri
   if (!displayName) throw new Error('Display name must not be empty')
   const url = await newCollectionUrl('calendar')
   await createCollection(url, 'calendar', displayName)
-  if (color) await setCollectionColor(url, color)
+  if (color) {
+    try {
+      await setCollectionColor(url, color)
+    } catch (err) {
+      console.warn('[planner] calendar created but color could not be stored:', err)
+    }
+  }
   return url
 }
 
