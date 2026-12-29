@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.5] - 2026-12-29
+
+### Fixed
+
+- The proxy setup snippet marks the Stalwart DAV routes as unprotected instead of skipping the access token header.
+
 ## [1.11.4] - 2026-12-29
 
 ### Changed

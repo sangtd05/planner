@@ -27,13 +27,13 @@ const COMPOSE_FILE_LINE = 'COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml
  */
 const PROXY_ROUTES_YAML = `- endpoint: /dav/cal/
   backend: https://mail.sangtd.net
-  skip_x_access_token: true
+  unprotected: true
 - endpoint: /dav/card/
   backend: https://mail.sangtd.net
-  skip_x_access_token: true
+  unprotected: true
 - endpoint: /.well-known/caldav
   backend: https://mail.sangtd.net
-  skip_x_access_token: true
+  unprotected: true
 - endpoint: /.well-known/carddav
   backend: https://mail.sangtd.net
   skip_x_access_token: true`
