@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.8] - 2026-12-29
+
+### Fixed
+
+- Update the birthday sync tests for the MKCALENDAR collection creation path.
+
 ## [1.11.7] - 2026-12-29
 
 ### Fixed

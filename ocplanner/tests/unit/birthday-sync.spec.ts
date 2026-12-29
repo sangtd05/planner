@@ -30,7 +30,7 @@ const dav = vi.hoisted(() => {
     switch (method) {
       case 'PROPFIND':
         return { ok: ctx.calExists, status: ctx.calExists ? 207 : 404 }
-      case 'MKCOL':
+      case 'MKCALENDAR':
         ctx.calExists = true
         return { ok: true, status: 201 }
       case 'REPORT':
@@ -139,7 +139,7 @@ describe('useBirthdaySync.reconcile', () => {
     const res = await useBirthdaySync().reconcile()
 
     expect(res).toEqual({ created: 1, updated: 0, removed: 0 })
-    expect(dav.calls.some((c) => c.method === 'MKCOL')).toBe(true)
+    expect(dav.calls.some((c) => c.method === 'MKCALENDAR')).toBe(true)
     expect(dav.server.has(`${CAL}bday-c1.ics`)).toBe(true)
   })
 
@@ -301,7 +301,7 @@ describe('birthday settings', () => {
 
     // Every write landed in the configured collection, not in `birthdays/`.
     expect(dav.calls.some((call) => call.url === custom && call.method === 'PROPFIND')).toBe(true)
-    expect(dav.calls.some((call) => call.url === custom && call.method === 'MKCOL')).toBe(true)
+    expect(dav.calls.some((call) => call.url === custom && call.method === 'MKCALENDAR')).toBe(true)
     expect(dav.server.has(`${custom}bday-c1.ics`)).toBe(true)
     expect(dav.calls.some((call) => call.url.startsWith(CAL))).toBe(false)
   })
