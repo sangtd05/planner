@@ -63,7 +63,7 @@ function deferred(): Deferred {
 /** Fetch stub that answers discovery immediately and lets tests gate REPORTs. */
 function stubbedFetch(reportResponses: Record<string, Deferred | Response>) {
   return vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-    const requestUrl = String(url)
+    const requestUrl = String(url).split('?')[0]
     const method = init?.method ?? 'GET'
 
     if (method === 'PROPFIND' && requestUrl === CAL_DAV) return xmlResponse(principalXml('caldav'))
@@ -152,7 +152,7 @@ describe('useContactsService – loading/error under parallel fetches', () => {
     const bookA = 'http://localhost:3000/dav/card/user-1/a/'
     const bookB = 'http://localhost:3000/dav/card/user-1/b/'
     const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      const requestUrl = String(url)
+      const requestUrl = String(url).split('?')[0]
       const method = init?.method ?? 'GET'
       if (method === 'PROPFIND' && requestUrl === CARD_DAV)
         return xmlResponse(principalXml('carddav'))
@@ -186,7 +186,7 @@ describe('useContactsService – loading/error under parallel fetches', () => {
 describe('fetchCalendars – colours from the Apple iCal namespace', () => {
   it('requests calendar-color in both namespaces and normalises the value', async () => {
     const propfind = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      const requestUrl = String(url)
+      const requestUrl = String(url).split('?')[0]
       if (init?.method === 'PROPFIND' && requestUrl === CAL_DAV)
         return xmlResponse(principalXml('caldav'))
       if (init?.method === 'PROPFIND' && requestUrl === 'http://localhost:3000/dav/cal/user-1/') {

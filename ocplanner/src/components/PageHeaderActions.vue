@@ -1,4 +1,13 @@
 <template>
+  <button
+    type="button"
+    class="page-header-action page-header-refresh"
+    :aria-label="$gettext('Refresh')"
+    :title="$gettext('Refresh')"
+    @click="refreshData"
+  >
+    <oc-icon name="refresh" size="small" />
+  </button>
   <router-link
     class="page-header-action"
     :to="SETTINGS_TARGET"
@@ -43,6 +52,10 @@ const currentPath = computed(() => (typeof route.value?.path === 'string' ? rout
 function requestTab(): void {
   requestSettingsTab(settingsSectionForPath(currentPath.value))
 }
+
+function refreshData(): void {
+  window.location.reload()
+}
 </script>
 
 <style scoped>
@@ -56,6 +69,10 @@ function requestTab(): void {
   border-radius: 50%;
   color: var(--oc-role-on-surface-variant, #40484c);
   text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .page-header-action:hover,

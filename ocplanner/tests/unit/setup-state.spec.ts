@@ -90,6 +90,7 @@ describe('SetupState', () => {
     expect(text).toContain('COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml')
     expect(text).toContain('backend: https://mail.sangtd.net')
     expect(text).toContain("endpoint: '^/dav/(cal|card|pal)/'")
+    expect(text).toContain('endpoint: /dav/?planner-report=1')
     expect(text).toContain('endpoint: /.well-known/caldav')
     expect(text).toContain('endpoint: /.well-known/carddav')
     expect(text).toContain('docker compose up -d')

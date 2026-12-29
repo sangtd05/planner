@@ -287,7 +287,7 @@ describe('Contacts view honours the contacts settings', () => {
 
     // The contacts REPORT went to the configured book, not to the first one.
     const report = calls.find((call) => call.method === 'REPORT')
-    expect(report?.url).toBe(BOOK_WORK)
+    expect(report?.url.split('?')[0]).toBe(BOOK_WORK)
   })
 
   it('feeds a settings change into the list without reloading', async () => {

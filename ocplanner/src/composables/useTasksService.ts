@@ -209,7 +209,6 @@ export function useTasksService() {
           const xml = await taskQuery(calendar.url, COMPLETED_STATUS)
           for (const resp of parseMultistatus(xml)) {
             if (resp.href.endsWith('/')) continue
-            if (!resp.href.endsWith('.ics')) continue
 
             const objUrl = resp.href.startsWith('http') ? resp.href : `${origin}${resp.href}`
             const etag = davPropText(resp.el, 'getetag') || undefined

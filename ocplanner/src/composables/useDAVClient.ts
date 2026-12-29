@@ -290,15 +290,30 @@ export async function propfind(
   return text
 }
 
+function reportProxyUrl(url: string, method?: string): string {
+  if ((method ?? '').toUpperCase() !== 'REPORT') return url
+  try {
+    const parsed = new URL(url, window.location.origin)
+    if (parsed.pathname.startsWith('/dav/')) {
+      parsed.searchParams.set('planner-report', '1')
+      return parsed.toString()
+    }
+  } catch {
+    /* keep the original URL */
+  }
+  return url
+}
+
 export function davFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const targetUrl = reportProxyUrl(url, init.method)
   // Same guard as `davRequest` — never attach the token to a foreign origin.
   // The check rejects (never throws synchronously) so callers can `.catch()` it.
   try {
-    assertDavOrigin(url)
+    assertDavOrigin(targetUrl)
   } catch (err) {
     return Promise.reject(err)
   }
-  return fetch(url, {
+  return fetch(targetUrl, {
     ...init,
     credentials: 'include',
     headers: buildDAVHeaders(init.headers),

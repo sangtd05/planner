@@ -246,7 +246,6 @@ export function useCalendarService() {
 
       for (const resp of responses) {
         if (resp.href === calendarUrl || resp.href.endsWith('/')) continue
-        if (!resp.href.endsWith('.ics')) continue
 
         const objUrl = resp.href.startsWith('http') ? resp.href : `${origin}${resp.href}`
         const etag = davPropText(resp.el, 'getetag') || undefined
@@ -286,7 +285,6 @@ export function useCalendarService() {
       const raws: string[] = []
       for (const r of responses) {
         if (r.href === calendarUrl || r.href.endsWith('/')) continue
-        if (!r.href.endsWith('.ics')) continue
         const data = davPropData(r.el, 'calendar-data')
         if (data) raws.push(data)
       }

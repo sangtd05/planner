@@ -166,7 +166,6 @@ export function useContactsService() {
 
       for (const resp of responses) {
         if (resp.href === addressBookUrl || resp.href.endsWith('/')) continue
-        if (!resp.href.endsWith('.vcf')) continue
 
         const objUrl = resp.href.startsWith('http') ? resp.href : `${origin}${resp.href}`
         const etag = davPropText(resp.el, 'getetag') || undefined

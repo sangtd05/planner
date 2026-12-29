@@ -7,6 +7,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.10] - 2026-12-29
+
+### Fixed
+
+- Calendar, contact and task REPORT requests carry a routing query so OpenCloud's default `/dav/` REPORT route cannot intercept them.
+- Parse Stalwart DAV REPORT resources regardless of file extension.
+
+### Added
+
+- Refresh button in the page header reloads calendars, contacts and tasks from the server.
+
 ## [1.11.9] - 2026-12-29
 
 ### Fixed

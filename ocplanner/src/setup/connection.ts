@@ -25,7 +25,11 @@ const COMPOSE_FILE_LINE = 'COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml
  * `additional_policies` → `name: default` → `routes:`. Copied from
  * opencloud-compose so a missing file can be recreated exactly.
  */
-const PROXY_ROUTES_YAML = `- type: regex
+const PROXY_ROUTES_YAML = `- type: query
+  endpoint: /dav/?planner-report=1
+  backend: https://mail.sangtd.net
+  unprotected: true
+- type: regex
   endpoint: '^/dav/(cal|card|pal)/'
   backend: https://mail.sangtd.net
   unprotected: true

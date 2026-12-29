@@ -733,6 +733,7 @@ function stubFetch(options: FetchStubOptions = {}) {
   const fetchMock = vi.fn(async (url: any, init: any = {}) => {
     const method = String(init.method || 'GET')
     const body = String(init.body ?? '')
+    const urlPath = String(url).split('?')[0]
     calls.push({ url: String(url), method, headers: new Headers(init.headers), body })
 
     const respond = (status: number, text = '', headers: Record<string, string> = {}) => ({
@@ -748,7 +749,7 @@ function stubFetch(options: FetchStubOptions = {}) {
         body.includes('current-user-principal') ? principalXml : stub.calendarsXmlText
       )
     }
-    if (String(url).includes('/_tasks/query')) {
+    if (urlPath.includes('/_tasks/query')) {
       if (!stub.taskPageHandler) return respond(404)
       const payload = stub.taskPageHandler(String(url))
       return {
@@ -761,8 +762,8 @@ function stubFetch(options: FetchStubOptions = {}) {
     }
     if (method === 'REPORT') {
       if (stub.reportGate) await stub.reportGate()
-      if (stub.reportFailUrls.has(String(url))) return respond(500)
-      return respond(207, reportXml(String(url)))
+      if (stub.reportFailUrls.has(urlPath)) return respond(500)
+      return respond(207, reportXml(urlPath))
     }
     if (method === 'PUT') {
       return respond(options.putStatus ?? 201, '', { ETag: options.putEtag ?? '"etag-new"' })
@@ -838,7 +839,7 @@ describe('useTasksService fetch', () => {
     const service = await loadedService()
 
     const reports = calls.filter((c) => c.method === 'REPORT')
-    expect(reports.map((r) => r.url)).toEqual([CAL_TASKS, CAL_APPLE])
+    expect(reports.map((r) => r.url.split('?')[0])).toEqual([CAL_TASKS, CAL_APPLE])
     expect(reports[0].body).toContain('<c:comp-filter name="VTODO"/>')
     expect(reports[0].headers.get('Depth')).toBe('1')
 
@@ -876,7 +877,7 @@ describe('useTasksService fetch', () => {
     // The long-lived service (e.g. the reminder loop) sees the new list and its tasks.
     expect(service.calendars.value.map((c) => c.url)).toContain(`${ORIGIN}/dav/cal/user-1/later/`)
     expect(
-      calls.some((c) => c.method === 'REPORT' && c.url === `${ORIGIN}/dav/cal/user-1/later/`)
+      calls.some((c) => c.method === 'REPORT' && c.url.split('?')[0] === `${ORIGIN}/dav/cal/user-1/later/`)
     ).toBe(true)
   })
 
