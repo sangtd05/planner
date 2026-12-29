@@ -11,52 +11,6 @@ env:
   TZ: UTC
 
 jobs:
-  server:
-    runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: planner
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: planner
-          POSTGRES_PASSWORD: planner
-          POSTGRES_DB: planner
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U planner"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
-      - run: go vet ./...
-      - run: go test -p 1 -race ./...
-        env:
-          PLANNER_TEST_DB: sqlite:///tmp/planner-test.db
-      - run: go test -p 1 -race ./...
-        env:
-          PLANNER_TEST_DB: mysql://root:root@127.0.0.1:3306/planner
-      - run: go test -p 1 -race ./...
-        env:
-          PLANNER_TEST_DB: postgres://planner:planner@127.0.0.1:5432/planner?sslmode=disable
-      - run: go build -o /tmp/planner ./cmd/planner
-
   extension:
     runs-on: ubuntu-latest
     defaults:

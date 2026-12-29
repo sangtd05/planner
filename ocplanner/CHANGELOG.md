@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.11.11] - 2026-12-29
+
+### Changed
+
+- Remove the retired Go server and its CI, release image and Docker configuration.
+- Update the OpenCloud extension dependencies to the versions from Dependabot.
+- Describe Planner as an OpenCloud extension backed by Stalwart CalDAV/CardDAV.
+
+### Fixed
+
+- Remove the unused Go reflected-XSS CodeQL finding by deleting the retired Go server.
+
 ## [1.11.10] - 2026-12-29
 
 ### Fixed

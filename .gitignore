@@ -1,11 +1,6 @@
 *~
 .*.swp
-
-/planner
-/dist
-/release
-/build
-/data/
-/users
-coverage.out
-*.test
+node_modules/
+dist/
+release/
+coverage/

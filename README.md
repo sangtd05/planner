@@ -1,83 +1,60 @@
 # Planner
 
-Planner is a personal calendar and contacts stack: a CalDAV/CardDAV server written in Go backed by MySQL, PostgreSQL or SQLite, plus the OpenCloud web extension that talks to it.
+Planner is an OpenCloud web extension for calendars, contacts and tasks. It speaks CalDAV and CardDAV directly to Stalwart, authenticating with the Stalwart email address and an app password stored in the browser.
 
-![Screenshot](picture.png)
+The single application codebase and the Go server have been removed; Planner only keeps the OpenCloud extension and uses Stalwart as its DAV backend.
 
 ## Repository layout
 
-- `cmd/planner/` — server entrypoint (configuration, HTTP server lifecycle)
-- `internal/planner/` — CalDAV/CardDAV server, DAV handlers, auth and task query
-- `internal/store/` — database layer and multi-dialect SQL (MySQL, PostgreSQL, SQLite)
 - `ocplanner/` — OpenCloud web extension (Calendar, Contacts, Tasks)
-- `Dockerfile` — server image
-- `compose.yaml` — local server deployment with MySQL
 
-## Server
+## OpenCloud setup
 
-Configuration is through environment variables:
+Planner is served by the OpenCloud proxy from the same origin as Stalwart. Add these routes to `config/opencloud/proxy.yaml`:
 
-- `PLANNER_DB` (required) — connection URL; the scheme selects the backend:
-  - MySQL / MariaDB: `mysql://user:***@host:3306/database` (same form as the other deployment services)
-  - PostgreSQL: `postgres://user:***@host:5432/database?sslmode=disable`
-  - SQLite: `sqlite:///var/lib/planner/planner.db` (absolute path), `sqlite://./planner.db` (relative), or `sqlite://:memory:`
-- `PLANNER_DSN` — optional raw driver DSN, used when `PLANNER_DB` is not set; the driver is inferred from the value (`postgres://` for PostgreSQL, `sqlite:` / `file:` / `.db` suffix for SQLite, otherwise MySQL)
-- `PLANNER_ADDR` — listen address, default `:5232`
-- `PLANNER_TRUSTED_HEADER` — optional header carrying the authenticated user, for example `X-Remote-User` set by a reverse proxy; leave empty when clients authenticate directly
-- `PLANNER_HTPASSWD` — optional htpasswd file with bcrypt hashes (generate with `htpasswd -Bc users alice`)
-
-The server creates its tables on startup. Endpoints:
-
-- `GET /caldav/_tasks/query?status=COMPLETED&limit=25&offset=0` — paged VTODO list across the user's task calendars, sorted like the UI, returning `{"items": [{"href", "calendar", "etag", "ics"}], "total", "hasMore"}`
-- `X-Planner-Task-Exclude: COMPLETED` on a `/caldav/` REPORT — omit completed tasks from the response
-- `/caldav/` and `/carddav/` — CalDAV/CardDAV (events, tasks, contacts)
-- `/.well-known/caldav` and `/.well-known/carddav` — service discovery
-- `GET /ping` — health check
-- `POST` on a collection with `Content-Type: application/vnd.planner.bulk-import+json` — batched import; body is `{"items": ["<iCalendar or vCard text>", ...]}` and the reply is `{"created": N, "exists": N, "failed": N}`
-
-Supported DAV features: calendar-query and addressbook-query filters with time ranges, multiget, sync-collection (RFC 6578) with tombstones, getctag/sync-token change markers, PROPPATCH/PROPFIND for collection metadata and dead properties, MKCALENDAR, MOVE/COPY for resources, conditional requests with ETag/If-Match/If-None-Match, and UID conflict checks.
-
-Run locally with MySQL:
-
-```
-podman compose up -d
+```yaml
+additional_policies:
+  - name: default
+    routes:
+      - type: query
+        endpoint: /dav/?planner-report=1
+        backend: https://mail.sangtd.net
+        unprotected: true
+      - type: regex
+        endpoint: '^/dav/(cal|card|pal)/'
+        backend: https://mail.sangtd.net
+        unprotected: true
+      - endpoint: /.well-known/caldav
+        backend: https://mail.sangtd.net
+        unprotected: true
+      - endpoint: /.well-known/carddav
+        backend: https://mail.sangtd.net
+        unprotected: true
 ```
 
-`compose.yaml` mounts `./users` into the container; create an htpasswd file there before starting, for example `htpasswd -Bc users alice`. Without `PLANNER_HTPASSWD` or `PLANNER_TRUSTED_HEADER` every request is rejected with 401.
+Restart the OpenCloud service after changing the proxy config, then open Planner and sign in with the Stalwart account. The extension does not need its own container or database.
 
-Run tests against any supported backend with `PLANNER_TEST_DB` (URL form) or `PLANNER_TEST_DSN` (raw driver DSN):
+The `query` route is required because OpenCloud has a built-in REPORT route for `/dav/`; without it, calendar, contact and task REPORT requests are intercepted before reaching Stalwart.
 
-```
-PLANNER_TEST_DB='sqlite:///tmp/planner-test.db' go test ./...
-PLANNER_TEST_DB='postgres://planner:planner@127.0.0.1:5432/planner?sslmode=disable' go test ./...
-PLANNER_TEST_DB='mysql://planner:planner@127.0.0.1:3306/planner' go test ./...
-```
+## Development
 
-Build the container image:
+Node.js 20 or newer and pnpm are required.
 
-```
-podman build -t ghcr.io/sangtd05/planner:latest .
-```
-
-## OpenCloud extension
-
-The extension source is in `ocplanner/`. Its app id and OpenCloud routes stay `planner`.
-
-```
+```sh
 cd ocplanner
 pnpm install --frozen-lockfile
 pnpm lint
+pnpm l10n:check
 pnpm check:types
 pnpm test:unit --run
 pnpm build
 ```
 
+The build output is `dist/`.
+
 ## Releases
 
-Tags choose what is published:
-
-- `planner-vX.Y.Z` — build and push the multi-arch server image `ghcr.io/sangtd05/planner:X.Y.Z` and `:latest`.
-- `ocplanner-vX.Y.Z` — build the extension; the version must match `ocplanner/package.json`, then publish `planner-X.Y.Z.zip` and checksums to GitHub Releases.
+Push an `ocplanner-vX.Y.Z` tag matching `ocplanner/package.json`. The release workflow builds the extension and publishes `planner-X.Y.Z.zip`, `md5sum.txt` and `sha256sum.txt` to GitHub Releases.
 
 ## License
 
