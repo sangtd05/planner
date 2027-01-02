@@ -7,12 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.12.0] - 2027-01-02
+
 ### Changed
 
 - Replace the CalDAV/CardDAV client with JMAP: calendars, events, contacts and tasks use Stalwart's `CalendarEvent` and `ContactCard` methods, including JSCalendar recurrences, alerts and JSContact cards.
 - Store Planner settings in JMAP private metadata on the default calendar instead of a dead DAV property.
 - Load tasks only in their open state; completed tasks are skipped at fetch time, and the Kanban Done column is collapsed as a drop target.
 - Remove the completed-tasks filter and the obsolete show-completed setting.
+
+### Fixed
+
+- Create the JMAP metadata namespace before saving settings so Stalwart no longer rejects the update with "The namespace does not exist.".
 
 ## [1.11.12] - 2026-12-29
 
