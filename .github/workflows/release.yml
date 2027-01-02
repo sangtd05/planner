@@ -5,6 +5,11 @@ on:
     tags:
       - 'ocplanner-v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (ocplanner-vX.Y.Z)'
+        required: true
+        default: 'ocplanner-v1.12.0'
 
 permissions:
   contents: read
@@ -32,18 +37,20 @@ jobs:
       - name: Read version and pre-release flag
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          TAG="${GITHUB_REF_NAME#ocplanner-}"
+          REF_NAME="${{ inputs.tag || github.ref_name }}"
+          TAG="${REF_NAME#ocplanner-}"
           case "$TAG" in
             *-alpha.* | *-beta.* | *-rc.*) PRERELEASE=true ;;
             *) PRERELEASE=false ;;
           esac
           if [ "v$VERSION" != "$TAG" ]; then
-            echo "::error::Tag '$GITHUB_REF_NAME' does not match package.json version '$VERSION' (expected tag: ocplanner-v$VERSION)"
+            echo "::error::Tag '$REF_NAME' does not match package.json version '$VERSION' (expected tag: ocplanner-v$VERSION)"
             exit 1
           fi
           {
             echo "VERSION=$VERSION"
             echo "TAG=$TAG"
+            echo "RELEASE_TAG=$REF_NAME"
             echo "PRERELEASE=$PRERELEASE"
           } >>"$GITHUB_ENV"
           echo "tag=$TAG version=$VERSION prerelease=$PRERELEASE"
@@ -75,6 +82,7 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           name: OpenCloud Planner ${{ env.VERSION }}
           body_path: ocplanner/release/release-note.md
           prerelease: ${{ env.PRERELEASE == 'true' }}
