@@ -88,9 +88,9 @@ import { useConnectionProbe, resetConnectionProbe, type ProbeOutcome } from '../
 import {
   clearStalwartCredentials,
   getStalwartCredentials,
-  resetDAVClient,
   setStalwartCredentials
-} from '../composables/useDAVClient'
+} from '../jmap/auth'
+import { resetJmapClient as resetDAVClient } from '../jmap/client'
 import { useSettings } from '../settings/settingsStore'
 import {
   ADMIN_SETUP_STEPS,
@@ -188,7 +188,7 @@ const reason = computed(() => {
   switch (props.outcome) {
     case 'not-configured':
       return $gettext(
-        'The calendar server is not connected to this OpenCloud instance. The proxy does not route the DAV endpoints yet.'
+        'The calendar server is not connected to this OpenCloud instance. The proxy does not route the JMAP endpoints yet.'
       )
     case 'unavailable':
       return $gettext(
@@ -213,10 +213,10 @@ const serverStatus = computed(() =>
 function stepLabel(id: AdminSetupStepId): string {
   switch (id) {
     case 'compose-file':
-      return $gettext('Add radicale/radicale.yml to COMPOSE_FILE in your .env file:')
+      return $gettext('Check that config/opencloud/proxy.yaml routes JMAP to Stalwart:')
     case 'proxy-routes':
       return $gettext(
-        'Check that config/opencloud/proxy.yaml routes the DAV endpoints to Stalwart:'
+        'Keep these DAV routes for calendar and contact apps:'
       )
     default:
       return $gettext('Apply the changes:')

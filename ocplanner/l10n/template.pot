@@ -28,11 +28,11 @@ msgstr ""
 #: src/components/tools/BackupCard.vue:182
 #: src/components/tools/CalendarToolsCard.vue:10
 #: src/components/tools/DuplicateEventsCard.vue:21
-#: src/composables/useImport.ts:180
-#: src/composables/useTasksView.ts:311
+#: src/composables/useImport.ts:143
+#: src/composables/useTasksView.ts:299
 #: src/index.ts:192
 #: src/views/Settings.vue:121
-#: src/views/Tasks.vue:394
+#: src/views/Tasks.vue:361
 msgid "Calendar"
 msgstr ""
 
@@ -101,7 +101,7 @@ msgid "5 minutes before"
 msgstr ""
 
 #: src/components/calendar/EventDialog.vue:130
-#: src/components/settings/TasksSettings.vue:96
+#: src/components/settings/TasksSettings.vue:79
 msgid "15 minutes before"
 msgstr ""
 
@@ -112,14 +112,14 @@ msgstr ""
 #: src/components/calendar/EventDialog.vue:132
 #: src/components/settings/BirthdaysSettings.vue:143
 #: src/components/settings/CalendarSettings.vue:247
-#: src/components/settings/TasksSettings.vue:97
+#: src/components/settings/TasksSettings.vue:80
 msgid "1 hour before"
 msgstr ""
 
 #: src/components/calendar/EventDialog.vue:133
 #: src/components/settings/BirthdaysSettings.vue:144
 #: src/components/settings/CalendarSettings.vue:250
-#: src/components/settings/TasksSettings.vue:98
+#: src/components/settings/TasksSettings.vue:81
 msgid "1 day before"
 msgstr ""
 
@@ -129,7 +129,7 @@ msgstr ""
 
 #: src/components/calendar/EventDialog.vue:146
 #: src/components/settings/BirthdaysSettings.vue:141
-#: src/components/settings/TasksSettings.vue:94
+#: src/components/settings/TasksSettings.vue:77
 msgid "No reminder"
 msgstr ""
 
@@ -166,12 +166,12 @@ msgstr ""
 #: src/components/CollectionsCard.vue:47
 #: src/components/CollectionsCard.vue:92
 #: src/components/CollectionsCard.vue:99
-#: src/components/CollectionsCard.vue:348
+#: src/components/CollectionsCard.vue:345
 #: src/components/ContactDetail.vue:33
 #: src/components/tasks/TaskDialog.vue:113
-#: src/composables/useContactsView.ts:284
-#: src/composables/useEventActions.ts:363
-#: src/composables/useTasksView.ts:509
+#: src/composables/useContactsView.ts:288
+#: src/composables/useEventActions.ts:343
+#: src/composables/useTasksView.ts:492
 msgid "Delete"
 msgstr ""
 
@@ -286,7 +286,7 @@ msgid "Calendars"
 msgstr ""
 
 #: src/components/CollectionsCard.vue:9
-#: src/components/CollectionsCard.vue:216
+#: src/components/CollectionsCard.vue:214
 msgid "New calendar"
 msgstr ""
 
@@ -325,7 +325,7 @@ msgid "Address books"
 msgstr ""
 
 #: src/components/CollectionsCard.vue:68
-#: src/components/CollectionsCard.vue:218
+#: src/components/CollectionsCard.vue:216
 msgid "New address book"
 msgstr ""
 
@@ -359,95 +359,95 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:221
+#: src/components/CollectionsCard.vue:219
 msgid "Rename address book"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:222
+#: src/components/CollectionsCard.vue:220
 msgid "Rename calendar"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:286
+#: src/components/CollectionsCard.vue:283
 msgid "Calendar renamed"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:286
+#: src/components/CollectionsCard.vue:283
 msgid "Address book renamed"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:290
+#: src/components/CollectionsCard.vue:287
 msgid "Calendar created"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:293
+#: src/components/CollectionsCard.vue:290
 msgid "Address book created"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:304
+#: src/components/CollectionsCard.vue:301
 msgid "Could not rename address book"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:305
+#: src/components/CollectionsCard.vue:302
 msgid "Could not rename calendar"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:308
-#: src/composables/useImport.ts:243
+#: src/components/CollectionsCard.vue:305
+#: src/composables/useImport.ts:191
 msgid "Could not create address book"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:310
-#: src/composables/useImport.ts:242
+#: src/components/CollectionsCard.vue:307
+#: src/composables/useImport.ts:190
 msgid "Could not create calendar"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:323
+#: src/components/CollectionsCard.vue:320
 msgid "Calendar color updated"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:329
+#: src/components/CollectionsCard.vue:326
 msgid "Could not change calendar color"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:337
+#: src/components/CollectionsCard.vue:334
 msgid "Delete calendar"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:337
+#: src/components/CollectionsCard.vue:334
 msgid "Delete address book"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:340
+#: src/components/CollectionsCard.vue:337
 msgid "Do you want to delete the calendar \"%{name}\"? All events in it will be deleted permanently."
 msgstr ""
 
-#: src/components/CollectionsCard.vue:344
+#: src/components/CollectionsCard.vue:341
 msgid "Do you want to delete the address book \"%{name}\"? All contacts in it will be deleted permanently."
 msgstr ""
 
-#: src/components/CollectionsCard.vue:357
+#: src/components/CollectionsCard.vue:354
 msgid "Could not delete calendar"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:358
+#: src/components/CollectionsCard.vue:355
 msgid "Could not delete address book"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:368
+#: src/components/CollectionsCard.vue:365
 msgid "Birthday sync turned off"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:372
+#: src/components/CollectionsCard.vue:369
 msgid "Calendar deleted"
 msgstr ""
 
-#: src/components/CollectionsCard.vue:372
+#: src/components/CollectionsCard.vue:369
 msgid "Address book deleted"
 msgstr ""
 
 #: src/components/ConnectDevices.vue:11
 #: src/components/ConnectDevices.vue:15
-#: src/components/SetupState.vue:34
+#: src/components/SetupState.vue:56
 msgid "Copy"
 msgstr ""
 
@@ -509,8 +509,8 @@ msgstr ""
 
 #: src/components/ConnectDevices.vue:173
 #: src/components/ConnectDevices.vue:174
-#: src/components/settings/AboutStatus.vue:315
-#: src/components/SetupState.vue:178
+#: src/components/settings/AboutStatus.vue:323
+#: src/components/SetupState.vue:240
 msgid "Press Ctrl+C to copy the selected text."
 msgstr ""
 
@@ -521,9 +521,10 @@ msgstr ""
 #: src/components/ContactDetail.vue:40
 #: src/components/contacts/ContactDialog.vue:67
 #: src/components/contacts/ContactDialog.vue:82
+#: src/components/SetupState.vue:17
 #: src/components/tools/CsvDialog.vue:272
 #: src/components/tools/CsvDialog.vue:278
-#: src/components/tools/useContactsTools.ts:223
+#: src/components/tools/useContactsTools.ts:220
 msgid "Email"
 msgstr ""
 
@@ -532,27 +533,27 @@ msgstr ""
 #: src/components/contacts/ContactDialog.vue:120
 #: src/components/tools/CsvDialog.vue:274
 #: src/components/tools/CsvDialog.vue:279
-#: src/components/tools/useContactsTools.ts:229
+#: src/components/tools/useContactsTools.ts:226
 msgid "Phone"
 msgstr ""
 
 #: src/components/ContactDetail.vue:58
 #: src/components/contacts/ContactDialog.vue:146
-#: src/components/tools/useContactsTools.ts:235
+#: src/components/tools/useContactsTools.ts:232
 msgid "Address"
 msgstr ""
 
 #: src/components/ContactDetail.vue:74
 #: src/components/contacts/ContactDialog.vue:196
 #: src/components/tools/CsvDialog.vue:268
-#: src/components/tools/useContactsTools.ts:249
+#: src/components/tools/useContactsTools.ts:246
 msgid "Birthday"
 msgstr ""
 
 #: src/components/ContactDetail.vue:82
 #: src/components/contacts/ContactDialog.vue:211
 #: src/components/tools/CsvDialog.vue:270
-#: src/components/tools/useContactsTools.ts:257
+#: src/components/tools/useContactsTools.ts:254
 msgid "Notes"
 msgstr ""
 
@@ -615,13 +616,13 @@ msgstr ""
 #: src/components/contacts/ContactDialog.vue:141
 #: src/components/settings/ContactsSettings.vue:41
 #: src/components/tools/CsvDialog.vue:264
-#: src/components/tools/useContactsTools.ts:241
+#: src/components/tools/useContactsTools.ts:238
 msgid "Organization"
 msgstr ""
 
 #: src/components/contacts/ContactDialog.vue:142
 #: src/components/tools/CsvDialog.vue:266
-#: src/components/tools/useContactsTools.ts:245
+#: src/components/tools/useContactsTools.ts:242
 msgid "Job title"
 msgstr ""
 
@@ -646,7 +647,7 @@ msgid "Country"
 msgstr ""
 
 #: src/components/contacts/ContactDialog.vue:192
-#: src/components/tools/useContactsTools.ts:263
+#: src/components/tools/useContactsTools.ts:260
 msgid "Categories"
 msgstr ""
 
@@ -738,6 +739,12 @@ msgstr ""
 
 #: src/components/PageHeaderActions.vue:5
 #: src/components/PageHeaderActions.vue:6
+#: src/components/settings/AboutStatus.vue:79
+msgid "Refresh"
+msgstr ""
+
+#: src/components/PageHeaderActions.vue:14
+#: src/components/PageHeaderActions.vue:15
 #: src/components/PlannerShell.vue:26
 #: src/components/PlannerShell.vue:30
 #: src/index.ts:221
@@ -777,8 +784,8 @@ msgstr ""
 
 #: src/components/settings/AboutStatus.vue:17
 #: src/components/settings/AboutStatus.vue:61
-#: src/components/settings/AboutStatus.vue:166
-#: src/components/settings/AboutStatus.vue:196
+#: src/components/settings/AboutStatus.vue:164
+#: src/components/settings/AboutStatus.vue:194
 #: src/components/tools/CsvDialog.vue:226
 msgid "Unknown"
 msgstr ""
@@ -790,7 +797,7 @@ msgstr ""
 #: src/components/settings/AboutStatus.vue:37
 #: src/components/settings/ContactsSettings.vue:2
 #: src/components/tools/CsvDialog.vue:316
-#: src/composables/useImport.ts:189
+#: src/composables/useImport.ts:151
 #: src/index.ts:202
 #: src/views/Contacts.vue:6
 #: src/views/Contacts.vue:53
@@ -827,12 +834,8 @@ msgid "Some values could not be loaded."
 msgstr ""
 
 #: src/components/settings/AboutStatus.vue:79
-#: src/setup/connection.ts:90
+#: src/setup/connection.ts:57
 msgid "Checking…"
-msgstr ""
-
-#: src/components/settings/AboutStatus.vue:79
-msgid "Refresh"
 msgstr ""
 
 #: src/components/settings/AboutStatus.vue:84
@@ -843,15 +846,15 @@ msgstr ""
 msgid "Show diagnostics"
 msgstr ""
 
-#: src/components/settings/AboutStatus.vue:167
+#: src/components/settings/AboutStatus.vue:165
 msgid "%{answered} of %{total} calendars and address books answered"
 msgstr ""
 
-#: src/components/settings/AboutStatus.vue:175
+#: src/components/settings/AboutStatus.vue:173
 msgid "Not checked yet"
 msgstr ""
 
-#: src/components/settings/AboutStatus.vue:311
+#: src/components/settings/AboutStatus.vue:319
 msgid "Diagnostics copied"
 msgstr ""
 
@@ -894,7 +897,7 @@ msgid "Sync now"
 msgstr ""
 
 #: src/components/settings/BirthdaysSettings.vue:130
-#: src/components/tools/CalendarToolsCard.vue:122
+#: src/components/tools/CalendarToolsCard.vue:119
 msgid "Calendar service not available"
 msgstr ""
 
@@ -1329,91 +1332,115 @@ msgstr ""
 msgid "Tasks without their own reminder are announced this long before they are due."
 msgstr ""
 
-#: src/components/settings/TasksSettings.vue:51
-msgid "Show completed tasks"
-msgstr ""
-
-#: src/components/settings/TasksSettings.vue:95
+#: src/components/settings/TasksSettings.vue:78
 msgid "At the due time"
 msgstr ""
 
 #: src/components/SetupState.vue:12
+msgid "Stalwart account"
+msgstr ""
+
+#: src/components/SetupState.vue:14
+msgid "Sign in with your Stalwart email and app password. The password stays in this browser."
+msgstr ""
+
+#: src/components/SetupState.vue:21
+msgid "App password"
+msgstr ""
+
+#: src/components/SetupState.vue:28
+msgid "Signing in…"
+msgstr ""
+
+#: src/components/SetupState.vue:28
+msgid "Sign in"
+msgstr ""
+
+#: src/components/SetupState.vue:34
 msgid "Server response"
 msgstr ""
 
-#: src/components/SetupState.vue:22
+#: src/components/SetupState.vue:44
 msgid "Administrator setup"
 msgstr ""
 
-#: src/components/SetupState.vue:46
+#: src/components/SetupState.vue:68
 msgid "Testing…"
 msgstr ""
 
-#: src/components/SetupState.vue:46
+#: src/components/SetupState.vue:68
 msgid "Test connection"
 msgstr ""
 
-#: src/components/SetupState.vue:50
+#: src/components/SetupState.vue:72
 msgid "Install guide"
 msgstr ""
 
-#: src/components/SetupState.vue:106
+#: src/components/SetupState.vue:137
+msgid "Enter your Stalwart email and app password."
+msgstr ""
+
+#: src/components/SetupState.vue:158
+msgid "Stalwart rejected this email or app password."
+msgstr ""
+
+#: src/components/SetupState.vue:168
 msgid "The calendar server is not reachable"
 msgstr ""
 
-#: src/components/SetupState.vue:108
-msgid "Signing in to the calendar server failed"
+#: src/components/SetupState.vue:170
+msgid "Sign in to Stalwart"
 msgstr ""
 
-#: src/components/SetupState.vue:110
+#: src/components/SetupState.vue:172
 msgid "%{app} cannot connect"
 msgstr ""
 
-#: src/components/SetupState.vue:112
+#: src/components/SetupState.vue:174
 msgid "%{app} is not set up yet"
 msgstr ""
 
-#: src/components/SetupState.vue:119
+#: src/components/SetupState.vue:181
 msgid "Your administrator still needs to finish the setup of %{app}."
 msgstr ""
 
-#: src/components/SetupState.vue:122
+#: src/components/SetupState.vue:184
 msgid "Please try again later. If the problem persists, contact your administrator."
 msgstr ""
 
-#: src/components/SetupState.vue:128
-msgid "The calendar server is not connected to this OpenCloud instance. The proxy does not route the DAV endpoints yet."
-msgstr ""
-
-#: src/components/SetupState.vue:132
-msgid "The calendar server cannot be reached right now. The service may be stopped or still starting."
-msgstr ""
-
-#: src/components/SetupState.vue:136
-msgid "OpenCloud could not sign in to the calendar server. The user mapping of the DAV endpoints is not working."
-msgstr ""
-
-#: src/components/SetupState.vue:140
-msgid "The calendar server answered with an unexpected error. Check the server logs for details."
-msgstr ""
-
-#: src/components/SetupState.vue:154
-msgid "Add radicale/radicale.yml to COMPOSE_FILE in your .env file:"
-msgstr ""
-
-#: src/components/SetupState.vue:156
-msgid "Check that config/opencloud/proxy.yaml (shipped upstream) contains these routes, which forward the DAV endpoints to Radicale with remote_user_header: X-Remote-User:"
-msgstr ""
-
-#: src/components/SetupState.vue:160
-msgid "Apply the changes:"
-msgstr ""
-
-#: src/components/SetupState.vue:191
-msgid "Connection works — the app is ready."
+#: src/components/SetupState.vue:190
+msgid "The calendar server is not connected to this OpenCloud instance. The proxy does not route the JMAP endpoints yet."
 msgstr ""
 
 #: src/components/SetupState.vue:194
+msgid "The calendar server cannot be reached right now. The service may be stopped or still starting."
+msgstr ""
+
+#: src/components/SetupState.vue:198
+msgid "Planner needs your Stalwart account to read your calendars, tasks and contacts."
+msgstr ""
+
+#: src/components/SetupState.vue:202
+msgid "The calendar server answered with an unexpected error. Check the server logs for details."
+msgstr ""
+
+#: src/components/SetupState.vue:216
+msgid "Check that config/opencloud/proxy.yaml routes JMAP to Stalwart:"
+msgstr ""
+
+#: src/components/SetupState.vue:218
+msgid "Keep these DAV routes for calendar and contact apps:"
+msgstr ""
+
+#: src/components/SetupState.vue:222
+msgid "Apply the changes:"
+msgstr ""
+
+#: src/components/SetupState.vue:253
+msgid "Connection works — the app is ready."
+msgstr ""
+
+#: src/components/SetupState.vue:256
 msgid "The connection test still fails (%{outcome})."
 msgstr ""
 
@@ -1423,8 +1450,8 @@ msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:31
 #: src/views/Tasks.vue:17
-#: src/views/Tasks.vue:207
-#: src/views/Tasks.vue:208
+#: src/views/Tasks.vue:190
+#: src/views/Tasks.vue:191
 msgid "New task"
 msgstr ""
 
@@ -1450,38 +1477,37 @@ msgid "None"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:193
-#: src/composables/useTasksView.ts:273
+#: src/composables/useTasksView.ts:261
 msgid "Low"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:194
-#: src/composables/useTasksView.ts:271
+#: src/composables/useTasksView.ts:259
 msgid "Medium"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:195
-#: src/composables/useTasksView.ts:269
+#: src/composables/useTasksView.ts:257
 msgid "High"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:199
-#: src/composables/useTasksView.ts:227
+#: src/composables/useTasksView.ts:216
 msgid "To do"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:200
-#: src/composables/useTasksView.ts:221
+#: src/composables/useTasksView.ts:210
 msgid "In progress"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:201
-#: src/composables/useTasksView.ts:223
-#: src/composables/useTasksView.ts:237
+#: src/composables/useTasksView.ts:212
 msgid "Completed"
 msgstr ""
 
 #: src/components/tasks/TaskDialog.vue:202
-#: src/composables/useTasksView.ts:225
+#: src/composables/useTasksView.ts:214
 msgid "Cancelled"
 msgstr ""
 
@@ -1569,14 +1595,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/tools/BackupCard.vue:314
-#: src/composables/useImport.ts:111
+#: src/composables/useImport.ts:82
 msgid "%{count} item skipped (already exists)"
 msgid_plural "%{count} items skipped (already exist)"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/tools/BackupCard.vue:323
-#: src/composables/useImport.ts:121
+#: src/composables/useImport.ts:92
 msgid "%{count} item failed"
 msgid_plural "%{count} items failed"
 msgstr[0] ""
@@ -1603,8 +1629,13 @@ msgstr ""
 msgid "Export .ics"
 msgstr ""
 
-#: src/components/tools/CalendarToolsCard.vue:128
-#: src/components/tools/useContactsTools.ts:140
+#: src/components/tools/CalendarToolsCard.vue:125
+#: src/composables/davErrorMessages.ts:45
+msgid "The request to the calendar server failed. Please try again."
+msgstr ""
+
+#: src/components/tools/CalendarToolsCard.vue:130
+#: src/components/tools/useContactsTools.ts:137
 msgid "Nothing to export"
 msgstr ""
 
@@ -1790,33 +1821,29 @@ msgstr ""
 msgid "Delete duplicates"
 msgstr ""
 
-#: src/components/tools/useContactsTools.ts:253
+#: src/components/tools/useContactsTools.ts:250
 msgid "Photo"
 msgstr ""
 
-#: src/components/tools/useContactsTools.ts:310
+#: src/components/tools/useContactsTools.ts:307
 msgid "No duplicates found"
 msgstr ""
 
-#: src/components/tools/useContactsTools.ts:360
+#: src/components/tools/useContactsTools.ts:357
 msgid "Duplicates merged"
 msgstr ""
 
 #: src/composables/davErrorMessages.ts:40
-#: src/composables/useContactsView.ts:254
-#: src/composables/useContactsView.ts:298
-#: src/composables/useTasksView.ts:367
-#: src/composables/useTasksView.ts:478
-#: src/composables/useTasksView.ts:524
+#: src/composables/useContactsView.ts:258
+#: src/composables/useContactsView.ts:302
+#: src/composables/useTasksView.ts:351
+#: src/composables/useTasksView.ts:462
+#: src/composables/useTasksView.ts:507
 msgid "Item was modified elsewhere. Latest version loaded."
 msgstr ""
 
 #: src/composables/davErrorMessages.ts:43
 msgid "The calendar server is not reachable. Try again."
-msgstr ""
-
-#: src/composables/davErrorMessages.ts:45
-msgid "The request to the calendar server failed. Please try again."
 msgstr ""
 
 #: src/composables/eventPeople.ts:58
@@ -1843,75 +1870,75 @@ msgstr ""
 msgid "This file is too large to import. The maximum size is %{megabytes} MB."
 msgstr ""
 
-#: src/composables/useContactsView.ts:245
+#: src/composables/useContactsView.ts:249
 msgid "Contact updated"
 msgstr ""
 
-#: src/composables/useContactsView.ts:258
+#: src/composables/useContactsView.ts:262
 msgid "Failed to update contact"
 msgstr ""
 
-#: src/composables/useContactsView.ts:269
+#: src/composables/useContactsView.ts:273
 msgid "Contact created"
 msgstr ""
 
-#: src/composables/useContactsView.ts:274
+#: src/composables/useContactsView.ts:278
 msgid "Failed to create contact"
 msgstr ""
 
-#: src/composables/useContactsView.ts:282
+#: src/composables/useContactsView.ts:286
 msgid "Delete contact"
 msgstr ""
 
-#: src/composables/useContactsView.ts:283
+#: src/composables/useContactsView.ts:287
 msgid "Are you sure you want to delete this contact?"
 msgstr ""
 
-#: src/composables/useContactsView.ts:290
+#: src/composables/useContactsView.ts:294
 msgid "Contact deleted"
 msgstr ""
 
-#: src/composables/useContactsView.ts:302
+#: src/composables/useContactsView.ts:306
 msgid "Failed to delete contact"
 msgstr ""
 
-#: src/composables/useEventActions.ts:103
-#: src/composables/useEventActions.ts:225
-#: src/composables/useEventActions.ts:293
+#: src/composables/useEventActions.ts:101
+#: src/composables/useEventActions.ts:213
+#: src/composables/useEventActions.ts:273
 msgid "Failed to update event"
 msgstr ""
 
-#: src/composables/useEventActions.ts:219
-#: src/composables/useEventActions.ts:286
+#: src/composables/useEventActions.ts:207
+#: src/composables/useEventActions.ts:266
 msgid "Event updated"
 msgstr ""
 
-#: src/composables/useEventActions.ts:311
+#: src/composables/useEventActions.ts:291
 msgid "Event created"
 msgstr ""
 
-#: src/composables/useEventActions.ts:315
-#: src/composables/useEventActions.ts:343
+#: src/composables/useEventActions.ts:295
+#: src/composables/useEventActions.ts:323
 msgid "Failed to create event"
 msgstr ""
 
-#: src/composables/useEventActions.ts:347
+#: src/composables/useEventActions.ts:327
 msgid "Event duplicated"
 msgstr ""
 
-#: src/composables/useEventActions.ts:361
+#: src/composables/useEventActions.ts:341
 msgid "Delete event"
 msgstr ""
 
-#: src/composables/useEventActions.ts:362
+#: src/composables/useEventActions.ts:342
 msgid "Are you sure you want to delete this event?"
 msgstr ""
 
-#: src/composables/useEventActions.ts:373
+#: src/composables/useEventActions.ts:353
 msgid "Event deleted"
 msgstr ""
 
-#: src/composables/useEventActions.ts:377
+#: src/composables/useEventActions.ts:357
 msgid "Failed to delete event"
 msgstr ""
 
@@ -1927,109 +1954,109 @@ msgstr ""
 msgid "Import into contacts"
 msgstr ""
 
-#: src/composables/useImport.ts:101
+#: src/composables/useImport.ts:72
 msgid "%{count} event imported"
 msgid_plural "%{count} events imported"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/composables/useImport.ts:104
+#: src/composables/useImport.ts:75
 msgid "%{count} contact imported"
 msgid_plural "%{count} contacts imported"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/composables/useImport.ts:128
+#: src/composables/useImport.ts:98
 msgid "Import failed"
 msgstr ""
 
-#: src/composables/useImport.ts:131
+#: src/composables/useImport.ts:101
 msgid "Everything in this file already exists"
 msgstr ""
 
-#: src/composables/useImport.ts:133
+#: src/composables/useImport.ts:103
 msgid "Nothing to import"
 msgstr ""
 
-#: src/composables/useImport.ts:174
+#: src/composables/useImport.ts:137
 msgid "No events found in file"
 msgstr ""
 
-#: src/composables/useImport.ts:186
+#: src/composables/useImport.ts:148
 msgid "No contacts found in file"
 msgstr ""
 
-#: src/composables/useTasksView.ts:236
+#: src/composables/useTasksView.ts:225
 msgid "Open"
 msgstr ""
 
-#: src/composables/useTasksView.ts:238
+#: src/composables/useTasksView.ts:226
 msgid "All"
 msgstr ""
 
-#: src/composables/useTasksView.ts:368
-#: src/composables/useTasksView.ts:479
+#: src/composables/useTasksView.ts:352
+#: src/composables/useTasksView.ts:463
 msgid "Failed to update task"
 msgstr ""
 
-#: src/composables/useTasksView.ts:375
+#: src/composables/useTasksView.ts:359
 msgid "Task completed"
 msgstr ""
 
-#: src/composables/useTasksView.ts:375
+#: src/composables/useTasksView.ts:359
 msgid "Task reopened"
 msgstr ""
 
-#: src/composables/useTasksView.ts:387
-#: src/composables/useTasksView.ts:468
+#: src/composables/useTasksView.ts:371
+#: src/composables/useTasksView.ts:452
 msgid "Task updated"
 msgstr ""
 
-#: src/composables/useTasksView.ts:495
+#: src/composables/useTasksView.ts:478
 msgid "Task created"
 msgstr ""
 
-#: src/composables/useTasksView.ts:500
+#: src/composables/useTasksView.ts:483
 msgid "Failed to create task"
 msgstr ""
 
-#: src/composables/useTasksView.ts:507
-#: src/views/Tasks.vue:151
-#: src/views/Tasks.vue:152
-#: src/views/Tasks.vue:272
-#: src/views/Tasks.vue:273
+#: src/composables/useTasksView.ts:490
+#: src/views/Tasks.vue:145
+#: src/views/Tasks.vue:146
+#: src/views/Tasks.vue:255
+#: src/views/Tasks.vue:256
 msgid "Delete task"
 msgstr ""
 
-#: src/composables/useTasksView.ts:508
+#: src/composables/useTasksView.ts:491
 msgid "Are you sure you want to delete this task?"
 msgstr ""
 
-#: src/composables/useTasksView.ts:514
+#: src/composables/useTasksView.ts:497
 msgid "Task deleted"
 msgstr ""
 
-#: src/composables/useTasksView.ts:525
+#: src/composables/useTasksView.ts:508
 msgid "Failed to delete task"
 msgstr ""
 
-#: src/setup/connection.ts:80
+#: src/setup/connection.ts:47
 msgid "OK"
 msgstr ""
 
-#: src/setup/connection.ts:82
+#: src/setup/connection.ts:49
 msgid "Not configured"
 msgstr ""
 
-#: src/setup/connection.ts:84
+#: src/setup/connection.ts:51
 msgid "Unavailable"
 msgstr ""
 
-#: src/setup/connection.ts:86
+#: src/setup/connection.ts:53
 msgid "Unauthorized"
 msgstr ""
 
-#: src/setup/connection.ts:88
+#: src/setup/connection.ts:55
 msgid "Error"
 msgstr ""
 
@@ -2112,7 +2139,7 @@ msgid "List"
 msgstr ""
 
 #: src/views/Tasks.vue:57
-#: src/views/Tasks.vue:177
+#: src/views/Tasks.vue:158
 msgid "Kanban"
 msgstr ""
 
@@ -2124,32 +2151,23 @@ msgstr ""
 msgid "No calendar accepts tasks."
 msgstr ""
 
-#: src/views/Tasks.vue:95
-msgid "No completed tasks."
-msgstr ""
-
-#: src/views/Tasks.vue:96
+#: src/views/Tasks.vue:92
 msgid "No open tasks."
 msgstr ""
 
-#: src/views/Tasks.vue:125
+#: src/views/Tasks.vue:119
 msgid "Reopen task"
 msgstr ""
 
-#: src/views/Tasks.vue:125
+#: src/views/Tasks.vue:119
 msgid "Complete task"
 msgstr ""
 
-#: src/views/Tasks.vue:141
-#: src/views/Tasks.vue:254
+#: src/views/Tasks.vue:135
+#: src/views/Tasks.vue:237
 msgid "Overdue"
 msgstr ""
 
-#: src/views/Tasks.vue:171
-#: src/views/Tasks.vue:290
-msgid "Load more"
-msgstr ""
-
-#: src/views/Tasks.vue:198
+#: src/views/Tasks.vue:180
 msgid "Drag to reorder column"
 msgstr ""

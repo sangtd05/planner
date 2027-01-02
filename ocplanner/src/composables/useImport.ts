@@ -1,22 +1,10 @@
-/**
- * useImport – the import pipeline shared by Settings → Data and the Files app
- * actions.
- *
- * Parsing stays lossless (`importExport.ts`): the file is split into per-UID
- * documents / verbatim vCard blocks, so nothing the UI model does not know about
- * is dropped. This composable only decides *where* the data goes (an existing
- * collection or one created on the fly), performs the verbatim PUTs and turns
- * the outcome into an honest imported / skipped / failed summary.
- */
-
 import { ref, type Ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useMessages } from '@opencloud-eu/web-pkg'
-import { useDAVClient } from './useDAVClient'
-import { createCollection, useCalendarService } from './useCalendarService'
+import { useCalendarService } from './useCalendarService'
 import { useContactsService } from './useContactsService'
+import { createAddressBook, createCalendar } from './useCollections'
 import {
-  collectionSlug,
   parseIcsImport,
   splitVcardsForImport,
   type IcsImportItem,
@@ -25,23 +13,19 @@ import {
 
 export type ImportKind = 'calendar' | 'contacts'
 
-/** Selective subset of a calendar / address book offered as import target. */
 export interface ImportTarget {
   url: string
   displayName: string
 }
 
-/** One uploadable item: a complete VCALENDAR document or a verbatim vCard. */
 export type ImportItem = IcsImportItem | VcardImportItem
 
-/** A parsed file plus what the target dialog needs to prefill itself. */
 export interface PreparedImport {
   kind: ImportKind
   items: ImportItem[]
   suggestedName: string
 }
 
-/** What the user picked in the import dialog. */
 export interface ImportSelection {
   mode: 'existing' | 'new'
   targetUrl?: string
@@ -61,10 +45,6 @@ export interface ImportSummary {
   status: 'success' | 'error'
 }
 
-/**
- * The gettext surface `summariseImport` needs: plain messages plus plural
- * forms for the counts (no numbers glued onto strings).
- */
 export interface GettextApi {
   $gettext: (text: string) => string
   $ngettext: (
@@ -75,19 +55,10 @@ export interface GettextApi {
   ) => string
 }
 
-/** `holidays-2026.ics` → `holidays-2026` (used to prefill a collection name). */
 export function fileBaseName(name: string): string {
   return name.replace(/\.[^.]+$/, '').trim()
 }
 
-/**
- * Build the toast text for an import result. Pure (no side effects) so the
- * counting rules can be unit-tested without pinia or services.
- *
- * The rules mirror the Data tab: an import where everything failed is an
- * error, an import where nothing was new is reported as "already exists", and
- * everything else reports the individual counts.
- */
 export function summariseImport(
   kind: ImportKind,
   counts: Pick<ImportCounts, 'created' | 'exists' | 'failed'>,
@@ -123,7 +94,6 @@ export function summariseImport(
       })
     )
   }
-
   if (failed > 0 && created === 0) {
     return { title: parts.join(', ') || t.$gettext('Import failed'), status: 'error' }
   }
@@ -152,17 +122,10 @@ export function useImport(): {
 } {
   const { $gettext, $ngettext } = useGettext()
   const { showMessage, showErrorMessage } = useMessages()
-  const { ensureReady, getState } = useDAVClient()
   const { fetchCalendars, importEventIcs, importEventsBulk } = useCalendarService()
   const { fetchAddressBooks, importContactVcard, importContactsBulk } = useContactsService()
-
   const importBusy = ref(false)
 
-  /**
-   * Split a file's text into uploadable items. Returns null (and reports it)
-   * when the file carries nothing importable — an empty result must not look
-   * like a successful import.
-   */
   async function prepareImport(
     kind: ImportKind,
     text: string,
@@ -180,7 +143,6 @@ export function useImport(): {
         suggestedName: calendarName || fileBaseName(fileName) || $gettext('Calendar')
       }
     }
-
     const items = splitVcardsForImport(text)
     if (items.length === 0) {
       showErrorMessage({ title: $gettext('No contacts found in file') })
@@ -189,7 +151,6 @@ export function useImport(): {
     return { kind, items, suggestedName: fileBaseName(fileName) || $gettext('Contacts') }
   }
 
-  /** Existing calendars / address books to import into. */
   async function loadTargets(kind: ImportKind): Promise<ImportTarget[]> {
     if (kind === 'calendar') {
       const cals = await fetchCalendars()
@@ -199,33 +160,20 @@ export function useImport(): {
     return books.map((b) => ({ url: b.url, displayName: b.displayName }))
   }
 
-  /** Create the new target collection; retries once with a unique suffix on name collision. */
   async function createImportTarget(kind: ImportKind, name: string): Promise<string | null> {
-    const service = kind === 'calendar' ? 'calendar' : 'contacts'
-    const type = kind === 'calendar' ? 'calendar' : 'addressbook'
-    if (!(await ensureReady(service))) return null
-    const principal = getState(service)?.homeUrl || getState(service)?.principalUrl
-    if (!principal) return null
-
     const trimmed = name.trim()
-    const slug = collectionSlug(trimmed)
-    for (const candidate of [slug, `${slug}-${Date.now().toString(36)}`]) {
-      const url = `${principal}${candidate}/`
+    if (!trimmed) return null
+    const candidates = [trimmed, `${trimmed}-${Date.now().toString(36)}`]
+    for (const candidate of candidates) {
       try {
-        await createCollection(url, type, trimmed)
-        return url
+        return kind === 'calendar' ? await createCalendar(candidate) : await createAddressBook(candidate)
       } catch (err) {
-        console.warn('[planner] MKCOL failed:', candidate, err)
+        console.warn('[planner] create import target failed:', candidate, err)
       }
     }
     return null
   }
 
-  /**
-   * Resolve the target (creating it when asked for) and PUT every item
-   * verbatim. Returns the counts, or null when no target could be resolved
-   * (an error toast has been shown in that case).
-   */
   async function runImport(
     prepared: PreparedImport,
     selection: ImportSelection
@@ -290,14 +238,12 @@ export function useImport(): {
     }
   }
 
-  /** Report the outcome as a toast; `hint` (e.g. "Open calendar") becomes the description. */
   function reportImport(counts: ImportCounts, hint?: string): void {
     const { title, status } = summariseImport(counts.kind, counts, { $gettext, $ngettext })
     if (status === 'error') showErrorMessage({ title, desc: hint })
     else showMessage({ title, desc: hint })
   }
 
-  /** runImport + reportImport: what every caller wants. */
   async function importInto(
     prepared: PreparedImport,
     selection: ImportSelection,

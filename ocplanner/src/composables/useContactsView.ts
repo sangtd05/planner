@@ -15,7 +15,7 @@
 import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useMessages, useModals } from '@opencloud-eu/web-pkg'
-import { useDAVClient } from './useDAVClient'
+import { ensureJmapReady } from '../jmap/client'
 import { useContactsService } from './useContactsService'
 import { useCollectionSync } from './useCollectionSync'
 import { isConflictErrorMessage, mapDavError } from './davErrorMessages'
@@ -60,7 +60,6 @@ export function useContactsView(): ContactsViewState {
   const { $gettext } = useGettext()
   const { dispatchModal } = useModals()
   const { showMessage, showErrorMessage } = useMessages()
-  const { ensureReady } = useDAVClient()
   const {
     addressBooks,
     contacts,
@@ -73,7 +72,8 @@ export function useContactsView(): ContactsViewState {
     fetchContacts,
     createContact,
     updateContact,
-    deleteContact
+    deleteContact,
+    contactState
   } = useContactsService()
   const { settings, loaded: settingsLoaded } = useSettings()
 
@@ -111,7 +111,7 @@ export function useContactsView(): ContactsViewState {
   const errorMessage = computed(() => mapDavError(error.value, $gettext))
 
   async function loadInitial(): Promise<void> {
-    const ready = await ensureReady('contacts')
+    const ready = await ensureJmapReady()
     if (!ready) return
     const books = await fetchAddressBooks()
     if (books.length > 0) {
@@ -197,6 +197,10 @@ export function useContactsView(): ContactsViewState {
    */
   const { markSynced } = useCollectionSync({
     getCollections: () => addressBooks.value.map((book) => book.url),
+    fetchMarkers: async (urls) => {
+      const state = await contactState()
+      return new Map(urls.map((url) => [url, `state:${state}`]))
+    },
     onChanged: async (urls) => {
       // Only the visible address book holds loaded contacts; other books are
       // reloaded when the user switches to them.

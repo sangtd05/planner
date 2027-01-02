@@ -1,18 +1,16 @@
-/**
- * useContactsService – CardDAV operations using direct fetch.
- *
- * The pure vCard parsing/serialisation helpers live in `src/vcard/vcard.ts`;
- * they are re-exported below so existing importers keep using this path.
- */
-
 import { ref, computed, type Ref } from 'vue'
-import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
-import { postBulkImport, type BulkImportCounts } from './importBulk'
-import { createCollection, formatIfMatch } from './useCalendarService'
+import { JmapError, jmapAccountId, jmapCall, jmapDownload, jmapGetState, jmapUpload } from '../jmap/client'
+import { jmapGetObjects, jmapQueryIds } from '../jmap/query'
+import {
+  applyJscardPatchToRaw,
+  contactToJscardCreate,
+  contactToJscardPatch,
+  jscardToContact,
+  stripParsedCardForCreate,
+  type JmapObject
+} from '../jmap/jscontact'
 import { cacheRead, cacheWrite } from './offlineCache'
-import { davPropData, davPropText, parseMultistatus } from './davXml'
-import { discoverCollections } from './davCollections'
-import { parseVcard, buildVcard, patchVcard } from '../vcard/vcard'
+import { createJmapCollection } from './useCalendarService'
 import type { AddressBook, Contact } from '../types'
 
 export {
@@ -24,32 +22,29 @@ export {
   patchVcard
 } from '../vcard/vcard'
 
-async function addressbookQuery(addressBookUrl: string): Promise<string> {
-  const body = `<?xml version="1.0" encoding="utf-8"?>
-<card:addressbook-query xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
-  <d:prop>
-    <d:getetag/>
-    <card:address-data/>
-  </d:prop>
-</card:addressbook-query>`
-
-  const resp = await davFetch(addressBookUrl, {
-    method: 'REPORT',
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      Depth: '1'
-    },
-    body
-  })
-  if (!resp.ok && resp.status !== 207) {
-    throw new Error(`REPORT addressbook-query failed: ${resp.status}`)
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer)
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
   }
-  return resp.text()
+  return btoa(binary)
+}
+
+async function loadPhoto(blobId: string, mediaType: string): Promise<string | undefined> {
+  try {
+    const resp = await jmapDownload(blobId, 'photo', mediaType)
+    if (!resp.ok) return undefined
+    const buffer = await resp.arrayBuffer()
+    const type = resp.headers.get('Content-Type') || mediaType || 'image/jpeg'
+    return `data:${type};base64,${arrayBufferToBase64(buffer)}`
+  } catch {
+    return undefined
+  }
 }
 
 export function useContactsService() {
-  const { ensureReady, getState } = useDAVClient()
-
   const addressBooks: Ref<AddressBook[]> = ref([])
   const contacts: Ref<Contact[]> = ref([])
   const error: Ref<string | null> = ref(null)
@@ -78,16 +73,9 @@ export function useContactsService() {
     })
   }
 
-  // Counter-backed like useCalendarService: several address books can be
-  // fetched at once, so a boolean would report "done" after the first one.
   const inFlight = ref(0)
   const loading = computed(() => inFlight.value > 0)
 
-  /**
-   * Error policy (parallel-safe): `error` is cleared only when a *fresh*
-   * top-level operation starts (nothing else in flight), never by a concurrent
-   * sibling's start, and never by a successful call. See useCalendarService.
-   */
   function beginOperation(): void {
     if (inFlight.value === 0) error.value = null
     inFlight.value++
@@ -97,7 +85,6 @@ export function useContactsService() {
     if (inFlight.value > 0) inFlight.value--
   }
 
-  // Sort once per contacts change; the per-keystroke filter then preserves order.
   const sortedContacts = computed(() =>
     contacts.value.slice().sort((a, b) => a.displayName.localeCompare(b.displayName))
   )
@@ -119,28 +106,24 @@ export function useContactsService() {
   async function fetchAddressBooks(): Promise<AddressBook[]> {
     beginOperation()
     try {
-      if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
-      const state = getState('contacts')!
-      const origin = new URL(state.baseUrl).origin
-
-      // Shared discovery (`davCollections`): resourcetype + displayname, one
-      // PROPFIND per home set, only <addressbook/> collections come back.
-      const books: AddressBook[] = (
-        await discoverCollections('addressbook', state.homeUrl || state.principalUrl, { origin })
-      ).map((collection) => ({
-        url: collection.url,
-        displayName: collection.displayName || 'Contacts',
-        description: collection.description,
-        ctag: collection.ctag
+      const accountId = await jmapAccountId()
+      const response = await jmapCall('AddressBook/get', {
+        accountId,
+        properties: ['id', 'name', 'description', 'sortOrder', 'isDefault', 'myRights']
+      })
+      const list = Array.isArray(response.list)
+        ? response.list.filter((entry): entry is JmapObject => !!entry && typeof entry === 'object')
+        : []
+      const books: AddressBook[] = list.map((entry) => ({
+        url: String(entry.id || ''),
+        displayName: typeof entry.name === 'string' && entry.name ? entry.name : 'Contacts',
+        description: typeof entry.description === 'string' ? entry.description : '',
+        ctag: String(response.state ?? '')
       }))
-
-      // Auto-create default addressbook if none exist
       if (books.length === 0) {
-        const abUrl = `${state.homeUrl || state.principalUrl}default-contacts/`
-        await createCollection(abUrl, 'addressbook', 'Contacts')
-        books.push({ url: abUrl, displayName: 'Contacts', description: '', ctag: '' })
+        const createdId = await createJmapCollection('addressbook', 'Contacts')
+        books.push({ url: createdId, displayName: 'Contacts', description: '', ctag: '' })
       }
-
       addressBooks.value = books
       persistCache()
       return books
@@ -153,38 +136,26 @@ export function useContactsService() {
     }
   }
 
-  async function fetchContacts(addressBookUrl: string): Promise<Contact[]> {
+  async function fetchContacts(addressBookId: string): Promise<Contact[]> {
     beginOperation()
     try {
-      if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
-      const state = getState('contacts')!
-      const origin = new URL(state.baseUrl).origin
-
-      const xml = await addressbookQuery(addressBookUrl)
-      const responses = parseMultistatus(xml)
+      const ids = await jmapQueryIds('ContactCard/query', {
+        filter: { inAddressBook: addressBookId }
+      })
+      const objects = await jmapGetObjects('ContactCard/get', ids)
       const parsed: Contact[] = []
-
-      for (const resp of responses) {
-        if (resp.href === addressBookUrl || resp.href.endsWith('/')) continue
-
-        const objUrl = resp.href.startsWith('http') ? resp.href : `${origin}${resp.href}`
-        const etag = davPropText(resp.el, 'getetag') || undefined
-        const vcardData = davPropData(resp.el, 'address-data')
-        if (!vcardData) continue
-
+      for (const object of objects) {
         try {
-          const contact = parseVcard(vcardData)
-          contact.href = objUrl
-          contact.etag = etag
+          const contact = await jscardToContact(object, { loadPhoto })
+          contact.href = contact.jmapId
           parsed.push(contact)
         } catch {
           /* skip malformed */
         }
       }
-
       contacts.value = parsed
-      activeBookUrl = addressBookUrl
-      hydratedBookUrl.value = addressBookUrl
+      activeBookUrl = addressBookId
+      hydratedBookUrl.value = addressBookId
       persistCache()
       return parsed
     } catch (err) {
@@ -196,104 +167,114 @@ export function useContactsService() {
   }
 
   async function createContact(
-    addressBookUrl: string,
+    addressBookId: string,
     contact: Omit<Contact, 'rawVcard' | 'href' | 'etag'>
   ): Promise<Contact | null> {
     try {
-      if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
-      const vcard = buildVcard(contact as Contact)
-      // Safe resource name (UID as-is when safe, else its SHA-256).
-      const url = `${addressBookUrl}${await davResourceName(contact.id)}.vcf`
-
-      const resp = await davFetch(url, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'text/vcard; charset=utf-8',
-          'If-None-Match': '*'
-        },
-        body: vcard
+      const accountId = await jmapAccountId()
+      const card = contactToJscardCreate(contact as Contact, addressBookId)
+      const response = await jmapCall('ContactCard/set', {
+        accountId,
+        create: { c: card }
       })
-
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-      const etag = resp.headers.get('ETag') || undefined
-      const created: Contact = { ...(contact as Contact), rawVcard: vcard, href: url, etag }
-      contacts.value.push(created)
-      activeBookUrl = addressBookUrl
-      hydratedBookUrl.value = addressBookUrl
+      const created = response.created as Record<string, Record<string, unknown>> | undefined
+      if (!created?.c?.id) {
+        const notCreated = response.notCreated as Record<string, Record<string, unknown>> | undefined
+        const fail = notCreated?.c
+        throw new Error(String(fail?.description || fail?.type || 'Create contact failed'))
+      }
+      const jmapId = String(created.c.id)
+      const saved: Contact = {
+        ...(contact as Contact),
+        rawJcard: card,
+        href: jmapId,
+        jmapId
+      }
+      contacts.value.push(saved)
+      activeBookUrl = addressBookId
+      hydratedBookUrl.value = addressBookId
       persistCache()
-      return created
+      return saved
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
       return null
     }
   }
 
-  /**
-   * PUT an externally produced vCard verbatim (import path). 412 means the UID
-   * already exists — reported as 'exists' so the caller can count skips.
-   */
   async function importContactVcard(
-    addressBookUrl: string,
+    addressBookId: string,
     uid: string,
     vcard: string
   ): Promise<'created' | 'exists' | 'failed'> {
     try {
-      if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
-      // `uid` is kept in the data; the resource name is its safe form.
-      const resp = await davFetch(`${addressBookUrl}${await davResourceName(uid)}.vcf`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'text/vcard; charset=utf-8',
-          'If-None-Match': '*'
-        },
-        body: vcard
+      const accountId = await jmapAccountId()
+      const normalized = vcard.replace(/\r?\n/g, '\r\n')
+      const payload = normalized.endsWith('\r\n') ? normalized : `${normalized}\r\n`
+      const blobId = await jmapUpload(payload, 'text/vcard; charset=utf-8')
+      const parseResponse = await jmapCall('ContactCard/parse', { accountId, blobIds: [blobId] })
+      const parsedMap =
+        parseResponse.parsed && typeof parseResponse.parsed === 'object'
+          ? (parseResponse.parsed as Record<string, unknown>)
+          : {}
+      const list = Array.isArray(parsedMap[blobId])
+        ? (parsedMap[blobId] as Array<Record<string, unknown>>)
+        : []
+      const first = list[0]
+      if (!first) return 'failed'
+      const card = stripParsedCardForCreate(first, addressBookId)
+      if (!card.uid) card.uid = uid
+      const response = await jmapCall('ContactCard/set', {
+        accountId,
+        create: { c: card }
       })
-      if (resp.status === 412) return 'exists'
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-      return 'created'
+      const created = response.created as Record<string, Record<string, unknown>> | undefined
+      if (created?.c?.id) return 'created'
+      const notCreated = response.notCreated as Record<string, Record<string, unknown>> | undefined
+      const fail = notCreated?.c
+      if (fail && /duplicate|already|uid|exists/i.test(`${fail.type} ${fail.description}`)) return 'exists'
+      return 'failed'
     } catch (err) {
-      console.warn('[planner] Import PUT failed:', uid, err)
+      if (err instanceof JmapError && /duplicate|already exists|uid/i.test(`${err.message} ${err.detail || ''}`)) {
+        return 'exists'
+      }
+      console.warn('[planner] Import contact failed:', uid, err)
       return 'failed'
     }
   }
 
-  async function importContactsBulk(
-    addressBookUrl: string,
-    items: string[]
-  ): Promise<BulkImportCounts | null> {
-    if (!(await ensureReady('contacts'))) return null
-    return postBulkImport(addressBookUrl, items)
+  function importContactsBulk(
+    addressBookId?: string,
+    items?: string[]
+  ): Promise<{ created: number; exists: number; failed: number } | null> {
+    void addressBookId
+    void items
+    return Promise.resolve(null)
   }
 
   async function updateContact(contact: Contact): Promise<boolean> {
     try {
-      if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
-      // Patch the original rawVcard to preserve unmanaged properties (IMPP,
-      // X-SOCIALPROFILE, X-* custom fields, etc.). Fall back to a full rebuild
-      // only when no raw vCard is available (e.g. contacts created locally
-      // before rawVcard round-trip was introduced).
-      const vcard = contact.rawVcard ? patchVcard(contact.rawVcard, contact) : buildVcard(contact)
-      const url = contact.href || ''
-
-      const headers: Record<string, string> = {
-        'Content-Type': 'text/vcard; charset=utf-8'
+      const targetId = contact.jmapId || contact.href
+      if (!targetId) throw new Error('Contact has no JMAP id')
+      const accountId = await jmapAccountId()
+      const patch = contactToJscardPatch(contact)
+      const response = await jmapCall('ContactCard/set', {
+        accountId,
+        update: { [targetId]: patch }
+      })
+      const updated = response.updated as Record<string, unknown> | undefined
+      if (!updated || !(targetId in updated)) {
+        const notUpdated = response.notUpdated as Record<string, Record<string, unknown>> | undefined
+        const fail = notUpdated?.[targetId]
+        throw new Error(String(fail?.description || fail?.type || 'Update contact failed'))
       }
-      if (contact.etag) headers['If-Match'] = formatIfMatch(contact.etag)
-
-      const resp = await davFetch(url, { method: 'PUT', headers, body: vcard })
-      if (resp.status === 412) {
-        error.value = 'Item was modified elsewhere; refresh and try again.'
-        return false
-      }
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-
       const idx = contacts.value.findIndex((c) => c.id === contact.id)
-      if (idx !== -1)
-        contacts.value[idx] = {
-          ...contact,
-          rawVcard: vcard,
-          etag: resp.headers.get('ETag') || contact.etag
-        }
+      const next: Contact = {
+        ...contact,
+        rawJcard: applyJscardPatchToRaw(contact.rawJcard, patch),
+        href: targetId,
+        jmapId: targetId
+      }
+      if (idx !== -1) contacts.value[idx] = next
       persistCache()
       return true
     } catch (err) {
@@ -304,18 +285,21 @@ export function useContactsService() {
 
   async function deleteContact(contact: Contact): Promise<boolean> {
     try {
-      if (!(await ensureReady('contacts'))) throw new Error('DAV server not reachable')
-      const url = contact.href || ''
-
-      const headers: Record<string, string> = {}
-      if (contact.etag) headers['If-Match'] = formatIfMatch(contact.etag)
-
-      const resp = await davFetch(url, { method: 'DELETE', headers })
-      if (resp.status === 412) {
-        error.value = 'Item was modified elsewhere; refresh and try again.'
-        return false
+      const targetId = contact.jmapId || contact.href
+      if (!targetId) throw new Error('Contact has no JMAP id')
+      const accountId = await jmapAccountId()
+      const response = await jmapCall('ContactCard/set', {
+        accountId,
+        destroy: [targetId]
+      })
+      const destroyed = Array.isArray(response.destroyed) ? response.destroyed.map(String) : []
+      if (!destroyed.includes(targetId)) {
+        const notDestroyed = response.notDestroyed as Record<string, Record<string, unknown>> | undefined
+        const fail = notDestroyed?.[targetId]
+        if (fail && fail.type !== 'notFound') {
+          throw new Error(String(fail.description || fail.type || 'Delete contact failed'))
+        }
       }
-      if (!resp.ok) throw new Error(`DELETE failed: ${resp.status}`)
       contacts.value = contacts.value.filter((c) => c.id !== contact.id)
       persistCache()
       return true
@@ -323,6 +307,10 @@ export function useContactsService() {
       error.value = err instanceof Error ? err.message : String(err)
       return false
     }
+  }
+
+  function contactState(): Promise<string> {
+    return jmapGetState('ContactCard')
   }
 
   return {
@@ -339,6 +327,7 @@ export function useContactsService() {
     importContactVcard,
     importContactsBulk,
     updateContact,
-    deleteContact
+    deleteContact,
+    contactState
   }
 }

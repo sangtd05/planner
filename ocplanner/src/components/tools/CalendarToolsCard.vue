@@ -60,7 +60,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useMessages } from '@opencloud-eu/web-pkg'
-import { useDAVClient } from '../../composables/useDAVClient'
 import { useCalendarService } from '../../composables/useCalendarService'
 import {
   collectionSlug,
@@ -80,7 +79,6 @@ const props = defineProps<{
 
 const { $gettext } = useGettext()
 const { showMessage, showErrorMessage } = useMessages()
-const { ensureReady } = useDAVClient()
 const { calendars, fetchCalendars, fetchRawIcs, error: calendarError } = useCalendarService()
 const { prepareImport } = useImport()
 
@@ -88,7 +86,6 @@ const selectedCalendarUrl = ref<string>('')
 const calendarFileInput = ref<HTMLInputElement | null>(null)
 
 async function loadCalendars() {
-  if (!(await ensureReady('calendar'))) return
   const cals = await fetchCalendars()
   if (!cals.some((c) => c.url === selectedCalendarUrl.value)) {
     selectedCalendarUrl.value = cals[0]?.url || ''

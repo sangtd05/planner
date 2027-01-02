@@ -97,8 +97,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
-import { propfind, useDAVClient } from '../../composables/useDAVClient'
-import { CHANGE_MARKER_PROPS, parseChangeMarker } from '../../composables/useCollectionSync'
+import { jmapUserId } from '../../jmap/client'
 import { useCalendarService, type TimeRange } from '../../composables/useCalendarService'
 import { useContactsService } from '../../composables/useContactsService'
 import { useTasksService } from '../../composables/useTasksService'
@@ -126,7 +125,6 @@ const { outcome, lastResult, retest } = useConnectionProbe()
 const calendarService = useCalendarService()
 const contactsService = useContactsService()
 const tasksService = useTasksService()
-const { getState } = useDAVClient()
 
 const counts = reactive<{
   calendars: number | null
@@ -149,7 +147,7 @@ const loading = ref(false)
 const error = ref('')
 const copyState = ref('')
 
-const principalUrl = computed(() => getState('calendar')?.principalUrl || '')
+const principalUrl = computed(() => jmapUserId())
 
 const outcomeLabel = computed(() => probeOutcomeLabel(outcome.value, $gettext))
 
@@ -221,16 +219,23 @@ function resetCounts(): void {
  * collections that expose one — a server without markers still works, it just
  * polls blindly.
  */
-async function countSyncMarkers(urls: string[]): Promise<void> {
+async function countSyncMarkers(calendarUrls: string[], bookUrls: string[]): Promise<void> {
+  const urls = [...calendarUrls, ...bookUrls]
   markers.total = urls.length
   markers.answered = 0
-  for (const url of urls) {
-    try {
-      const xml = await propfind(url, CHANGE_MARKER_PROPS, '0')
-      if (parseChangeMarker(xml, url)) markers.answered++
-    } catch {
-      /* no marker on this collection — not an error worth reporting */
+  try {
+    if (calendarUrls.length > 0 && (await calendarService.calendarState())) {
+      markers.answered += calendarUrls.length
     }
+  } catch {
+    /* no marker */
+  }
+  try {
+    if (bookUrls.length > 0 && (await contactsService.contactState())) {
+      markers.answered += bookUrls.length
+    }
+  } catch {
+    /* no marker */
   }
 }
 
@@ -256,7 +261,10 @@ async function loadCounts(): Promise<void> {
   await tasksService.fetchCalendars()
   counts.tasks = (await tasksService.fetchTasks()).length
 
-  await countSyncMarkers([...calendars.map((c) => c.url), ...books.map((b) => b.url)])
+  await countSyncMarkers(
+    calendars.map((c) => c.url),
+    books.map((b) => b.url)
+  )
 
   const failures = [
     calendarService.error.value,

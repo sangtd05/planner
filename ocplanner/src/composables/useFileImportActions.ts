@@ -24,7 +24,7 @@ import { getAdminConfig } from '../config/appConfig'
 import { effectiveEnabledApps } from '../navigation'
 import type { AppKey } from '../settings/schema'
 import { useSettings } from '../settings/settingsStore'
-import { isAuthenticated } from './useDAVClient'
+import { isAuthenticated } from '../jmap/auth'
 import {
   isOversizedImportFile,
   isOversizedImportText,

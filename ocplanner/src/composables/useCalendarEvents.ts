@@ -12,17 +12,13 @@
  */
 
 import { ref } from 'vue'
-import { useDAVClient } from './useDAVClient'
+import { ensureJmapReady } from '../jmap/client'
 import { useCalendarService, expandRecurringEvents } from './useCalendarService'
 import { useCollectionSync } from './useCollectionSync'
 import { useBirthdaySync } from './useBirthdaySync'
-import { discoverCollections, supportsComponent } from './davCollections'
 import { computeLoadedRange, mergeRefreshedEvents } from './calendarViewUtils'
 import { cacheRead, cacheWrite } from './offlineCache'
 import type { CalendarCollection, CalendarEvent } from '../types'
-
-/** Component a calendar must accept to be listed in the Calendar app. */
-const EVENT_COMPONENT = 'VEVENT'
 
 export interface CalendarEvents {
   calendars: import('vue').Ref<CalendarCollection[]>
@@ -42,8 +38,7 @@ export interface CalendarEvents {
 }
 
 export function useCalendarEvents(opts: { birthdayCalendarName: () => string }): CalendarEvents {
-  const { ensureReady, getState } = useDAVClient()
-  const { loading, error, fetchCalendars, fetchEvents } = useCalendarService()
+  const { loading, error, fetchCalendars, fetchEvents, calendarState } = useCalendarService()
   const { maybeAutoSync } = useBirthdaySync()
 
   // Own refs instead of the service's: fetchEvents writes its raw parse to the
@@ -100,24 +95,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
    */
   async function loadCalendars(): Promise<CalendarCollection[]> {
     const cals = await fetchCalendars()
-    const state = getState('calendar')
-    if (!state || cals.length === 0) return calendars.value
-    try {
-      const origin = new URL(state.baseUrl).origin
-      const discovered = await discoverCollections(
-        'calendar',
-        state.homeUrl || state.principalUrl,
-        { origin }
-      )
-      const eventUrls = new Set(
-        discovered
-          .filter((collection) => supportsComponent(collection, EVENT_COMPONENT))
-          .map((collection) => collection.url)
-      )
-      calendars.value = cals.filter((cal) => eventUrls.has(cal.url))
-    } catch {
-      // Discovery failed — the service already recorded the error; keep its list.
-    }
+    calendars.value = cals
     return calendars.value
   }
 
@@ -128,7 +106,7 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
   }
 
   async function loadInitial(): Promise<void> {
-    const ready = await ensureReady('calendar')
+    const ready = await ensureJmapReady()
     if (!ready) return
 
     const cals = await loadCalendars()
@@ -216,6 +194,10 @@ export function useCalendarEvents(opts: { birthdayCalendarName: () => string }):
    */
   const { markSynced } = useCollectionSync({
     getCollections: () => calendars.value.map((cal) => cal.url),
+    fetchMarkers: async (urls) => {
+      const state = await calendarState()
+      return new Map(urls.map((url) => [url, `state:${state}`]))
+    },
     onChanged: async (urls) => {
       await refreshCalendarEvents(urls)
     }

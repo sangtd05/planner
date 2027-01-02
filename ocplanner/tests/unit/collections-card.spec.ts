@@ -191,7 +191,7 @@ describe('CollectionsCard', () => {
     expect(opts.message).toContain('deleted permanently')
 
     await opts.onConfirm()
-    expect(fns.deleteCollection).toHaveBeenCalledWith(CALENDAR.url)
+    expect(fns.deleteCollection).toHaveBeenCalledWith(CALENDAR.url, 'calendar')
     // A normal calendar is unrelated to the birthday sync toggle.
     expect(fns.setBirthdaySyncEnabled).not.toHaveBeenCalled()
   })
@@ -210,7 +210,7 @@ describe('CollectionsCard', () => {
     expect(opts.message).toContain('Birthdays')
 
     await opts.onConfirm()
-    expect(fns.deleteCollection).toHaveBeenCalledWith(BIRTHDAYS.url)
+    expect(fns.deleteCollection).toHaveBeenCalledWith(BIRTHDAYS.url, 'calendar')
     expect(fns.setBirthdaySyncEnabled).toHaveBeenCalledWith(false)
   })
 
@@ -223,7 +223,7 @@ describe('CollectionsCard', () => {
     await group(wrapper, 0).findAll('button')[4].trigger('click')
     await (fns.dispatchModal.mock.calls[0][0] as any).onConfirm()
 
-    expect(fns.deleteCollection).toHaveBeenCalledWith(BIRTHDAYS.url)
+    expect(fns.deleteCollection).toHaveBeenCalledWith(BIRTHDAYS.url, 'calendar')
     expect(fns.setBirthdaySyncEnabled).not.toHaveBeenCalled()
   })
 
@@ -244,7 +244,7 @@ describe('CollectionsCard', () => {
     await buttons[buttons.length - 1].trigger('click')
     await flushPromises()
 
-    expect(fns.renameCollection).toHaveBeenCalledWith(CALENDAR.url, 'Work')
+    expect(fns.renameCollection).toHaveBeenCalledWith(CALENDAR.url, 'Work', 'calendar')
   })
 
   it('sends the chosen color as #RRGGBB', async () => {

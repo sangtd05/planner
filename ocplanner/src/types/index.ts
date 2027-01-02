@@ -48,6 +48,10 @@ export interface CalendarEvent {
   rawIcs?: string
   /** The URL of the .ics resource on the server. */
   href?: string
+  /** JMAP object id (base event or synthetic occurrence id). */
+  jmapId?: string
+  /** Base JMAP event id for an expanded recurring occurrence. */
+  baseJmapId?: string
   /** ETag for conflict detection. */
   etag?: string
   /** Whether this is an all-day event. */
@@ -118,10 +122,14 @@ export interface Task {
   calendarId: string
   /** Server resource URL. */
   href?: string
+  /** JMAP object id. */
+  jmapId?: string
   /** ETag for conflict detection. */
   etag?: string
   /** Raw iCalendar string for round-trip fidelity (edits patch this). */
   rawIcs?: string
+  /** Reminder leads derived from JMAP alerts. */
+  reminders?: number[]
 }
 
 // ---------------------------------------------------------------------------
@@ -165,6 +173,10 @@ export interface Contact {
   rawVcard?: string
   /** Server resource URL. */
   href?: string
+  /** JMAP object id. */
+  jmapId?: string
+  /** Raw JSContact card for preserving unmodelled properties. */
+  rawJcard?: Record<string, unknown>
   /** ETag for conflict detection. */
   etag?: string
 }
@@ -174,13 +186,4 @@ export interface AddressBook {
   displayName: string
   description: string
   ctag: string
-}
-
-// ---------------------------------------------------------------------------
-// DAV config
-// ---------------------------------------------------------------------------
-
-export interface DAVConfig {
-  caldavUrl?: string
-  carddavUrl?: string
 }

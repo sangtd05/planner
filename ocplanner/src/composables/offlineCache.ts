@@ -1,4 +1,4 @@
-import { davUserId } from './useDAVClient'
+import { jmapUserId } from '../jmap/client'
 
 const CACHE_PREFIX = 'planner.cache.v1'
 const MAX_ENTRY_CHARS = 2_400_000
@@ -29,7 +29,7 @@ export function setCacheStorageForTests(storage: Storage | null | undefined): vo
 }
 
 function cacheKey(name: string): string {
-  return `${CACHE_PREFIX}.${davUserId()}.${name}`
+  return `${CACHE_PREFIX}.${jmapUserId()}.${name}`
 }
 
 export function cacheRead<T>(name: string): T | null {

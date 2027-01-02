@@ -13,7 +13,7 @@
 
 import type { CalendarEvent, Task } from '../types'
 import { expandRecurringEvents, zonedWallClockToDate } from '../composables/useCalendarService'
-import { davResourceName } from '../composables/useDAVClient'
+import { davResourceName } from '../jmap/client'
 import {
   asIcalDuration,
   asIcalTime,
@@ -192,9 +192,9 @@ async function readTriggers(
  * lead times in minutes (always relative to the start), so honour them instead
  * of silently dropping the reminder.
  */
-function modelTriggers(event: CalendarEvent): AlarmTrigger[] {
+function modelTriggers(item: Pick<CalendarEvent, 'reminders' | 'reminder'>): AlarmTrigger[] {
   const minutes =
-    event.reminders ?? (event.reminder !== undefined && event.reminder >= 0 ? [event.reminder] : [])
+    item.reminders ?? (item.reminder !== undefined && item.reminder >= 0 ? [item.reminder] : [])
   return minutes.map((value) => {
     const trigger: AlarmTrigger = {
       label: `${-value * 60}:DEFAULT`,
@@ -255,7 +255,7 @@ export async function collectDueAlarms(
     const uid = occurrence.recurringEventId || occurrence.id
     const occurrenceId = occurrence.recurrenceId ?? 'single'
     // Safe resource name for the fallback href (real occurrences carry one).
-    const href = occurrence.href || `${occurrence.calendarId}${await davResourceName(uid)}.ics`
+    const href = occurrence.href || occurrence.jmapId || `${occurrence.calendarId}${await davResourceName(uid)}.ics`
 
     let triggers = await readTriggers(occurrence.rawIcs, 'event', occurrence.recurrenceId)
     if (triggers.length === 0) triggers = modelTriggers(occurrence)
@@ -282,8 +282,9 @@ export async function collectDueAlarms(
     const taskDue = task.due ? wallClockToDate(task.due) : undefined
     if (!taskDue && !taskStart) continue
 
-    const href = task.href || `${task.calendarId}${await davResourceName(task.id)}.ics`
+    const href = task.href || task.jmapId || `${task.calendarId}${await davResourceName(task.id)}.ics`
     let triggers = await readTriggers(task.rawIcs, 'task')
+    if (triggers.length === 0) triggers = modelTriggers(task as unknown as CalendarEvent)
     if (triggers.length === 0) {
       // No VALARM from any client. An implicit reminder is opt-in (setting
       // `tasks.defaultReminder`); without it the task stays silent. It needs a

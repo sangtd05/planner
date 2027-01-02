@@ -15,8 +15,6 @@
  * leave the master's DTSTART/DTEND alone.
  */
 
-import { formatDate, formatDateTime } from './datetime'
-
 /** Wall-clock strings of the model: `YYYY-MM-DD HH:mm` (timed) or `YYYY-MM-DD` (all-day). */
 export interface SeriesShiftInput {
   /** DTSTART of the master, in the model's wall-clock shape. */
@@ -57,7 +55,9 @@ function wallClockToMinutes(value: string): number {
 function minutesToWallClock(minutes: number, isAllDay: boolean): string {
   const ms = minutes * 60000
   const d = new Date(ms)
-  return isAllDay ? formatDate(d) : formatDateTime(d)
+  const date = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
+  if (isAllDay) return date
+  return `${date} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
 }
 
 /**

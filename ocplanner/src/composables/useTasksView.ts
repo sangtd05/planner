@@ -13,7 +13,7 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useMessages, useModals, useRoute } from '@opencloud-eu/web-pkg'
-import { useDAVClient } from './useDAVClient'
+import { ensureJmapReady } from '../jmap/client'
 import { DEFAULT_CALENDAR_COLOR } from './colorUtils'
 import {
   filterTasks,
@@ -99,8 +99,6 @@ export interface TasksViewState {
   kanbanColumns: Ref<KanbanColumn[]>
   columnOrder: Ref<TaskStatus[]>
   setColumnOrder: (order: TaskStatus[]) => void
-  completedHasMore: Ref<boolean>
-  loadingMoreCompleted: Ref<boolean>
   selectedCalendarUrl: Ref<string>
   initialized: Ref<boolean>
   showDialog: Ref<boolean>
@@ -120,7 +118,6 @@ export interface TasksViewState {
   priorityLabel: (priority: number) => string
   toggleComplete: (task: Task) => Promise<void>
   moveTask: (task: Task, status: TaskStatus) => Promise<boolean>
-  loadMoreCompleted: () => Promise<void>
   openCreateDialog: (status?: TaskStatus) => void
   openEditDialog: (task: Task) => void
   closeDialog: () => void
@@ -154,7 +151,6 @@ export function useTasksView(): TasksViewState {
   const { $gettext } = useGettext()
   const { dispatchModal } = useModals()
   const { showMessage, showErrorMessage } = useMessages()
-  const { ensureReady } = useDAVClient()
   const route = useRoute()
   const { settings } = useSettings()
   const formatLocale = useFormatLocale()
@@ -164,11 +160,8 @@ export function useTasksView(): TasksViewState {
     hydratedFromCache,
     loading,
     error,
-    completedHasMore,
-    loadingMoreCompleted,
     fetchCalendars,
     fetchTasks,
-    loadMoreCompleted: loadMoreCompletedTasks,
     createTask,
     updateTask,
     setTaskStatus,
@@ -176,11 +169,7 @@ export function useTasksView(): TasksViewState {
     deleteTask
   } = useTasksService()
 
-  /**
-   * Initial filter from `tasks.showCompleted` ("All" when the user wants completed
-   * tasks listed) — the chips take over from there.
-   */
-  const filter = ref<TaskFilter>(settings.value.tasks.showCompleted ? 'all' : 'open')
+  const filter = ref<TaskFilter>('open')
   const viewMode = ref<TaskViewMode>(readViewMode())
   const columnOrder = ref<TaskStatus[]>(readColumnOrder())
   const selectedCalendarUrl = ref('')
@@ -234,7 +223,6 @@ export function useTasksView(): TasksViewState {
 
   const filterOptions = computed(() => [
     { value: 'open' as TaskFilter, label: $gettext('Open') },
-    { value: 'completed' as TaskFilter, label: $gettext('Completed') },
     { value: 'all' as TaskFilter, label: $gettext('All') }
   ])
 
@@ -328,16 +316,12 @@ export function useTasksView(): TasksViewState {
     return isConflictErrorMessage(error.value)
   }
 
-  async function loadMoreCompleted() {
-    await loadMoreCompletedTasks()
-  }
-
   async function refresh() {
     await fetchTasks()
   }
 
   async function loadInitial(): Promise<void> {
-    const ready = await ensureReady('calendar')
+    const ready = await ensureJmapReady()
     if (!ready) {
       // Route the DAV failure through the service so the page shows its error banner.
       await fetchCalendars()
@@ -491,7 +475,6 @@ export function useTasksView(): TasksViewState {
       completed: status === 'COMPLETED' ? nowStamp() : undefined
     })
     if (created) {
-      if (filter.value === 'completed') filter.value = 'open'
       showMessage({ title: $gettext('Task created') })
       refreshReminders()
       closeDialog()
@@ -544,8 +527,6 @@ export function useTasksView(): TasksViewState {
     kanbanColumns,
     columnOrder,
     setColumnOrder,
-    completedHasMore,
-    loadingMoreCompleted,
     selectedCalendarUrl,
     initialized,
     showDialog,
@@ -565,7 +546,6 @@ export function useTasksView(): TasksViewState {
     priorityLabel,
     toggleComplete,
     moveTask,
-    loadMoreCompleted,
     openCreateDialog,
     openEditDialog,
     closeDialog,

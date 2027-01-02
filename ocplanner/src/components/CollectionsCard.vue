@@ -172,7 +172,6 @@ import { useMessages, useModals } from '@opencloud-eu/web-pkg'
 import { useCalendarService } from '../composables/useCalendarService'
 import { DEFAULT_CALENDAR_COLOR } from '../composables/colorUtils'
 import { useContactsService } from '../composables/useContactsService'
-import { useDAVClient } from '../composables/useDAVClient'
 import {
   createAddressBook,
   createCalendar,
@@ -192,7 +191,6 @@ const emit = defineEmits<{ changed: [] }>()
 const { $gettext } = useGettext()
 const { showMessage, showErrorMessage } = useMessages()
 const { dispatchModal } = useModals()
-const { getState } = useDAVClient()
 const { calendars, fetchCalendars } = useCalendarService()
 const { addressBooks, fetchAddressBooks } = useContactsService()
 
@@ -238,10 +236,9 @@ function hex6(color: string): string {
  * otherwise the next auto-sync silently recreates it.
  */
 function isBirthdayCalendar(url: string): boolean {
-  const principal = getState('calendar')?.homeUrl || getState('calendar')?.principalUrl
-  const normalized = url.replace(/\/+$/, '')
-  if (principal && normalized === `${principal.replace(/\/+$/, '')}/birthdays`) return true
-  return /\/birthdays$/i.test(normalized)
+  const calendar = calendars.value.find((entry) => entry.url === url)
+  if (calendar && /birthday/i.test(calendar.displayName)) return true
+  return /\/birthdays$/i.test(url)
 }
 
 async function refresh() {
@@ -281,7 +278,7 @@ async function submitDialog() {
   try {
     if (dialogMode.value === 'rename' && renameTarget.value) {
       const { kind, url } = renameTarget.value
-      await renameCollection(url, name)
+      await renameCollection(url, name, kind)
       showMessage({
         title: kind === 'calendar' ? $gettext('Calendar renamed') : $gettext('Address book renamed')
       })
@@ -348,7 +345,7 @@ function confirmDelete(kind: CollectionKind, collection: CalendarCollection | Ad
     confirmText: $gettext('Delete'),
     async onConfirm() {
       try {
-        await deleteCollection(collection.url)
+        await deleteCollection(collection.url, kind)
       } catch (err) {
         console.warn('[planner] delete collection failed:', err)
         showErrorMessage({

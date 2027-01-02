@@ -38,7 +38,7 @@
 import type { CalendarEvent } from '../types'
 import { useCalendarService } from '../composables/useCalendarService'
 import { useTasksService } from '../composables/useTasksService'
-import { davUserId } from '../composables/useDAVClient'
+import { jmapUserId } from '../jmap/client'
 import { collectDueAlarms, MAX_ALARM_LEAD_MS, type DueAlarm } from './alarmIndex'
 import {
   createCrossTabLock,
@@ -116,7 +116,7 @@ export function startReminders(options: StartRemindersOptions): ReminderHandle {
   // in the same browser never suppress each other's reminders. The key is a
   // function because discovery (and therefore the user id) happens later.
   const lock: CrossTabLock = createCrossTabLock({
-    storageKey: () => `${SHOWN_STORAGE_KEY}.${davUserId()}`
+    storageKey: () => `${SHOWN_STORAGE_KEY}.${jmapUserId()}`,
   })
 
   async function fetchWindow(from: Date, to: Date): Promise<DueAlarm[]> {

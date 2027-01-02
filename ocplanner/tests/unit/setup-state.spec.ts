@@ -87,7 +87,8 @@ describe('SetupState', () => {
     const text = wrapper.text()
 
     // The three upstream compose steps, as copyable code.
-    expect(text).toContain('COMPOSE_FILE=docker-compose.yml:radicale/radicale.yml')
+    expect(text).toContain('endpoint: /.well-known/jmap')
+    expect(text).toContain('endpoint: /jmap/')
     expect(text).toContain('backend: https://mail.sangtd.net')
     expect(text).toContain("endpoint: '^/dav/(cal|card|pal)/'")
     expect(text).toContain('endpoint: /dav/?planner-report=1')
@@ -114,7 +115,7 @@ describe('SetupState', () => {
   })
 
   it('explains each probe outcome', () => {
-    expect(mountState('not-configured').text()).toContain('does not route the DAV endpoints yet')
+    expect(mountState('not-configured').text()).toContain('does not route the JMAP endpoints yet')
     expect(mountState('unavailable').text()).toContain('cannot be reached right now')
     expect(mountState('unauthorized').text()).toContain('Sign in to Stalwart')
     expect(mountState('error').text()).toContain('answered with an unexpected error')

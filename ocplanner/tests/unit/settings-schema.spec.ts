@@ -61,11 +61,11 @@ describe('resolveSettings', () => {
 
   it('a lock without a default ignores the user value even when the built-in default would keep it', () => {
     const settings = resolveSettings(
-      { tasks: { showCompleted: true } },
-      { locked: ['tasks.showCompleted'] }
+      { contacts: { sortBy: 'firstName', displayOrder: 'lastFirst' } },
+      { locked: ['contacts.sortBy'] }
     )
 
-    expect(settings.tasks.showCompleted).toBe(DEFAULT_SETTINGS.tasks.showCompleted)
+    expect(settings.contacts.sortBy).toBe(DEFAULT_SETTINGS.contacts.sortBy)
   })
 
   it('invalid typed user value falls back', () => {
@@ -347,7 +347,7 @@ describe('DEFAULT_SETTINGS', () => {
         defaultReminders: []
       },
       contacts: { sortBy: 'organization', displayOrder: 'firstLast' },
-      tasks: { showCompleted: false },
+      tasks: {},
       birthdays: { enabled: false },
       reminders: { enabled: true }
     }

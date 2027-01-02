@@ -15,12 +15,7 @@ import {
 } from '../../src/composables/useCalendarService'
 
 function stubUtcTz() {
-  vi.stubGlobal('Intl', {
-    ...Intl,
-    DateTimeFormat: function () {
-      return { resolvedOptions: () => ({ timeZone: 'UTC' }) }
-    }
-  } as any)
+  process.env.TZ = 'UTC'
 }
 
 async function weeklyEvent() {

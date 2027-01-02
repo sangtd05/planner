@@ -1,6 +1,6 @@
 # Planner OpenCloud extension
 
-Vue 3 web extension for OpenCloud that adds Calendar, Contacts and Tasks. It talks CalDAV/CardDAV to Stalwart through OpenCloud's proxy routes on the same origin, using the Stalwart email address and app password entered in the extension. The OpenCloud app id and routes stay planner; the source lives in the `ocplanner/` folder of the Planner repository.
+Vue 3 web extension for OpenCloud that adds Calendar, Contacts and Tasks. It talks JMAP to Stalwart through OpenCloud's proxy routes on the same origin, using the Stalwart email address and app password entered in the extension. The OpenCloud app id and routes stay planner; the source lives in the `ocplanner/` folder of the Planner repository.
 
 ## Development
 

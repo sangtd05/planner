@@ -177,7 +177,6 @@ interface ContactsSettings {
 
 interface TasksSettings {
   defaultCalendar?: string
-  showCompleted: boolean
   defaultReminder?: number
 }
 
@@ -249,9 +248,7 @@ export const DEFAULT_SETTINGS: Settings = {
     sortBy: 'organization',
     displayOrder: 'firstLast'
   },
-  tasks: {
-    showCompleted: false
-  },
+  tasks: {},
   birthdays: {
     enabled: false
   },
@@ -424,7 +421,6 @@ const SETTING_VALIDATORS: Record<SettingPath, (value: unknown) => boolean> = {
     value === 'firstName' || value === 'lastName' || value === 'organization',
   'contacts.displayOrder': (value) => value === 'firstLast' || value === 'lastFirst',
   'tasks.defaultCalendar': isUrl,
-  'tasks.showCompleted': isBoolean,
   'tasks.defaultReminder': isMinutes,
   'birthdays.enabled': isBoolean,
   'birthdays.calendar': isUrl,

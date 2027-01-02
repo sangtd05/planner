@@ -2209,3 +2209,39 @@ msgstr "Enlaces"
 
 msgid "Ctrl+click to open in a new tab"
 msgstr "Ctrl+clic para abrir en una nueva pestaña"
+
+msgid "Stalwart account"
+msgstr "Cuenta de Stalwart"
+
+msgid "Sign in with your Stalwart email and app password. The password stays in this browser."
+msgstr "Inicie sesión con su correo electrónico de Stalwart y su contraseña de aplicación. La contraseña permanece en este navegador."
+
+msgid "App password"
+msgstr "Contraseña de aplicación"
+
+msgid "Signing in…"
+msgstr "Iniciando sesión…"
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "Enter your Stalwart email and app password."
+msgstr "Introduzca su correo electrónico de Stalwart y su contraseña de aplicación."
+
+msgid "Stalwart rejected this email or app password."
+msgstr "Stalwart rechazó este correo electrónico o esta contraseña de aplicación."
+
+msgid "Sign in to Stalwart"
+msgstr "Iniciar sesión en Stalwart"
+
+msgid "The calendar server is not connected to this OpenCloud instance. The proxy does not route the JMAP endpoints yet."
+msgstr "El servidor de calendario no está conectado a esta instancia de OpenCloud. El proxy aún no enruta los puntos de acceso JMAP."
+
+msgid "Planner needs your Stalwart account to read your calendars, tasks and contacts."
+msgstr "Planner necesita su cuenta de Stalwart para leer sus calendarios, tareas y contactos."
+
+msgid "Check that config/opencloud/proxy.yaml routes JMAP to Stalwart:"
+msgstr "Compruebe que config/opencloud/proxy.yaml enruta JMAP a Stalwart:"
+
+msgid "Keep these DAV routes for calendar and contact apps:"
+msgstr "Mantenga estas rutas DAV para aplicaciones de calendario y contactos:"

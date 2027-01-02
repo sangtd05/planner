@@ -1,40 +1,25 @@
-/**
- * useCalendarService – CalDAV operations using direct fetch.
- *
- * The pure ICS work (event ↔ ICS conversion, patching, recurrence expansion,
- * wall-clock/zone helpers) lives in `src/ics/**`; this module keeps the DAV and
- * state part (discovery, REPORT, PUT/DELETE, loading/error bookkeeping) and
- * re-exports the moved helpers so every existing importer keeps its old path.
- */
-
 import { computed, ref, type Ref } from 'vue'
-import { useDAVClient, davFetch, davResourceName } from './useDAVClient'
-import { postBulkImport, type BulkImportCounts } from './importBulk'
-import { davPropData, davPropText, parseMultistatus } from './davXml'
-import { discoverCollections } from './davCollections'
+import { JmapError, jmapAccountId, jmapCall, jmapGetState, jmapUpload, jmapUserId } from '../jmap/client'
+import { jmapGetObjects, jmapQueryIds } from '../jmap/query'
+import {
+  CALENDAR_EVENT_PROPERTIES,
+  eventToJscalCreate,
+  eventToJscalPatch,
+  jscalendarToEvent,
+  type JmapObject
+} from '../jmap/jscalendar'
 import { DEFAULT_CALENDAR_COLOR, normalizeColor } from './colorUtils'
-import { parseIcsToEvent } from '../ics/vevent'
-import { buildIcs, patchIcs } from '../ics/icsPatch'
+import { buildIcs } from '../ics/icsPatch'
+import { getLocalTimeZone } from '../ics/datetime'
 import type { CalendarCollection, CalendarEvent } from '../types'
 
-/** Wall-clock formatting and zone resolution live in `src/ics/datetime.ts`. */
 export { formatDate, formatDateTime, getLocalTimeZone, zonedWallClockToDate } from '../ics/datetime'
 export { parseIcsToEvent } from '../ics/vevent'
 export { addExdateToIcs, buildIcs, patchIcs, upsertRecurrenceOverrideIcs } from '../ics/icsPatch'
 export { expandRecurringEvents } from '../ics/recurrence'
 
-/**
- * Normalise a DAV collection colour to `#RRGGBB`.
- *
- * Apple (and therefore Thunderbird/DAVx5 via sync) writes RGBA as `#RRGGBBAA`;
- * some servers omit leading zeros with `#RGB`. Anything else — CSS keywords,
- * `rgb()`, missing values — falls back to the app default so the calendar chips
- * and events always get a real colour.
- */
 export function normalizeDavColor(raw?: string | null): string {
   const value = (raw ?? '').trim()
-  // `#RGBA` (4 digits) is expanded like `#RGB`; ical/Apple never write it, but
-  // earlier builds accepted it, so keep that edge case out of `normalizeColor`.
   if (/^#[0-9A-Fa-f]{4}$/.test(value)) {
     return `#${value
       .slice(1, 4)
@@ -64,94 +49,35 @@ export interface TimeRange {
   end: Date
 }
 
-function fmtUtcStamp(d: Date): string {
-  return d
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}/, '')
-}
-
-/**
- * REPORT calendar-query body. With a range, the server filters VEVENTs to those
- * intersecting [start, end) — recurring masters count when any occurrence does.
- */
-export function buildCalendarQueryBody(range?: TimeRange): string {
-  const veventFilter = range
-    ? `<c:comp-filter name="VEVENT">
-        <c:time-range start="${fmtUtcStamp(range.start)}" end="${fmtUtcStamp(range.end)}"/>
-      </c:comp-filter>`
-    : '<c:comp-filter name="VEVENT"/>'
-  return `<?xml version="1.0" encoding="utf-8"?>
-<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-  <d:prop>
-    <d:getetag/>
-    <c:calendar-data/>
-  </d:prop>
-  <c:filter>
-    <c:comp-filter name="VCALENDAR">
-      ${veventFilter}
-    </c:comp-filter>
-  </c:filter>
-</c:calendar-query>`
-}
-
-/**
- * REPORT body with no component filter: every resource of the collection,
- * events and tasks alike. Used by export, where a VEVENT filter would drop
- * the VTODOs of a task-only calendar.
- */
-export function buildAllComponentsQueryBody(): string {
-  return `<?xml version="1.0" encoding="utf-8"?>
-<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-  <d:prop>
-    <d:getetag/>
-    <c:calendar-data/>
-  </d:prop>
-  <c:filter>
-    <c:comp-filter name="VCALENDAR"/>
-  </c:filter>
-</c:calendar-query>`
-}
-
-async function calendarQuery(calendarUrl: string, range?: TimeRange): Promise<string> {
-  const body = buildCalendarQueryBody(range)
-
-  const resp = await davFetch(calendarUrl, {
-    method: 'REPORT',
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      Depth: '1'
-    },
-    body
-  })
-  if (!resp.ok && resp.status !== 207) {
-    throw new Error(`REPORT calendar-query failed: ${resp.status}`)
+function throwSetError(response: Record<string, unknown>, clientId: string, fallback: string): void {
+  const notCreated = response.notCreated as Record<string, Record<string, unknown>> | undefined
+  const error = notCreated?.[clientId]
+  if (error) {
+    const description = typeof error.description === 'string' ? error.description : ''
+    const type = typeof error.type === 'string' ? error.type : 'error'
+    throw new JmapError(description || type || fallback, { type, detail: description })
   }
-  return resp.text()
+  throw new JmapError(fallback)
+}
+
+function throwUpdateError(response: Record<string, unknown>, id: string, fallback: string): void {
+  const notUpdated = response.notUpdated as Record<string, Record<string, unknown>> | undefined
+  const error = notUpdated?.[id]
+  if (error) {
+    const description = typeof error.description === 'string' ? error.description : ''
+    const type = typeof error.type === 'string' ? error.type : 'error'
+    throw new JmapError(description || type || fallback, { type, detail: description })
+  }
+  throw new JmapError(fallback)
 }
 
 export function useCalendarService() {
-  const { ensureReady, getState } = useDAVClient()
-
   const calendars: Ref<CalendarCollection[]> = ref([])
   const events: Ref<CalendarEvent[]> = ref([])
   const error: Ref<string | null> = ref(null)
-
-  // `loading` is counter-backed: one ref per *call*, not per service. The view
-  // fetches several calendars at once, so a plain boolean would flip to false as
-  // soon as the first call finished while the others were still running.
   const inFlight = ref(0)
   const loading = computed(() => inFlight.value > 0)
 
-  /**
-   * Error policy (parallel-safe):
-   *  - `error` is cleared only when a *fresh* top-level operation starts, i.e.
-   *    when nothing else is in flight. A sibling call starting mid-batch must not
-   *    erase a failure another call has already recorded.
-   *  - A successful call does not clear it either; the next operation's start
-   *    does. So a "modified elsewhere" or "REPORT failed" message stays visible
-   *    until the user (or the view) triggers a new operation.
-   */
   function beginOperation(): void {
     if (inFlight.value === 0) error.value = null
     inFlight.value++
@@ -161,54 +87,44 @@ export function useCalendarService() {
     if (inFlight.value > 0) inFlight.value--
   }
 
-  /**
-   * Discover the user's calendars.
-   *
-   * `autoCreate` (default `true`) keeps the first-run UX: a user with no
-   * calendar gets a default one created. Background consumers — the reminder
-   * engine — pass `{ autoCreate: false }`: a background loop must
-   * never write data, not even for a user (or on an install) where the Calendar
-   * app is disabled.
-   */
-  async function fetchCalendars(
-    options: { autoCreate?: boolean } = {}
-  ): Promise<CalendarCollection[]> {
+  async function fetchCalendars(options: { autoCreate?: boolean } = {}): Promise<CalendarCollection[]> {
     beginOperation()
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      const state = getState('calendar')!
-      const origin = new URL(state.baseUrl).origin
-
-      // Shared discovery (`davCollections`): it PROPFINDs both calendar-colour
-      // namespaces (Radicale/Nextcloud answer in the CalDAV one, Apple writes the
-      // iCal one) and skips the principal itself. Only child collections with a
-      // <calendar/> resourcetype come back.
-      const discovered = await discoverCollections('calendar', (state.homeUrl || state.principalUrl), { origin })
-
-      // Colour case and fallback stay with this service: the calendar chips and
-      // event blocks paint upper-case `#RRGGBB` (see normalizeDavColor).
-      const cals: CalendarCollection[] = discovered.map((collection) => ({
-        url: collection.url,
-        displayName: collection.displayName || 'Calendar',
-        color: normalizeDavColor(collection.colorRaw),
-        description: collection.description,
-        ctag: collection.ctag
+      const accountId = await jmapAccountId()
+      const response = await jmapCall('Calendar/get', {
+        accountId,
+        properties: [
+          'id',
+          'name',
+          'description',
+          'color',
+          'sortOrder',
+          'isSubscribed',
+          'isVisible',
+          'isDefault',
+          'myRights'
+        ]
+      })
+      const list = Array.isArray(response.list)
+        ? response.list.filter((entry): entry is JmapObject => !!entry && typeof entry === 'object')
+        : []
+      const cals: CalendarCollection[] = list.map((entry) => ({
+        url: String(entry.id || ''),
+        displayName: typeof entry.name === 'string' && entry.name ? entry.name : 'Calendar',
+        color: normalizeDavColor(typeof entry.color === 'string' ? entry.color : null),
+        description: typeof entry.description === 'string' ? entry.description : '',
+        ctag: String(response.state ?? '')
       }))
-
-      // Auto-create a default calendar if none exist (opt-out for background
-      // consumers, see above).
       if (cals.length === 0 && options.autoCreate !== false) {
-        const calUrl = `${state.homeUrl || state.principalUrl}default-calendar/`
-        await createCollection(calUrl, 'calendar', 'Calendar')
+        const created = await createJmapCollection('calendar', 'Calendar', DEFAULT_CALENDAR_COLOR)
         cals.push({
-          url: calUrl,
+          url: created,
           displayName: 'Calendar',
           color: DEFAULT_CALENDAR_COLOR,
           description: '',
           ctag: ''
         })
       }
-
       cals.sort((a, b) => {
         const aDefault =
           /default|personal|calendar/i.test(a.displayName) &&
@@ -233,29 +149,46 @@ export function useCalendarService() {
     }
   }
 
-  async function fetchEvents(calendarUrl: string, range?: TimeRange): Promise<CalendarEvent[]> {
+  async function queryEventIds(filter: Record<string, unknown>, range?: TimeRange): Promise<string[]> {
+    if (!range) return jmapQueryIds('CalendarEvent/query', { filter })
+    const chunkMs = 180 * 24 * 60 * 60 * 1000
+    const ids: string[] = []
+    const seen = new Set<string>()
+    for (let cursor = range.start.getTime(); cursor < range.end.getTime(); cursor += chunkMs) {
+      const chunkEnd = Math.min(cursor + chunkMs, range.end.getTime())
+      const chunkFilter = {
+        ...filter,
+        after: new Date(cursor).toISOString(),
+        before: new Date(chunkEnd).toISOString()
+      }
+      const chunkIds = await jmapQueryIds('CalendarEvent/query', {
+        filter: chunkFilter,
+        expandRecurrences: true,
+        timeZone: getLocalTimeZone()
+      })
+      for (const id of chunkIds) {
+        if (seen.has(id)) continue
+        seen.add(id)
+        ids.push(id)
+      }
+    }
+    return ids
+  }
+
+  async function fetchEvents(calendarId: string, range?: TimeRange): Promise<CalendarEvent[]> {
     beginOperation()
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      const state = getState('calendar')!
-      const origin = new URL(state.baseUrl).origin
-
-      const xml = await calendarQuery(calendarUrl, range)
-      const responses = parseMultistatus(xml)
+      const filter: Record<string, unknown> = { inCalendar: calendarId }
+      const ids = await queryEventIds(filter, range)
+      const objects = await jmapGetObjects('CalendarEvent/get', ids, CALENDAR_EVENT_PROPERTIES)
       const parsed: CalendarEvent[] = []
-
-      for (const resp of responses) {
-        if (resp.href === calendarUrl || resp.href.endsWith('/')) continue
-
-        const objUrl = resp.href.startsWith('http') ? resp.href : `${origin}${resp.href}`
-        const etag = davPropText(resp.el, 'getetag') || undefined
-        const icsData = davPropData(resp.el, 'calendar-data')
-        if (!icsData) continue
-
-        const evt = await parseIcsToEvent(icsData, calendarUrl, objUrl, etag)
-        if (evt) parsed.push(evt)
+      for (const obj of objects) {
+        if (obj['@type'] === 'Task') continue
+        const calendarIds = obj.calendarIds
+        if (!calendarIds || typeof calendarIds !== 'object' || Object.keys(calendarIds as object).length === 0) continue
+        const evt = jscalendarToEvent(obj, calendarId)
+        if (evt.start) parsed.push(evt)
       }
-
       events.value = parsed
       return parsed
     } catch (err) {
@@ -266,27 +199,53 @@ export function useCalendarService() {
     }
   }
 
-  async function fetchRawIcs(calendarUrl: string): Promise<string[]> {
+  async function fetchMasterEvent(event: CalendarEvent): Promise<CalendarEvent> {
+    const baseId = event.baseJmapId
+    if (!event.recurrenceId || !baseId) return event
+    try {
+      const accountId = await jmapAccountId()
+      const response = await jmapCall('CalendarEvent/get', {
+        accountId,
+        ids: [baseId],
+        properties: CALENDAR_EVENT_PROPERTIES
+      })
+      const obj = Array.isArray(response.list)
+        ? (response.list.find((entry): entry is JmapObject => !!entry && typeof entry === 'object') ?? null)
+        : null
+      if (!obj) return event
+      const master = jscalendarToEvent(obj, event.calendarId)
+      master.jmapId = baseId
+      master.href = baseId
+      return master
+    } catch (err) {
+      console.warn('[planner] fetchMasterEvent failed:', err)
+      return event
+    }
+  }
+
+  async function fetchRawIcs(calendarId: string): Promise<string[]> {
     beginOperation()
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      const resp = await davFetch(calendarUrl, {
-        method: 'REPORT',
-        headers: {
-          'Content-Type': 'application/xml; charset=utf-8',
-          Depth: '1'
-        },
-        body: buildAllComponentsQueryBody()
-      })
-      if (!resp.ok && resp.status !== 207) {
-        throw new Error(`REPORT calendar-query failed: ${resp.status}`)
-      }
-      const responses = parseMultistatus(await resp.text())
+      const evts = await fetchEvents(calendarId)
       const raws: string[] = []
-      for (const r of responses) {
-        if (r.href === calendarUrl || r.href.endsWith('/')) continue
-        const data = davPropData(r.el, 'calendar-data')
-        if (data) raws.push(data)
+      for (const event of evts) {
+        if (event.rawIcs) {
+          raws.push(event.rawIcs)
+          continue
+        }
+        raws.push(
+          await buildIcs({
+            id: event.id,
+            title: event.title,
+            start: event.start,
+            end: event.end,
+            description: event.description,
+            location: event.location,
+            rrule: event.rrule,
+            reminder: event.reminder,
+            reminders: event.reminders
+          })
+        )
       }
       return raws
     } catch (err) {
@@ -298,7 +257,7 @@ export function useCalendarService() {
   }
 
   async function createEvent(
-    calendarUrl: string,
+    calendarId: string,
     event: {
       id: string
       title: string
@@ -312,132 +271,120 @@ export function useCalendarService() {
     }
   ): Promise<CalendarEvent | null> {
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      const ics = await buildIcs(event)
-      // The UID stays in the data; the resource name is the UID when it is
-      // URL-safe, else its SHA-256 (deterministic — the same event always maps
-      // to the same resource).
-      const url = `${calendarUrl}${await davResourceName(event.id)}.ics`
-
-      const resp = await davFetch(url, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'text/calendar; charset=utf-8',
-          'If-None-Match': '*'
-        },
-        body: ics
-      })
-
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-      const etag = resp.headers.get('ETag') || undefined
-      const created: CalendarEvent = {
+      const accountId = await jmapAccountId()
+      const model: CalendarEvent = {
         ...event,
-        calendarId: calendarUrl,
-        rawIcs: ics,
-        href: url,
-        etag
+        calendarId,
+        isAllDay: !event.start.includes(' ')
       }
-      events.value.push(created)
-      return created
+      const object = eventToJscalCreate(model)
+      object.calendarIds = { [calendarId]: true }
+      const response = await jmapCall('CalendarEvent/set', {
+        accountId,
+        create: { c: object }
+      })
+      const created = response.created as Record<string, Record<string, unknown>> | undefined
+      if (!created?.c?.id) throwSetError(response, 'c', 'Create event failed')
+      const jmapId = String(created.c.id)
+      const stored = jscalendarToEvent({ ...object, id: jmapId }, calendarId)
+      stored.id = event.id
+      stored.jmapId = jmapId
+      stored.href = jmapId
+      events.value.push(stored)
+      return stored
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
       return null
     }
   }
 
-  /**
-   * PUT a complete, externally produced VCALENDAR document verbatim (import path).
-   * 412 means the UID already exists on the server — reported as 'exists' so the
-   * caller can count skips instead of surfacing a bogus failure.
-   */
   async function importEventIcs(
-    calendarUrl: string,
+    calendarId: string,
     uid: string,
     ics: string
   ): Promise<'created' | 'exists' | 'failed'> {
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      // `uid` is the UID as stored in the data; the resource name is the
-      // safe form (UID or its SHA-256), so re-importing the same file finds the
-      // same resource and reports "already exists" instead of duplicating.
-      const resp = await davFetch(`${calendarUrl}${await davResourceName(uid)}.ics`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'text/calendar; charset=utf-8',
-          'If-None-Match': '*'
-        },
-        body: ics
+      const accountId = await jmapAccountId()
+      const normalized = ics.replace(/\r?\n/g, '\r\n')
+      const payload = normalized.endsWith('\r\n') ? normalized : `${normalized}\r\n`
+      const blobId = await jmapUpload(payload, 'text/calendar; charset=utf-8')
+      const parseResponse = await jmapCall('CalendarEvent/parse', { accountId, blobIds: [blobId] })
+      const parsedMap =
+        parseResponse.parsed && typeof parseResponse.parsed === 'object'
+          ? (parseResponse.parsed as Record<string, unknown>)
+          : {}
+      const list = Array.isArray(parsedMap[blobId]) ? (parsedMap[blobId] as JmapObject[]) : []
+      const first = list.find((entry) => entry && entry['@type'] !== 'Task') ?? list[0]
+      if (!first) return 'failed'
+      const object = JSON.parse(JSON.stringify(first)) as JmapObject
+      delete object.id
+      delete object.baseEventId
+      delete object.isDraft
+      delete object.isOrigin
+      if (!object.uid) object.uid = uid
+      object.calendarIds = { [calendarId]: true }
+      const response = await jmapCall('CalendarEvent/set', {
+        accountId,
+        create: { c: object }
       })
-      if (resp.status === 412) return 'exists'
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-      return 'created'
+      const created = response.created as Record<string, Record<string, unknown>> | undefined
+      if (created?.c?.id) return 'created'
+      const notCreated = response.notCreated as Record<string, Record<string, unknown>> | undefined
+      const fail = notCreated?.c
+      if (fail && /duplicate|already|uid|exists/i.test(`${fail.type} ${fail.description}`)) return 'exists'
+      if (fail) console.warn('[planner] Import event rejected:', uid, fail)
+      return 'failed'
     } catch (err) {
-      console.warn('[planner] Import PUT failed:', uid, err)
+      if (err instanceof JmapError && /duplicate|already exists|uid/i.test(`${err.message} ${err.detail || ''}`)) {
+        return 'exists'
+      }
+      console.warn('[planner] Import event failed:', uid, err)
       return 'failed'
     }
   }
 
-  async function importEventsBulk(calendarUrl: string, items: string[]): Promise<BulkImportCounts | null> {
-    if (!(await ensureReady('calendar'))) return null
-    return postBulkImport(calendarUrl, items)
+  function importEventsBulk(
+    calendarId?: string,
+    items?: string[]
+  ): Promise<{ created: number; exists: number; failed: number } | null> {
+    void calendarId
+    void items
+    return Promise.resolve(null)
   }
 
   async function updateEvent(event: CalendarEvent): Promise<boolean> {
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      // Patch the original ICS to preserve properties the UI does not model
-      // (ATTENDEE, ORGANIZER, X-* props, additional VALARMs, etc.).
-      // Fall back to a full rebuild only when no rawIcs is available.
-      const ics = event.rawIcs ? await patchIcs(event.rawIcs, event) : await buildIcs(event)
-      const url = event.href || `${event.calendarId}${await davResourceName(event.id)}.ics`
-
-      const headers: Record<string, string> = {
-        'Content-Type': 'text/calendar; charset=utf-8'
+      const targetId = event.jmapId || event.href
+      if (!targetId) throw new Error('Event has no JMAP id')
+      const accountId = await jmapAccountId()
+      let currentAlerts: unknown = undefined
+      try {
+        const current = await jmapCall('CalendarEvent/get', {
+          accountId,
+          ids: [targetId],
+          properties: ['id', 'alerts']
+        })
+        const first = Array.isArray(current.list)
+          ? (current.list.find((entry): entry is JmapObject => !!entry && typeof entry === 'object') ?? null)
+          : null
+        currentAlerts = first?.alerts
+      } catch {
+        currentAlerts = undefined
       }
-      if (event.etag) headers['If-Match'] = formatIfMatch(event.etag)
-
-      const resp = await davFetch(url, { method: 'PUT', headers, body: ics })
-      if (resp.status === 412) {
-        error.value = 'Item was modified elsewhere; refresh and try again.'
-        return false
+      const patch = eventToJscalPatch(event, {
+        currentAlerts,
+        includeRecurrence: !event.recurrenceId
+      })
+      const response = await jmapCall('CalendarEvent/set', {
+        accountId,
+        update: { [targetId]: patch }
+      })
+      const updated = response.updated as Record<string, unknown> | undefined
+      if (!updated || !(targetId in updated)) {
+        throwUpdateError(response, targetId, 'Update event failed')
       }
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-
-      const idx = events.value.findIndex((e) => e.id === event.id)
-      if (idx !== -1)
-        events.value[idx] = { ...event, rawIcs: ics, etag: resp.headers.get('ETag') || event.etag }
-      return true
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : String(err)
-      return false
-    }
-  }
-
-  async function updateEventIcs(event: CalendarEvent, ics: string): Promise<boolean> {
-    try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      const url = event.href || `${event.calendarId}${await davResourceName(event.id)}.ics`
-
-      const headers: Record<string, string> = {
-        'Content-Type': 'text/calendar; charset=utf-8'
-      }
-      if (event.etag) headers['If-Match'] = formatIfMatch(event.etag)
-
-      const resp = await davFetch(url, { method: 'PUT', headers, body: ics })
-      if (resp.status === 412) {
-        error.value = 'Item was modified elsewhere; refresh and try again.'
-        return false
-      }
-      if (!resp.ok) throw new Error(`PUT failed: ${resp.status}`)
-
-      const masterId = event.recurringEventId || event.id
-      const idx = events.value.findIndex((e) => e.id === masterId)
-      if (idx !== -1)
-        events.value[idx] = {
-          ...events.value[idx],
-          rawIcs: ics,
-          etag: resp.headers.get('ETag') || event.etag
-        }
+      const idx = events.value.findIndex((entry) => entry.id === event.id)
+      if (idx !== -1) events.value[idx] = { ...event, jmapId: targetId, href: targetId }
       return true
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
@@ -447,24 +394,31 @@ export function useCalendarService() {
 
   async function deleteEvent(event: CalendarEvent): Promise<boolean> {
     try {
-      if (!(await ensureReady('calendar'))) throw new Error('DAV server not reachable')
-      const url = event.href || `${event.calendarId}${await davResourceName(event.id)}.ics`
-
-      const headers: Record<string, string> = {}
-      if (event.etag) headers['If-Match'] = formatIfMatch(event.etag)
-
-      const resp = await davFetch(url, { method: 'DELETE', headers })
-      if (resp.status === 412) {
-        error.value = 'Item was modified elsewhere; refresh and try again.'
-        return false
+      const targetId = event.jmapId || event.href
+      if (!targetId) throw new Error('Event has no JMAP id')
+      const accountId = await jmapAccountId()
+      const response = await jmapCall('CalendarEvent/set', {
+        accountId,
+        destroy: [targetId]
+      })
+      const destroyed = Array.isArray(response.destroyed) ? response.destroyed.map(String) : []
+      if (!destroyed.includes(targetId)) {
+        const notDestroyed = response.notDestroyed as Record<string, Record<string, unknown>> | undefined
+        const fail = notDestroyed?.[targetId]
+        if (fail && fail.type !== 'notFound') {
+          throw new JmapError(String(fail.description || fail.type || 'Delete event failed'))
+        }
       }
-      if (!resp.ok) throw new Error(`DELETE failed: ${resp.status}`)
-      events.value = events.value.filter((e) => e.id !== event.id)
+      events.value = events.value.filter((entry) => entry.id !== event.id)
       return true
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
       return false
     }
+  }
+
+  function calendarState(): Promise<string> {
+    return jmapGetState('CalendarEvent')
   }
 
   return {
@@ -474,56 +428,38 @@ export function useCalendarService() {
     error,
     fetchCalendars,
     fetchEvents,
+    fetchMasterEvent,
     fetchRawIcs,
     createEvent,
     importEventIcs,
     importEventsBulk,
     updateEvent,
-    updateEventIcs,
-    deleteEvent
+    deleteEvent,
+    calendarState,
+    userId: jmapUserId
   }
 }
 
-/** Create a CalDAV calendar or CardDAV addressbook collection via MKCOL */
+export async function createJmapCollection(
+  type: 'calendar' | 'addressbook',
+  displayName: string,
+  color?: string
+): Promise<string> {
+  const accountId = await jmapAccountId()
+  const object: Record<string, unknown> = { name: displayName }
+  if (type === 'calendar' && color) object.color = normalizeDavColor(color)
+  const method = type === 'calendar' ? 'Calendar/set' : 'AddressBook/set'
+  const response = await jmapCall(method, { accountId, create: { c: object } })
+  const created = response.created as Record<string, Record<string, unknown>> | undefined
+  if (!created?.c?.id) throwSetError(response, 'c', `Create ${type} failed`)
+  return String(created.c.id)
+}
+
 export async function createCollection(
   url: string,
   type: 'calendar' | 'addressbook',
   displayName: string
 ): Promise<void> {
-  const isCalendar = type === 'calendar'
-  const body = isCalendar
-    ? `<?xml version="1.0" encoding="utf-8"?>
-<c:mkcalendar xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
-  <d:set>
-    <d:prop>
-      <d:displayname>${escapeXml(displayName)}</d:displayname>
-      <c:supported-calendar-component-set>
-        <c:comp name="VEVENT"/>
-        <c:comp name="VTODO"/>
-      </c:supported-calendar-component-set>
-    </d:prop>
-  </d:set>
-</c:mkcalendar>`
-    : `<?xml version="1.0" encoding="utf-8"?>
-<d:mkcol xmlns:d="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
-  <d:set>
-    <d:prop>
-      <d:resourcetype><d:collection/><card:addressbook/></d:resourcetype>
-      <d:displayname>${escapeXml(displayName)}</d:displayname>
-    </d:prop>
-  </d:set>
-</d:mkcol>`
-
-  const resp = await davFetch(url, {
-    method: isCalendar ? 'MKCALENDAR' : 'MKCOL',
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8'
-    },
-    body
-  })
-
-  if (!resp.ok && resp.status !== 201) {
-    throw new Error(`${isCalendar ? 'MKCALENDAR' : 'MKCOL'} ${type} failed: ${resp.status}`)
-  }
-  console.info(`[planner] Created ${type} collection: ${url}`)
+  const id = await createJmapCollection(type, displayName)
+  if (url) console.info(`[planner] Created ${type} collection: ${id}`)
 }

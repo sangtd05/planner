@@ -8,7 +8,6 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getAdminConfig, setAdminConfig } from '../../src/config/appConfig'
-import { getDAVConfig } from '../../src/config/davConfig'
 import { DEFAULT_SETTINGS, resolveSettings } from '../../src/settings/schema'
 
 beforeEach(() => {
@@ -18,8 +17,6 @@ beforeEach(() => {
 describe('setAdminConfig', () => {
   it('accepts documented keys', () => {
     setAdminConfig({
-      caldavUrl: 'https://cloud.example/dav/cal',
-      carddavUrl: 'https://cloud.example/dav/card',
       enabledApps: ['calendar', 'tasks'],
       filesSidebar: ['calendar', 'tasks'],
       defaults: { calendar: { defaultView: 'month' }, reminders: { enabled: false } },
@@ -28,8 +25,6 @@ describe('setAdminConfig', () => {
 
     const config = getAdminConfig()
 
-    expect(config.caldavUrl).toBe('https://cloud.example/dav/cal')
-    expect(config.carddavUrl).toBe('https://cloud.example/dav/card')
     expect(config.enabledApps).toEqual(['calendar', 'tasks'])
     expect(config.filesSidebar).toEqual(['calendar', 'tasks'])
     expect(config.locked).toEqual(['general.filesSidebar', 'reminders.enabled'])
@@ -73,8 +68,6 @@ describe('setAdminConfig', () => {
 
   it('drops unknown keys and mistyped values', () => {
     setAdminConfig({
-      caldavUrl: '',
-      carddavUrl: 42,
       filesSidebar: ['mail'],
       somethingElse: 'ignored',
       defaults: { calendar: { defaultView: 'year', weekNumbers: 'yes' }, nope: { a: 1 } },
@@ -100,7 +93,7 @@ describe('setAdminConfig', () => {
   })
 
   it('resets when called without a configuration', () => {
-    setAdminConfig({ caldavUrl: 'https://cloud.example/dav/cal' })
+    setAdminConfig({ enabledApps: ['calendar'] })
     setAdminConfig(undefined)
 
     expect(getAdminConfig()).toEqual({})
@@ -127,23 +120,5 @@ describe('setAdminConfig', () => {
     expect(settings.general.filesSidebar).toEqual(['contacts'])
     expect(settings.calendar.defaultView).toBe('day')
     expect(settings.calendar.defaultDuration).toBe(DEFAULT_SETTINGS.calendar.defaultDuration)
-  })
-})
-
-describe('davConfig', () => {
-  it('legacy caldavUrl still read by getDAVConfig', () => {
-    setAdminConfig({
-      caldavUrl: 'https://cloud.example/dav/cal',
-      carddavUrl: 'https://cloud.example/dav/card'
-    })
-
-    expect(getDAVConfig()).toEqual({
-      caldavUrl: 'https://cloud.example/dav/cal',
-      carddavUrl: 'https://cloud.example/dav/card'
-    })
-  })
-
-  it('returns no URLs when nothing is configured (same-origin defaults apply)', () => {
-    expect(getDAVConfig()).toEqual({ caldavUrl: undefined, carddavUrl: undefined })
   })
 })

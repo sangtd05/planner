@@ -18,11 +18,7 @@
 import { ref } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useMessages, useModals } from '@opencloud-eu/web-pkg'
-import {
-  addExdateToIcs,
-  upsertRecurrenceOverrideIcs,
-  useCalendarService
-} from './useCalendarService'
+import { useCalendarService } from './useCalendarService'
 import { isConflictErrorMessage, mapDavError } from './davErrorMessages'
 import { shiftSeriesTimes } from '../ics/seriesEdit'
 import { formatMoveDetails, isBirthdayEvent } from './calendarViewUtils'
@@ -52,7 +48,7 @@ export function useEventActions(opts: UseEventActionsOptions) {
   const { $gettext } = useGettext()
   const { showMessage, showErrorMessage } = useMessages()
   const { dispatchModal } = useModals()
-  const { createEvent, updateEvent, updateEventIcs, deleteEvent } = useCalendarService()
+  const { createEvent, updateEvent, deleteEvent, fetchMasterEvent } = useCalendarService()
 
   const showDialog = ref(false)
   const editingEvent = ref<CalendarEvent | null>(null)
@@ -67,12 +63,14 @@ export function useEventActions(opts: UseEventActionsOptions) {
   const moveSaving = ref(false)
 
   function isRecurringInstance(event: CalendarEvent): boolean {
-    return !!event.recurringEventId && !!event.recurrenceId && !!event.rawIcs
+    return !!event.recurringEventId && !!event.recurrenceId
   }
 
-  function getMasterEvent(event: CalendarEvent): CalendarEvent {
+  async function getMasterEvent(event: CalendarEvent): Promise<CalendarEvent> {
     if (!event.recurringEventId) return event
-    return opts.rawEvents.value.find((e) => e.id === event.recurringEventId) || event
+    const cached = opts.rawEvents.value.find((entry) => entry.id === event.recurringEventId)
+    if (cached) return cached
+    return await fetchMasterEvent(event)
   }
 
   function askRecurrenceScope(mode: RecurrenceDialogMode): Promise<RecurrenceScope | null> {
@@ -185,21 +183,11 @@ export function useEventActions(opts: UseEventActionsOptions) {
     try {
       let ok = false
       let writtenCalendarUrl: string | null = null
-      if (scope === 'single' && ev.rawIcs && ev.recurrenceId) {
-        // Single occurrence → RECURRENCE-ID override.
-        const ics = await upsertRecurrenceOverrideIcs(ev.rawIcs, ev.recurrenceId, {
-          title: updatedEvent.title,
-          start: updatedEvent.start,
-          end: updatedEvent.end,
-          description: updatedEvent.description,
-          location: updatedEvent.location,
-          reminders: updatedEvent.reminders
-        })
+      if (scope === 'single' && ev.recurrenceId) {
         writtenCalendarUrl = ev.calendarId
-        ok = await updateEventIcs(ev, ics)
+        ok = await updateEvent(updatedEvent)
       } else if (scope === 'series' && ev.recurringEventId) {
-        // Whole series → shift the master by the occurrence's delta.
-        const master = getMasterEvent(ev)
+        const master = await getMasterEvent(ev)
         const shift = shiftSeriesTimes({
           masterStart: master.start,
           masterEnd: master.end,
@@ -251,19 +239,11 @@ export function useEventActions(opts: UseEventActionsOptions) {
       if (!scope) return
 
       let ok = false
-      if (scope === 'single' && editingEvent.value.rawIcs && editingEvent.value.recurrenceId) {
-        const ics = await upsertRecurrenceOverrideIcs(
-          editingEvent.value.rawIcs,
-          editingEvent.value.recurrenceId,
-          patch
-        )
+      if (scope === 'single' && editingEvent.value.recurrenceId) {
         writtenCalendarUrl = editingEvent.value.calendarId
-        ok = await updateEventIcs(editingEvent.value, ics)
+        ok = await updateEvent({ ...editingEvent.value, ...patch })
       } else {
-        // Scope "series" shifts the MASTER by the occurrence's delta — never
-        // write the occurrence's own times onto the master (that would re-anchor
-        // the series and drop every earlier occurrence).
-        const master = getMasterEvent(editingEvent.value)
+        const master = await getMasterEvent(editingEvent.value)
         const shift = shiftSeriesTimes({
           masterStart: master.start,
           masterEnd: master.end,
@@ -363,11 +343,11 @@ export function useEventActions(opts: UseEventActionsOptions) {
       confirmText: $gettext('Delete'),
       async onConfirm() {
         let ok = false
-        if (scope === 'single' && ev.rawIcs && ev.recurrenceId) {
-          const ics = await addExdateToIcs(ev.rawIcs, ev.recurrenceId)
-          ok = await updateEventIcs(ev, ics)
+        if (scope === 'single' && ev.recurrenceId) {
+          ok = await deleteEvent(ev)
         } else {
-          ok = await deleteEvent(getMasterEvent(ev))
+          const master = await getMasterEvent(ev)
+          ok = await deleteEvent(master)
         }
         const conflict = !ok && isConflictError()
         if (ok) showMessage({ title: $gettext('Event deleted') })

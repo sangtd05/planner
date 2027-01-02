@@ -1,8 +1,8 @@
 # Planner
 
-Planner is an OpenCloud web extension for calendars, contacts and tasks. It speaks CalDAV and CardDAV directly to Stalwart, authenticating with the Stalwart email address and an app password stored in the browser.
+Planner is an OpenCloud web extension for calendars, contacts and tasks. It speaks JMAP directly to Stalwart for calendars, contacts and tasks, authenticating with the Stalwart email address and an app password stored in the browser.
 
-The single application codebase and the Go server have been removed; Planner only keeps the OpenCloud extension and uses Stalwart as its DAV backend.
+The single application codebase and the Go server have been removed; Planner only keeps the OpenCloud extension and uses Stalwart as its JMAP backend.
 
 ## Repository layout
 
@@ -16,6 +16,12 @@ Planner is served by the OpenCloud proxy from the same origin as Stalwart. Add t
 additional_policies:
   - name: default
     routes:
+      - endpoint: /.well-known/jmap
+        backend: https://mail.sangtd.net
+        unprotected: true
+      - endpoint: /jmap/
+        backend: https://mail.sangtd.net
+        unprotected: true
       - type: query
         endpoint: /dav/?planner-report=1
         backend: https://mail.sangtd.net
@@ -34,7 +40,7 @@ additional_policies:
 
 Restart the OpenCloud service after changing the proxy config, then open Planner and sign in with the Stalwart account. The extension does not need its own container or database.
 
-The `query` route is required because OpenCloud has a built-in REPORT route for `/dav/`; without it, calendar, contact and task REPORT requests are intercepted before reaching Stalwart.
+The `/jmap/` and `/.well-known/jmap` routes carry the extension's JMAP requests. The `query` DAV route stays for native clients that still use CalDAV/CardDAV discovery, and the regex route keeps OpenCloud's built-in `/dav/` route from shadowing Stalwart's `/dav/cal/` and `/dav/card/` paths.
 
 ## Development
 

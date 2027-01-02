@@ -15,7 +15,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useGettext } from 'vue3-gettext'
 import { useMessages } from '@opencloud-eu/web-pkg'
-import { useDAVClient } from '../../composables/useDAVClient'
 import {
   isOversizedImportFile,
   isOversizedImportText,
@@ -33,7 +32,6 @@ export function useContactsTools(
 ) {
   const { $gettext } = useGettext()
   const { showMessage, showErrorMessage } = useMessages()
-  const { ensureReady } = useDAVClient()
   const { addressBooks, contacts, fetchAddressBooks, fetchContacts, updateContact, deleteContact } =
     useContactsService()
   const { prepareImport } = useImport()
@@ -52,7 +50,6 @@ export function useContactsTools(
   async function loadAddressBooks(): Promise<void> {
     if (loadRequest) return loadRequest
     loadRequest = (async () => {
-      if (!(await ensureReady('contacts'))) return
       const books = await fetchAddressBooks()
       addressBooksLoaded.value = true
       const stillThere = books.some((b) => b.url === selectedAddressBookUrl.value)

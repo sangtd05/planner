@@ -61,15 +61,12 @@ vi.mock('@opencloud-eu/web-pkg', async () => {
   }
 })
 
-// DAV services are mocked so no network is touched; the real `useImport` (and
-// therefore its own composable capture) stays in place on purpose.
-vi.mock('../../src/composables/useDAVClient', () => ({
-  useDAVClient: () => ({
-    ensureReady: vi.fn().mockResolvedValue(true),
-    getState: (): null => null
-  }),
-  // The Files actions are visible while signed in.
+vi.mock('../../src/jmap/auth', () => ({
   isAuthenticated: () => true
+}))
+vi.mock('../../src/composables/useCollections', () => ({
+  createCalendar: vi.fn(),
+  createAddressBook: vi.fn()
 }))
 
 // The visibility check also reads the (mocked) settings store — all apps on.
@@ -88,8 +85,7 @@ vi.mock('../../src/settings/settingsStore', async () => {
   }
 })
 vi.mock('../../src/composables/useCalendarService', () => ({
-  useCalendarService: () => ({ fetchCalendars: vi.fn(), importEventIcs: vi.fn() }),
-  createCollection: vi.fn()
+  useCalendarService: () => ({ fetchCalendars: vi.fn(), importEventIcs: vi.fn() })
 }))
 vi.mock('../../src/composables/useContactsService', () => ({
   useContactsService: () => ({ fetchAddressBooks: vi.fn(), importContactVcard: vi.fn() })

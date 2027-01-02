@@ -50,6 +50,14 @@ vi.mock('../../src/settings/settingsStore', async () => {
   return createSettingsStoreMock(state)
 })
 
+vi.mock('../../src/components/settings/useCollectionChoices', async () => {
+  const { ref } = await import('vue')
+  return {
+    useCalendarChoices: () => ({ choices: ref([{ url: 'http://localhost:3000/dav/cal/user-1/personal/', displayName: 'Personal' }]) }),
+    useAddressBookChoices: () => ({ choices: ref([{ url: 'http://localhost:3000/dav/card/user-1/personal/', displayName: 'Personal' }]) })
+  }
+})
+
 import CalendarSettings from '../../src/components/settings/CalendarSettings.vue'
 import ContactsSettings from '../../src/components/settings/ContactsSettings.vue'
 import TasksSettings from '../../src/components/settings/TasksSettings.vue'
@@ -276,15 +284,13 @@ describe('ContactsSettings', () => {
 })
 
 describe('TasksSettings', () => {
-  it('quick-add default calendar and completed filter are written through', async () => {
+  it('writes the quick-add default calendar through', async () => {
     const section = mountSection(TasksSettings)
     await flushPromises()
 
     await section.find('select[data-setting="tasks.defaultCalendar"]').setValue(CALENDAR_URL)
     expect(state.calls).toContainEqual(['tasks.defaultCalendar', CALENDAR_URL])
-
-    await section.find('input[data-setting="tasks.showCompleted"]').setValue(true)
-    expect(state.calls).toContainEqual(['tasks.showCompleted', true])
+    expect(section.find('input[data-setting="tasks.showCompleted"]').exists()).toBe(false)
   })
 
   it('maps the reminder choices to minutes and "none" to no key', async () => {

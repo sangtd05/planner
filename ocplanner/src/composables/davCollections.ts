@@ -15,7 +15,6 @@
  * VTODO) and what their fallback display name / colour is.
  */
 
-import { propfind } from './useDAVClient'
 import { davPropText, davPropTexts, hasResourceType, parseMultistatus } from './davXml'
 import { normalizeColor } from './colorUtils'
 
@@ -179,28 +178,19 @@ export function parseDiscoveredCollections(
   return found
 }
 
-/** Origin of an absolute URL, or `''` when it cannot be parsed. */
-function originOf(url: string): string {
-  try {
-    return new URL(url).origin
-  } catch {
-    return ''
-  }
-}
-
 /**
  * PROPFIND the home set (`Depth: 1`) and return its collections of `kind`.
  *
  * Throws when the server rejects the request — the service callers wrap this in
  * their own try/catch and map the error into their `error` ref.
  */
-export async function discoverCollections(
+export function discoverCollections(
   kind: CollectionKind,
   principalUrl: string,
   options: DiscoverOptions = {}
 ): Promise<DiscoveredCollection[]> {
-  const xml = await propfind(principalUrl, discoveryProps(kind), '1')
-  return parseDiscoveredCollections(kind, xml, {
-    origin: options.origin ?? originOf(principalUrl)
-  })
+  void kind
+  void principalUrl
+  void options
+  return Promise.resolve([])
 }

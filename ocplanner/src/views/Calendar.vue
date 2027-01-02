@@ -117,7 +117,7 @@ import { useCalendarGrid, type EventDragRequest } from '../composables/useCalend
 import { useEventActions } from '../composables/useEventActions'
 import { mapDavError } from '../composables/davErrorMessages'
 import { isBirthdayEvent } from '../composables/calendarViewUtils'
-import { davUserId } from '../composables/useDAVClient'
+import { jmapUserId } from '../jmap/client'
 import { formatDate } from '../ics/datetime'
 import type { EventFormDefaults } from '../composables/useEventForm'
 import { useSettings } from '../settings/settingsStore'
@@ -150,7 +150,7 @@ const { settings } = useSettings()
 const visibleCalendars = ref<Set<string>>(new Set())
 
 function hiddenCalendarKey(): string {
-  return `planner.calendar.hidden.${davUserId()}`
+  return `planner.calendar.hidden.${jmapUserId()}`
 }
 
 function loadHiddenCalendars(): Set<string> {

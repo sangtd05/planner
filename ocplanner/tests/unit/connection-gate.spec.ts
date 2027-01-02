@@ -84,7 +84,7 @@ describe('ConnectionGate', () => {
     const wrapper = mountGate()
 
     expect(wrapper.text()).toContain('Planner is not set up yet')
-    expect(wrapper.text()).toContain('does not route the DAV endpoints yet')
+    expect(wrapper.text()).toContain('does not route the JMAP endpoints yet')
     expect(wrapper.find('.view-content').exists()).toBe(false)
     expect(wrapper.find('oc-spinner-stub').exists()).toBe(false)
   })

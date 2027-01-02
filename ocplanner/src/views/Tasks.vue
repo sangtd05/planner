@@ -89,13 +89,7 @@
         <template v-else-if="viewMode === 'list'">
           <div v-if="visibleTasks.length === 0" class="empty-state">
             <oc-icon name="task" size="xlarge" />
-            <span>
-              {{
-                filter === 'completed'
-                  ? $gettext('No completed tasks.')
-                  : $gettext('No open tasks.')
-              }}
-            </span>
+            <span>{{ $gettext('No open tasks.') }}</span>
           </div>
 
           <template v-else>
@@ -158,19 +152,6 @@
               </ul>
             </section>
 
-            <div
-              v-if="completedHasMore && (filter === 'completed' || filter === 'all')"
-              class="task-load-more"
-            >
-              <oc-button
-                appearance="outline"
-                :disabled="loadingMoreCompleted"
-                @click="loadMoreCompleted"
-              >
-                <oc-spinner v-if="loadingMoreCompleted" size="small" />
-                <span>{{ $gettext('Load more') }}</span>
-              </oc-button>
-            </div>
           </template>
         </template>
 
@@ -180,6 +161,7 @@
             :key="column.status"
             class="kanban-column"
             :class="{
+              'kanban-column--collapsed': column.status === 'COMPLETED',
               'is-column-dragging': draggingColumn === column.status,
               'is-column-drop-before':
                 columnDrop?.status === column.status && columnDrop.position === 'before',
@@ -202,6 +184,7 @@
               <span class="kanban-column-title">{{ column.label }}</span>
               <span class="task-group-count">{{ column.tasks.length }}</span>
               <button
+                v-if="column.status !== 'COMPLETED'"
                 type="button"
                 class="kanban-add"
                 :aria-label="$gettext('New task')"
@@ -277,19 +260,6 @@
                   </button>
                 </div>
               </article>
-              <div
-                v-if="column.status === 'COMPLETED' && completedHasMore"
-                class="kanban-load-more"
-              >
-                <oc-button
-                  appearance="outline"
-                  :disabled="loadingMoreCompleted"
-                  @click="loadMoreCompleted"
-                >
-                  <oc-spinner v-if="loadingMoreCompleted" size="small" />
-                  <span>{{ $gettext('Load more') }}</span>
-                </oc-button>
-              </div>
             </div>
           </section>
         </div>
@@ -342,9 +312,6 @@ const {
   kanbanColumns,
   columnOrder,
   setColumnOrder,
-  completedHasMore,
-  loadingMoreCompleted,
-  loadMoreCompleted,
   initialized,
   showDialog,
   editMode,
@@ -728,6 +695,45 @@ onMounted(loadInitial)
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--oc-role-on-surface-variant, #40484c);
+}
+.kanban-column--collapsed {
+  flex: 0 0 52px;
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+}
+.kanban-column--collapsed .kanban-column-header {
+  height: 100%;
+  min-height: 160px;
+  justify-content: flex-start;
+  padding: 14px 0;
+  cursor: default;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+.kanban-column--collapsed .kanban-column-title {
+  white-space: nowrap;
+}
+.kanban-column--collapsed .task-group-count,
+.kanban-column--collapsed .kanban-add {
+  display: none;
+}
+.kanban-column--collapsed .kanban-column-body {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  pointer-events: none;
+}
+.kanban-column--collapsed {
+  position: relative;
+}
+.kanban-column--collapsed .kanban-column-body > * {
+  display: none;
+}
+.kanban-column--collapsed.is-drag-over {
+  background: var(--oc-role-secondary-container, #d4e4ec);
 }
 .kanban-add {
   margin-inline-start: auto;

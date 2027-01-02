@@ -14,7 +14,7 @@
  */
 
 import { watch, type Ref } from 'vue'
-import { hasAuthStore, isAuthenticated, watchAccessToken } from '../composables/useDAVClient'
+import { hasAuthStore, isAuthenticated, watchAccessToken } from '../jmap/auth'
 import { startReminders, type ReminderHandle, type StartRemindersOptions } from '../reminders'
 
 const NOOP_HANDLE: ReminderHandle = { stop: () => undefined, refresh: () => undefined }

@@ -18,9 +18,8 @@ const services = vi.hoisted(() => ({
   importContactsBulk: vi.fn(),
   fetchCalendars: vi.fn(),
   fetchAddressBooks: vi.fn(),
-  createCollection: vi.fn(),
-  ensureReady: vi.fn(),
-  getState: vi.fn()
+  createCalendar: vi.fn(),
+  createAddressBook: vi.fn()
 }))
 
 vi.mock('vue3-gettext', () => ({
@@ -41,17 +40,17 @@ vi.mock('@opencloud-eu/web-pkg', () => ({
   })
 }))
 
-vi.mock('../../src/composables/useDAVClient', () => ({
-  useDAVClient: () => ({ ensureReady: services.ensureReady, getState: services.getState })
-}))
-
 vi.mock('../../src/composables/useCalendarService', () => ({
   useCalendarService: () => ({
     fetchCalendars: services.fetchCalendars,
     importEventIcs: services.importEventIcs,
     importEventsBulk: services.importEventsBulk
-  }),
-  createCollection: services.createCollection
+  })
+}))
+
+vi.mock('../../src/composables/useCollections', () => ({
+  createCalendar: services.createCalendar,
+  createAddressBook: services.createAddressBook
 }))
 
 vi.mock('../../src/composables/useContactsService', () => ({
@@ -104,9 +103,8 @@ function calendarPrepared(): PreparedImport {
 beforeEach(() => {
   messages.shown.length = 0
   Object.values(services).forEach((fn) => fn.mockReset())
-  services.ensureReady.mockResolvedValue(true)
-  services.getState.mockReturnValue({ principalUrl: PRINCIPAL })
-  services.createCollection.mockResolvedValue(undefined)
+  services.createCalendar.mockResolvedValue('new-cal-id')
+  services.createAddressBook.mockResolvedValue('new-book-id')
 })
 
 describe('summariseImport', () => {
@@ -313,7 +311,7 @@ describe('runImport into an existing target', () => {
       targetUrl: `${PRINCIPAL}personal/`
     })
     // No collection is created for an existing target.
-    expect(services.createCollection).not.toHaveBeenCalled()
+    expect(services.createCalendar).not.toHaveBeenCalled()
     expect(services.importEventIcs).toHaveBeenNthCalledWith(
       1,
       `${PRINCIPAL}personal/`,
@@ -364,17 +362,9 @@ describe('runImport into a new target', () => {
       newName: 'Holidays 2026'
     })
 
-    expect(services.createCollection).toHaveBeenCalledWith(
-      `${PRINCIPAL}holidays-2026/`,
-      'calendar',
-      'Holidays 2026'
-    )
-    expect(counts?.targetUrl).toBe(`${PRINCIPAL}holidays-2026/`)
-    expect(services.importEventIcs).toHaveBeenCalledWith(
-      `${PRINCIPAL}holidays-2026/`,
-      'u1',
-      'ICS-1'
-    )
+    expect(services.createCalendar).toHaveBeenCalledWith('Holidays 2026')
+    expect(counts?.targetUrl).toBe('new-cal-id')
+    expect(services.importEventIcs).toHaveBeenCalledWith('new-cal-id', 'u1', 'ICS-1')
   })
 
   it('creates an addressbook collection for contacts', async () => {
@@ -389,33 +379,29 @@ describe('runImport into a new target', () => {
       { mode: 'new', newName: 'Team Book' }
     )
 
-    expect(services.createCollection).toHaveBeenCalledWith(
-      `${PRINCIPAL}team-book/`,
-      'addressbook',
-      'Team Book'
-    )
-    expect(counts?.targetUrl).toBe(`${PRINCIPAL}team-book/`)
+    expect(services.createAddressBook).toHaveBeenCalledWith('Team Book')
+    expect(counts?.targetUrl).toBe('new-book-id')
   })
 
   it('retries once with a suffixed slug when the name is taken', async () => {
     services.importEventIcs.mockResolvedValue('created')
-    services.createCollection
-      .mockRejectedValueOnce(new Error('405 Method Not Allowed'))
-      .mockResolvedValueOnce(undefined)
+    services.createCalendar
+      .mockRejectedValueOnce(new Error('duplicate'))
+      .mockResolvedValueOnce('second-cal-id')
 
     const counts = await useImport().runImport(calendarPrepared(), {
       mode: 'new',
       newName: 'Duplicate'
     })
 
-    expect(services.createCollection).toHaveBeenCalledTimes(2)
-    const [secondUrl] = services.createCollection.mock.calls[1]
-    expect(secondUrl).toMatch(new RegExp(`^${PRINCIPAL}duplicate-[a-z0-9]+/$`))
-    expect(counts?.targetUrl).toBe(secondUrl)
+    expect(services.createCalendar).toHaveBeenCalledTimes(2)
+    const [secondName] = services.createCalendar.mock.calls[1]
+    expect(secondName).toMatch(/^Duplicate-[a-z0-9]+$/)
+    expect(counts?.targetUrl).toBe('second-cal-id')
   })
 
   it('reports that the collection could not be created', async () => {
-    services.createCollection.mockRejectedValue(new Error('405 Method Not Allowed'))
+    services.createCalendar.mockRejectedValue(new Error('405 Method Not Allowed'))
 
     const counts = await useImport().runImport(calendarPrepared(), {
       mode: 'new',
@@ -430,18 +416,6 @@ describe('runImport into a new target', () => {
     })
   })
 
-  it('reports a missing principal as an error, without creating anything', async () => {
-    services.getState.mockReturnValue(null)
-
-    const counts = await useImport().runImport(calendarPrepared(), {
-      mode: 'new',
-      newName: 'Nowhere'
-    })
-
-    expect(counts).toBeNull()
-    expect(services.createCollection).not.toHaveBeenCalled()
-    expect(messages.shown.at(-1)).toMatchObject({ title: 'Could not create calendar' })
-  })
 })
 
 describe('importInto', () => {

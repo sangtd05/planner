@@ -59,7 +59,7 @@ export function buildDiagnostics(input: DiagnosticsInput): string {
   const lines: string[] = [
     `${APP_NAME} ${APP_VERSION}`,
     `OpenCloud ${input.opencloudVersion || 'unknown'}`,
-    `DAV outcome: ${input.outcome}${input.status ? ` (HTTP ${input.status})` : ''}`,
+    `JMAP outcome: ${input.outcome}${input.status ? ` (HTTP ${input.status})` : ''}`,
     `Principal: ${input.principal || 'unknown'}`,
     `Calendars: ${count(input.calendars)}`,
     `Address books: ${count(input.addressBooks)}`,

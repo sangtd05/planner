@@ -12,7 +12,6 @@
 import { onMounted, ref, type Ref } from 'vue'
 import { useCalendarService } from '../../composables/useCalendarService'
 import { useContactsService } from '../../composables/useContactsService'
-import { useDAVClient } from '../../composables/useDAVClient'
 
 export interface CollectionChoice {
   url: string
@@ -31,12 +30,10 @@ function toChoices(collections: Array<{ url: string; displayName: string }>): Co
 /** Calendars of the user (empty while loading or when DAV is unreachable). */
 export function useCalendarChoices(): { choices: Ref<CollectionChoice[]> } {
   const choices = ref<CollectionChoice[]>(EMPTY)
-  const { ensureReady } = useDAVClient()
   const { fetchCalendars } = useCalendarService()
 
   onMounted(async () => {
     try {
-      if (!(await ensureReady('calendar'))) return
       choices.value = toChoices(await fetchCalendars())
     } catch {
       // A missing list only means the select shows no collections — the
@@ -50,12 +47,10 @@ export function useCalendarChoices(): { choices: Ref<CollectionChoice[]> } {
 /** Address books of the user (empty while loading or when DAV is unreachable). */
 export function useAddressBookChoices(): { choices: Ref<CollectionChoice[]> } {
   const choices = ref<CollectionChoice[]>(EMPTY)
-  const { ensureReady } = useDAVClient()
   const { fetchAddressBooks } = useContactsService()
 
   onMounted(async () => {
     try {
-      if (!(await ensureReady('contacts'))) return
       choices.value = toChoices(await fetchAddressBooks())
     } catch {
       /* see useCalendarChoices */

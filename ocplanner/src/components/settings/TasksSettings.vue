@@ -46,29 +46,12 @@
         </option>
       </select>
     </SettingsRow>
-
-    <SettingsRow
-      :label="$gettext('Show completed tasks')"
-      label-for="setting-tasks-show-completed"
-      :locked="isLocked('tasks.showCompleted')"
-    >
-      <input
-        id="setting-tasks-show-completed"
-        class="settings-checkbox"
-        data-setting="tasks.showCompleted"
-        type="checkbox"
-        :checked="settings.tasks.showCompleted"
-        :disabled="isLocked('tasks.showCompleted')"
-        @change="update('tasks.showCompleted', checkedOf($event))"
-      />
-    </SettingsRow>
   </SettingsSection>
 </template>
 
 <script setup lang="ts">
 /**
- * Settings → Tasks — one group: default calendar, the default reminder lead time
- * and the initial "show completed" filter.
+ * Settings → Tasks — one group: default calendar and default reminder lead time.
  *
  * `tasks.defaultReminder` is the only setting whose "off" state is *absence*: the
  * select writes `undefined` for "No reminder", which removes the key (a stored
@@ -81,7 +64,7 @@ import { useSettings } from '../../settings/settingsStore'
 import { useCalendarChoices } from './useCollectionChoices'
 import SettingsSection from './SettingsSection.vue'
 import SettingsRow from './SettingsRow.vue'
-import { checkedOf, optionalUrl, parseReminder, valueOf } from './settingsForm'
+import { optionalUrl, parseReminder, valueOf } from './settingsForm'
 import '../../styles/settings.css'
 
 defineOptions({ name: 'TasksSettings' })

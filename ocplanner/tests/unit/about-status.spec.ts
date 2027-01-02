@@ -25,9 +25,8 @@ vi.mock('../../src/composables/useConnectionProbe', async () => {
   }
 })
 
-vi.mock('../../src/composables/useDAVClient', () => ({
-  useDAVClient: () => ({ getState: () => ({ principalUrl: PRINCIPAL }) }),
-  propfind: async () => ''
+vi.mock('../../src/jmap/client', () => ({
+  jmapUserId: () => PRINCIPAL
 }))
 
 vi.mock('../../src/composables/useCalendarService', () => ({
@@ -37,7 +36,8 @@ vi.mock('../../src/composables/useCalendarService', () => ({
       { url: `http://localhost:3000/dav/cal/${USER_ID}/personal/` },
       { url: `http://localhost:3000/dav/cal/${USER_ID}/work/` }
     ],
-    fetchEvents: async (): Promise<Array<{ id: string }>> => [{ id: 'a' }, { id: 'b' }]
+    fetchEvents: async (): Promise<Array<{ id: string }>> => [{ id: 'a' }, { id: 'b' }],
+    calendarState: async (): Promise<string> => 'state-1'
   })
 }))
 
@@ -51,7 +51,8 @@ vi.mock('../../src/composables/useContactsService', () => ({
       { id: 'c1' },
       { id: 'c2' },
       { id: 'c3' }
-    ]
+    ],
+    contactState: async (): Promise<string> => 'state-1'
   })
 }))
 
@@ -122,7 +123,7 @@ describe('diagnostics', () => {
     expect(report).not.toContain(USER_ID)
     expect(report).toContain('/dav/cal/<user>/')
     expect(report).toContain('OpenCloud 9.2.0')
-    expect(report).toContain('DAV outcome: ok (HTTP 207)')
+    expect(report).toContain('JMAP outcome: ok (HTTP 207)')
     expect(report).toContain('Calendars: 2')
     expect(report).toContain('Address books: 1')
     expect(report).toContain('Events (loaded range): 4')
