@@ -107,11 +107,39 @@ export async function loadUserSettings(): Promise<Record<string, unknown>> {
 export async function saveUserSettings(doc: Record<string, unknown>): Promise<void> {
   const accountId = await jmapAccountId()
   const calendarId = await settingsCalendarId()
+  let namespace: Record<string, unknown> = {}
+  try {
+    const current = await jmapCall('Calendar/get', {
+      accountId,
+      ids: [calendarId],
+      properties: ['id', 'privateMetadata']
+    })
+    const obj = Array.isArray(current.list)
+      ? current.list.find(
+          (entry): entry is Record<string, unknown> => !!entry && typeof entry === 'object'
+        )
+      : null
+    const privateMetadata =
+      obj && obj.privateMetadata && typeof obj.privateMetadata === 'object'
+        ? (obj.privateMetadata as Record<string, unknown>)
+        : {}
+    if (privateMetadata['sangtd.net'] && typeof privateMetadata['sangtd.net'] === 'object') {
+      namespace = privateMetadata['sangtd.net'] as Record<string, unknown>
+    }
+  } catch {
+    namespace = {}
+  }
+  const planner =
+    namespace.planner && typeof namespace.planner === 'object'
+      ? { ...(namespace.planner as Record<string, unknown>) }
+      : {}
+  planner.settings = serializeSettingsDocument(doc)
+  namespace = { ...namespace, planner }
   const response = await jmapCall('Calendar/set', {
     accountId,
     update: {
       [calendarId]: {
-        'privateMetadata/sangtd.net/planner/settings': serializeSettingsDocument(doc)
+        'privateMetadata/sangtd.net': namespace
       }
     }
   })
