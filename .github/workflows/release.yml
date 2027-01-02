@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'ocplanner-v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
