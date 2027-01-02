@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.12.1] - 2027-01-02
+
+### Changed
+
+- Update `@event-calendar/core` to 5.25.0 and `vue-tsc` to 3.4.5.
+
+### Fixed
+
+- Override `glob` to 15.0.21 and `ws` to 8.23.4 to resolve the open Dependabot security advisories.
+
 ## [1.12.0] - 2027-01-02
 
 ### Changed
